@@ -444,25 +444,71 @@ function drawSpark(s) {
 }
 
 function drawPlayer() {
+
   const x = laneX(player.lane);
+
   const y = player.y;
+
+  const energyLevel = Math.max(0, Math.min(1, energy / 100));
+
+  const lightRadius = 75 + energyLevel * 145;
+
+  // Large glowing light surrounding the player
+
+  const glow = ctx.createRadialGradient(x, y, 5, x, y, lightRadius);
+
+  glow.addColorStop(0, "rgba(90, 225, 255, 0.32)");
+
+  glow.addColorStop(0.3, "rgba(65, 190, 255, 0.19)");
+
+  glow.addColorStop(0.65, "rgba(40, 130, 255, 0.07)");
+
+  glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+  ctx.save();
+
+  ctx.globalCompositeOperation = "lighter";
+
+  ctx.fillStyle = glow;
+
+  ctx.beginPath();
+
+  ctx.arc(x, y, lightRadius, 0, Math.PI * 2);
+
+  ctx.fill();
+
+  ctx.restore();
+
+  // Main glowing orb
 
   ctx.save();
 
   ctx.shadowColor = "#66eaff";
+
   ctx.shadowBlur = 35;
+
   ctx.fillStyle = "#ffffff";
+
   ctx.beginPath();
+
   ctx.arc(x, y, 11, 0, Math.PI * 2);
+
   ctx.fill();
 
+  // Inner cyan core
+
   ctx.shadowBlur = 12;
+
   ctx.fillStyle = "#6cecff";
+
   ctx.beginPath();
+
   ctx.arc(x, y, 5, 0, Math.PI * 2);
+
   ctx.fill();
 
   ctx.restore();
+
 }
 
 function drawDarkness() {
