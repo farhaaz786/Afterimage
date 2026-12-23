@@ -312,36 +312,63 @@ function update(dt) {
     sparkTimer = 2.2 + Math.random() * 1.5;
   }
 
-  for (let i = obstacles.length - 1; i >= 0; i--) {
-    const o = obstacles[i];
-    o.y += speed * dt;
+  
+for (let i = obstacles.length - 1; i >= 0; i--) {
+  const o = obstacles[i];
 
-    const dx = Math.abs(laneX(o.lane) - laneX(player.lane));
-    const dy = Math.abs(o.y - player.y);
+  o.y += speed * dt;
 
-    if (dx < 24 && dy < 24) {
-      addParticles(laneX(o.lane), o.y, "#ff405e", 18);
-      gameOver();
-      return;
+  if (o.type === "spinner") {
+    if (o.x === undefined) {
+      o.x = laneX(o.lane);
+      o.vx = Math.random() < 0.5 ? 110 : -110;
     }
 
-    if (!o.passed && o.y > player.y + 22) {
-      o.passed = true;
+    o.x += o.vx * dt;
 
-      if (dx < 65 && dx > 25) {
-        score += 25;
-        popups.push({
-          text: "CLOSE CALL +25",
-          x: laneX(o.lane),
-          y: player.y - 35,
-          life: 0.8
-        });
-        addParticles(laneX(o.lane), player.y, "#70eaff", 7);
-      }
+    const left = laneX(0);
+    const right = laneX(2);
+
+    if (o.x <= left) {
+      o.x = left;
+      o.vx = Math.abs(o.vx);
     }
 
-    if (o.y > H + 40) obstacles.splice(i, 1);
+    if (o.x >= right) {
+      o.x = right;
+      o.vx = -Math.abs(o.vx);
+    }
   }
+
+  const obstacleX = o.type === "spinner" ? o.x : laneX(o.lane);
+
+  const dx = Math.abs(obstacleX - laneX(player.lane));
+  const dy = Math.abs(o.y - player.y);
+
+  if (dx < 24 && dy < 24) {
+    addParticles(obstacleX, o.y, "#ff405e", 18);
+    gameOver();
+    return;
+  }
+
+  if (!o.passed && o.y > player.y + 22) {
+    o.passed = true;
+
+    if (dx < 65 && dx > 25) {
+      score += 25;
+      popups.push({
+        text: "CLOSE CALL +25",
+        x: obstacleX,
+        y: player.y - 35,
+        life: 0.8
+      });
+      addParticles(obstacleX, player.y, "#70eaff", 7);
+    }
+  }
+
+  if (o.y > H + 40) obstacles.splice(i, 1);
+}
+
 
   for (let i = sparks.length - 1; i >= 0; i--) {
     const s = sparks[i];
