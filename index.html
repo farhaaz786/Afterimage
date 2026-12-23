@@ -211,11 +211,15 @@ window.addEventListener("keydown", e => {
 
 function spawnObstacle() {
   const lane = Math.floor(Math.random() * 3);
+  const isSpinner = elapsed >= 30 && Math.random() < 0.4;
+
   obstacles.push({
     lane,
     y: -35,
     size: 17,
-    passed: false
+    passed: false,
+    type: isSpinner ? "spinner" : "triangle",
+    rotation: Math.random() * Math.PI * 2
   });
 }
 
