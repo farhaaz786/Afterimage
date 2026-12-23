@@ -1,0 +1,581 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AFTERIMAGE</title>
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: #03060c;
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+  touch-action: none;
+}
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+}
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(circle, rgba(8,18,32,.65), rgba(1,3,8,.94));
+  padding: 25px;
+}
+.panel {
+  width: 100%;
+  max-width: 360px;
+}
+h1 {
+  font-size: 46px;
+  letter-spacing: 9px;
+  margin: 0 0 12px;
+  font-weight: 800;
+  text-shadow: 0 0 25px #4bdfff;
+}
+.subtitle {
+  color: #8fa9bd;
+  font-size: 12px;
+  letter-spacing: 4px;
+  margin-bottom: 42px;
+}
+.description {
+  color: #aab8c8;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 28px;
+}
+button {
+  border: 1px solid #62e7ff;
+  color: #061019;
+  background: #70eaff;
+  padding: 16px 42px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  box-shadow: 0 0 25px rgba(70,220,255,.35);
+}
+button:active {
+  transform: scale(.96);
+}
+.best {
+  color: #6ddfff;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-top: 25px;
+}
+.hidden {
+  display: none !important;
+}
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="overlay">
+  <div class="panel">
+    <h1>AFTERIMAGE</h1>
+    <div class="subtitle">SURVIVE THE DARK</div>
+    <div class="description">
+      Your light is fading.<br>
+      Avoid the obstacles.<br>
+      Collect sparks to keep the darkness away.
+    </div>
+    <button id="startButton">ENTER THE DARK</button>
+    <div class="best" id="menuBest">BEST: 0</div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const overlay = document.getElementById("overlay");
+const startButton = document.getElementById("startButton");
+const menuBest = document.getElementById("menuBest");
+
+let W = 0;
+let H = 0;
+let DPR = 1;
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener("resize", resize);
+resize();
+
+const laneX = lane => W * (0.2 + lane * 0.3);
+
+let state = "menu";
+let player;
+let obstacles = [];
+let sparks = [];
+let particles = [];
+let score = 0;
+let best = 0;
+let energy = 100;
+let spawnTimer = 0;
+let sparkTimer = 0;
+let lastTime = 0;
+let elapsed = 0;
+let popups = [];
+let stars = [];
+
+try {
+  best = Number(localStorage.getItem("afterimageBest")) || 0;
+} catch (e) {}
+
+menuBest.textContent = "BEST: " + best;
+
+function resetGame() {
+  player = {
+    lane: 1,
+    targetLane: 1,
+    y: H * 0.77,
+    radius: 11
+  };
+
+  obstacles = [];
+  sparks = [];
+  particles = [];
+  popups = [];
+  score = 0;
+  energy = 100;
+  spawnTimer = 0.8;
+  sparkTimer = 1.5;
+  elapsed = 0;
+  lastTime = 0;
+  state = "playing";
+  overlay.classList.add("hidden");
+}
+
+function startGame() {
+  resetGame();
+}
+
+startButton.addEventListener("click", startGame);
+
+function move(direction) {
+  if (state !== "playing") return;
+  player.targetLane = Math.max(0, Math.min(2, player.targetLane + direction));
+}
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+canvas.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  touchStartX = t.clientX;
+  touchStartY = t.clientY;
+}, { passive: true });
+
+canvas.addEventListener("touchend", e => {
+  if (state !== "playing") return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStartX;
+  const dy = t.clientY - touchStartY;
+
+  if (Math.abs(dx) > 20) {
+    move(dx > 0 ? 1 : -1);
+  } else if (Math.abs(dy) < 35) {
+    move(t.clientX > W / 2 ? 1 : -1);
+  }
+}, { passive: true });
+
+canvas.addEventListener("click", e => {
+  if (state !== "playing") return;
+  if (e.detail === 0) return;
+});
+
+window.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" || e.key === "a") move(-1);
+  if (e.key === "ArrowRight" || e.key === "d") move(1);
+  if (e.key === " " && state !== "playing") startGame();
+});
+
+function spawnObstacle() {
+  const lane = Math.floor(Math.random() * 3);
+  obstacles.push({
+    lane,
+    y: -35,
+    size: 17,
+    passed: false
+  });
+}
+
+function spawnSpark() {
+  const lane = Math.floor(Math.random() * 3);
+  sparks.push({
+    lane,
+    y: -25,
+    radius: 7,
+    collected: false,
+    pulse: Math.random() * 6
+  });
+}
+
+function addParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 35 + Math.random() * 130;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 0.45 + Math.random() * 0.45,
+      maxLife: 0.9,
+      color
+    });
+  }
+}
+
+function gameOver() {
+  state = "over";
+
+  if (Math.floor(score) > best) {
+    best = Math.floor(score);
+    try {
+      localStorage.setItem("afterimageBest", String(best));
+    } catch (e) {}
+  }
+
+  menuBest.textContent = "BEST: " + best;
+
+  overlay.innerHTML = `
+    <div class="panel">
+      <h1 style="font-size:38px">FADED</h1>
+      <div class="subtitle">THE DARKNESS FOUND YOU</div>
+      <div class="description">
+        SCORE<br>
+        <span style="font-size:42px;color:#70eaff;font-weight:bold">${Math.floor(score)}</span>
+        <br><br>
+        BEST: ${best}
+      </div>
+      <button id="restartButton">TRY AGAIN</button>
+      <div class="best">AFTERIMAGE</div>
+    </div>
+  `;
+
+  overlay.classList.remove("hidden");
+  document.getElementById("restartButton").addEventListener("click", startGame);
+}
+
+function update(dt) {
+  if (state !== "playing") return;
+
+  elapsed += dt;
+  score += dt * 10;
+  energy -= dt * 5.8;
+
+  if (energy <= 0) {
+    energy = 0;
+    gameOver();
+    return;
+  }
+
+  player.lane += (player.targetLane - player.lane) * Math.min(1, 20 * dt);
+  player.y = H * 0.77;
+
+  const difficulty = Math.min(1.8, elapsed / 55);
+  const speed = 230 + difficulty * 105;
+  const spawnRate = Math.max(0.52, 1.05 - difficulty * 0.2);
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnObstacle();
+    spawnTimer = spawnRate + Math.random() * 0.25;
+  }
+
+  sparkTimer -= dt;
+  if (sparkTimer <= 0) {
+    spawnSpark();
+    sparkTimer = 2.2 + Math.random() * 1.5;
+  }
+
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const o = obstacles[i];
+    o.y += speed * dt;
+
+    const dx = Math.abs(laneX(o.lane) - laneX(player.lane));
+    const dy = Math.abs(o.y - player.y);
+
+    if (dx < 24 && dy < 24) {
+      addParticles(laneX(o.lane), o.y, "#ff405e", 18);
+      gameOver();
+      return;
+    }
+
+    if (!o.passed && o.y > player.y + 22) {
+      o.passed = true;
+
+      if (dx < 65 && dx > 25) {
+        score += 25;
+        popups.push({
+          text: "CLOSE CALL +25",
+          x: laneX(o.lane),
+          y: player.y - 35,
+          life: 0.8
+        });
+        addParticles(laneX(o.lane), player.y, "#70eaff", 7);
+      }
+    }
+
+    if (o.y > H + 40) obstacles.splice(i, 1);
+  }
+
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.y += speed * 0.78 * dt;
+    s.pulse += dt * 5;
+
+    const dx = Math.abs(laneX(s.lane) - laneX(player.lane));
+    const dy = Math.abs(s.y - player.y);
+
+    if (dx < 25 && dy < 25) {
+      energy = Math.min(100, energy + 25);
+      score += 50;
+      addParticles(laneX(s.lane), s.y, "#62eaff", 18);
+      popups.push({
+        text: "LIGHT RESTORED +50",
+        x: laneX(s.lane),
+        y: player.y - 40,
+        life: 1
+      });
+      sparks.splice(i, 1);
+      continue;
+    }
+
+    if (s.y > H + 30) sparks.splice(i, 1);
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  for (let i = popups.length - 1; i >= 0; i--) {
+    popups[i].y -= 35 * dt;
+    popups[i].life -= dt;
+    if (popups[i].life <= 0) popups.splice(i, 1);
+  }
+}
+
+function drawBackground() {
+  ctx.fillStyle = "#03060c";
+  ctx.fillRect(0, 0, W, H);
+
+  for (let i = 0; i < 3; i++) {
+    const x = laneX(i);
+    ctx.strokeStyle = "rgba(100,150,180,0.08)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 13]);
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, H);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  if (stars.length === 0) {
+    for (let i = 0; i < 45; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        size: Math.random() * 1.5
+      });
+    }
+  }
+
+  ctx.fillStyle = "rgba(150,210,255,0.35)";
+  for (const s of stars) {
+    ctx.fillRect(s.x, s.y, s.size, s.size);
+  }
+}
+
+function drawObstacle(o) {
+  const x = laneX(o.lane);
+
+  ctx.save();
+  ctx.translate(x, o.y);
+  ctx.shadowColor = "#ff284c";
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = "#ff3656";
+  ctx.beginPath();
+  ctx.moveTo(0, -o.size);
+  ctx.lineTo(o.size, o.size);
+  ctx.lineTo(-o.size, o.size);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSpark(s) {
+  const x = laneX(s.lane);
+  const pulse = Math.sin(s.pulse) * 2;
+
+  ctx.save();
+  ctx.shadowColor = "#4deaff";
+  ctx.shadowBlur = 22;
+  ctx.fillStyle = "#75f2ff";
+  ctx.beginPath();
+  ctx.arc(x, s.y, s.radius + pulse * 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPlayer() {
+  const x = laneX(player.lane);
+  const y = player.y;
+
+  ctx.save();
+
+  ctx.shadowColor = "#66eaff";
+  ctx.shadowBlur = 35;
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(x, y, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = "#6cecff";
+  ctx.beginPath();
+  ctx.arc(x, y, 5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawDarkness() {
+  const x = laneX(player.lane);
+  const y = player.y;
+
+  // The light radius is directly controlled by remaining energy.
+  const lightRadius = 95 + energy * 2.65;
+
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-out";
+
+  const gradient = ctx.createRadialGradient(
+    x, y, 12,
+    x, y, lightRadius
+  );
+
+  gradient.addColorStop(0, "rgba(0,0,0,1)");
+  gradient.addColorStop(0.55, "rgba(0,0,0,0.95)");
+  gradient.addColorStop(0.82, "rgba(0,0,0,0.5)");
+  gradient.addColorStop(1, "rgba(0,0,0,0)");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  // A subtle glow remains around the orb.
+  ctx.save();
+  const glow = ctx.createRadialGradient(x, y, 3, x, y, 65);
+  glow.addColorStop(0, "rgba(90,230,255,0.22)");
+  glow.addColorStop(0.45, "rgba(70,210,255,0.08)");
+  glow.addColorStop(1, "rgba(70,210,255,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, 65, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawHUD() {
+  ctx.save();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 19px Arial";
+  ctx.textAlign = "left";
+  ctx.fillText(Math.floor(score), 22, 42);
+
+  ctx.fillStyle = "rgba(150,190,210,0.7)";
+  ctx.font = "10px Arial";
+  ctx.fillText("SCORE", 23, 57);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#91aabd";
+  ctx.font = "11px Arial";
+  ctx.fillText("BEST " + best, W - 22, 42);
+
+  // Energy indicator
+  const barWidth = 100;
+  const barX = W - barWidth - 22;
+  const barY = 57;
+
+  ctx.fillStyle = "rgba(255,255,255,0.13)";
+  ctx.fillRect(barX, barY, barWidth, 3);
+
+  ctx.fillStyle = energy < 25 ? "#ff526b" : "#62eaff";
+  ctx.fillRect(barX, barY, barWidth * energy / 100, 3);
+
+  ctx.restore();
+}
+
+function draw() {
+  drawBackground();
+
+  for (const o of obstacles) drawObstacle(o);
+  for (const s of sparks) drawSpark(s);
+
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  if (state === "playing") {
+    drawDarkness();
+    drawPlayer();
+    drawHUD();
+  }
+
+  for (const p of popups) {
+    ctx.globalAlpha = Math.min(1, p.life * 2);
+    ctx.fillStyle = "#80efff";
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(p.text, p.x, p.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function loop(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.04);
+  lastTime = timestamp;
+
+  update(dt);
+  draw();
+
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
