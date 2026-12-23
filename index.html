@@ -210,20 +210,30 @@ window.addEventListener("keydown", e => {
 });
 
 
+
 function spawnObstacle() {
   const lane = Math.floor(Math.random() * 3);
-
   const isSpinner = elapsed >= 30 && Math.random() < 0.4;
+
+  const laneGap = laneX(1) - laneX(0);
+
+  let direction = Math.random() < 0.5 ? -1 : 1;
+
+  if (lane === 0) direction = 1;
+  if (lane === 2) direction = -1;
 
   obstacles.push({
     lane,
+    x: laneX(lane),
     y: -35,
     size: 17,
     passed: false,
     type: isSpinner ? "spinner" : "triangle",
-    rotation: Math.random() * Math.PI * 2
+    rotation: Math.random() * Math.PI * 2,
+    vx: isSpinner ? laneGap * 0.85 * direction : 0
   });
 }
+
 
 
 function spawnSpark() {
@@ -315,18 +325,57 @@ function update(dt) {
     sparkTimer = 2.2 + Math.random() * 1.5;
   }
 
-  for (let i = obstacles.length - 1; i >= 0; i--) {
-    const o = obstacles[i];
-    o.y += speed * dt;
+  
+for (let i = obstacles.length - 1; i >= 0; i--) {
+  const o = obstacles[i];
 
-    const dx = Math.abs(laneX(o.lane) - laneX(player.lane));
-    const dy = Math.abs(o.y - player.y);
+  o.y += speed * dt;
 
-    if (dx < 24 && dy < 24) {
-      addParticles(laneX(o.lane), o.y, "#ff405e", 18);
-      gameOver();
-      return;
+  if (o.type === "spinner") {
+    o.x += o.vx * dt;
+
+    const left = laneX(0);
+    const right = laneX(2);
+
+    if (o.x <= left) {
+      o.x = left;
+      o.vx = Math.abs(o.vx);
     }
+
+    if (o.x >= right) {
+      o.x = right;
+      o.vx = -Math.abs(o.vx);
+    }
+  }
+
+  const obstacleX = o.type === "spinner" ? o.x : laneX(o.lane);
+  const dx = Math.abs(obstacleX - laneX(player.lane));
+  const dy = Math.abs(o.y - player.y);
+
+  if (dx < 24 && dy < 24) {
+    addParticles(obstacleX, o.y, "#ff405e", 18);
+    gameOver();
+    return;
+  }
+
+  if (!o.passed && o.y > player.y + 22) {
+    o.passed = true;
+
+    if (dx < 65 && dx > 25) {
+      score += 25;
+      popups.push({
+        text: "CLOSE CALL +25",
+        x: obstacleX,
+        y: player.y - 35,
+        life: 0.8
+      });
+      addParticles(obstacleX, player.y, "#70eaff", 7);
+    }
+  }
+
+  if (o.y > H + 40) obstacles.splice(i, 1);
+}
+
 
     if (!o.passed && o.y > player.y + 22) {
       o.passed = true;
@@ -419,15 +468,15 @@ function drawBackground() {
 }
 
 
+
 function drawObstacle(o) {
-  const x = laneX(o.lane);
+  const x = o.type === "spinner" ? o.x : laneX(o.lane);
 
   ctx.save();
   ctx.translate(x, o.y);
 
   if (o.type === "spinner") {
-    const rotation = performance.now() / 350 + o.rotation;
-    ctx.rotate(rotation);
+    ctx.rotate(performance.now() / 350 + o.rotation);
 
     ctx.shadowColor = "#ff174b";
     ctx.shadowBlur = 24;
@@ -467,20 +516,6 @@ function drawObstacle(o) {
   ctx.restore();
 }
 
-
-function drawSpark(s) {
-  const x = laneX(s.lane);
-  const pulse = Math.sin(s.pulse) * 2;
-
-  ctx.save();
-  ctx.shadowColor = "#4deaff";
-  ctx.shadowBlur = 22;
-  ctx.fillStyle = "#75f2ff";
-  ctx.beginPath();
-  ctx.arc(x, s.y, s.radius + pulse * 0.25, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
 
 function drawPlayer() {
   const x = laneX(player.lane);
