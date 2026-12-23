@@ -416,15 +416,36 @@ function drawObstacle(o) {
 
   ctx.save();
   ctx.translate(x, o.y);
-  ctx.shadowColor = "#ff284c";
-  ctx.shadowBlur = 18;
-  ctx.fillStyle = "#ff3656";
+
+  // Rotation
+  const rotation = (performance.now() / 350) + (o.rotation || 0);
+  ctx.rotate(rotation);
+
+  // Red neon glow
+  ctx.shadowColor = "#ff174b";
+  ctx.shadowBlur = 24;
+
+  // Four-pointed geometric blade
+  ctx.fillStyle = "#ff294f";
   ctx.beginPath();
-  ctx.moveTo(0, -o.size);
-  ctx.lineTo(o.size, o.size);
-  ctx.lineTo(-o.size, o.size);
+  ctx.moveTo(0, -o.size * 1.35);
+  ctx.lineTo(o.size * 0.35, -o.size * 0.35);
+  ctx.lineTo(o.size * 1.35, 0);
+  ctx.lineTo(o.size * 0.35, o.size * 0.35);
+  ctx.lineTo(0, o.size * 1.35);
+  ctx.lineTo(-o.size * 0.35, o.size * 0.35);
+  ctx.lineTo(-o.size * 1.35, 0);
+  ctx.lineTo(-o.size * 0.35, -o.size * 0.35);
   ctx.closePath();
   ctx.fill();
+
+  // Bright central core
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(0, 0, o.size * 0.15, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.restore();
 }
 
