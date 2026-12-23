@@ -415,7 +415,7 @@ function drawBackground() {
   ctx.fillRect(0, 0, W, H);
 
   for (let i = 0; i < 3; i++) {
-    const x = o.type === "spinner" ? (o.x ?? laneX(o.lane)) : laneX(o.lane);
+    const x = laneX(i);
     ctx.strokeStyle = "rgba(100,150,180,0.08)";
     ctx.lineWidth = 1;
     ctx.setLineDash([5, 13]);
@@ -444,7 +444,7 @@ function drawBackground() {
 
 
 function drawObstacle(o) {
-  const x = laneX(o.lane);
+  const x = o.type === "spinner" ? (o.x ?? laneX(o.lane)) : laneX(o.lane);
 
   ctx.save();
   ctx.translate(x, o.y);
