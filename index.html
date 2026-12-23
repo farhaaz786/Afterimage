@@ -468,36 +468,40 @@ function drawDarkness() {
   const x = laneX(player.lane);
   const y = player.y;
 
-  // The light radius is directly controlled by remaining energy.
-  const lightRadius = 95 + energy * 2.65;
+  const energyLevel = Math.max(0, Math.min(1, energy / 100));
+  const lightRadius = 95 + energyLevel * 145;
 
-  ctx.save();
-  ctx.globalCompositeOperation = "destination-out";
-
-  const gradient = ctx.createRadialGradient(
-    x, y, 12,
+  // Dark atmosphere with a transparent spotlight around the player
+  const darkness = ctx.createRadialGradient(
+    x, y, 10,
     x, y, lightRadius
   );
 
-  gradient.addColorStop(0, "rgba(0,0,0,1)");
-  gradient.addColorStop(0.55, "rgba(0,0,0,0.95)");
-  gradient.addColorStop(0.82, "rgba(0,0,0,0.5)");
-  gradient.addColorStop(1, "rgba(0,0,0,0)");
+  darkness.addColorStop(0, "rgba(3,6,12,0)");
+  darkness.addColorStop(0.45, "rgba(3,6,12,0.08)");
+  darkness.addColorStop(0.75, "rgba(3,6,12,0.48)");
+  darkness.addColorStop(1, "rgba(3,6,12,0.94)");
 
-  ctx.fillStyle = gradient;
+  ctx.save();
+  ctx.fillStyle = darkness;
   ctx.fillRect(0, 0, W, H);
   ctx.restore();
 
-  // A subtle glow remains around the orb.
+  // Large soft cyan aura
+  const glow = ctx.createRadialGradient(
+    x, y, 5,
+    x, y, lightRadius * 0.75
+  );
+
+  glow.addColorStop(0, "rgba(90,230,255,0.25)");
+  glow.addColorStop(0.35, "rgba(70,210,255,0.13)");
+  glow.addColorStop(0.7, "rgba(50,160,255,0.04)");
+  glow.addColorStop(1, "rgba(50,160,255,0)");
+
   ctx.save();
-  const glow = ctx.createRadialGradient(x, y, 3, x, y, 65);
-  glow.addColorStop(0, "rgba(90,230,255,0.22)");
-  glow.addColorStop(0.45, "rgba(70,210,255,0.08)");
-  glow.addColorStop(1, "rgba(70,210,255,0)");
+  ctx.globalCompositeOperation = "lighter";
   ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(x, y, 65, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillRect(0, 0, W, H);
   ctx.restore();
 }
 
