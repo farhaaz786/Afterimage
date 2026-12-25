@@ -78,6 +78,25 @@ button:active {
 .hidden {
   display: none !important;
 }
+body{touch-action:auto}#game{touch-action:none}
+#overlay{overflow-y:auto;align-items:flex-start;padding:20px 16px;touch-action:pan-y}
+.panel{margin:auto;max-width:390px}h1{font-size:clamp(26px,8vw,40px);letter-spacing:5px}
+.subtitle{margin-bottom:22px;letter-spacing:2px}.description{line-height:1.6;margin-bottom:20px}
+button{cursor:pointer;border-radius:12px;letter-spacing:1px;font-size:14px}
+.wallet,.top strong{color:#ffd96b;font-weight:bold}.wallet{margin:21px auto 12px}
+.nav,.top,.task{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nav button,.top button,.task button,.tile{padding:13px 10px;background:#0c1a2c;color:#dbf6ff;box-shadow:none;border:1px solid #244059;letter-spacing:0}
+.nav button{flex:1}.top button{padding:12px 20px}
+h2{font-size:28px;letter-spacing:1px;margin:18px auto}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{padding:5px 1px 11px;background:radial-gradient(ellipse at 50% 25%,#16283e,#07111e);font-size:13px}
+.tile canvas{width:62px;height:52px;margin:auto}.tile.selected{border-color:var(--ink);box-shadow:inset 0 0 14px #ffffff14}
+small{display:block;color:#ffda73;margin-top:5px;font-size:12px}.wide{width:100%;margin-top:16px;padding:16px 4px}
+button:disabled{opacity:.63;box-shadow:none;cursor:default}
+.task{text-align:left;border-top:1px solid #233045;padding:12px 0;font-size:14px}.task>div{flex:1}
+.task button:not(:disabled){background:#76f5d0;color:#041b23}
+progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -90,10 +109,10 @@ button:active {
     <div class="subtitle">WEAVE THROUGH THE GAPS</div>
     <div class="description">
       Drag left or right to avoid obstacles.<br>
-      Skim alternate sides of hazards to build a bonus.<br>Collect blue sparks for +50.
+      Follow gold trails and weave for bonus points.<br>Green ↑ boosts 350 m · Pink M attracts coins.
     </div>
     <button id="startButton">START RUN</button>
-    <div class="best" id="menuBest">BEST: 0</div>
+    <div class="best" id="menuBest">BEST: 0</div><div id="homeNav"></div>
   </div>
 </div>
 
@@ -173,7 +192,246 @@ try {
 
 menuBest.textContent = "BEST: " + best;
 
+// Local progression. Future paid purchases and online rewards need server validation.
+const catalog = [
+ ["Ion",0,"#6cecff","orb"],["Ember",75,"#ff803d","orb"],
+ ["Toxic",120,"#adff39","orb"],["Plasma",180,"#427dff","orb"],
+ ["Void",250,"#bd7bff","void"],["Eclipse",350,"#ffca5a","eclipse"],
+ ["Nova Fox",500,"#ff854b","fox"],["Pixel Bot",750,"#87f9ce","bot"],
+ ["Luna Cat",1000,"#ff8ede","cat"]
+];
+const missions = [
+ ["Collect 30 coins","total",30,25],["Travel 500 m in one run","longest",500,50],
+ ["Reach a ×3 weave","chain",3,75],["Complete a 350 m boost","jets",1,40],
+ ["Collect 250 coins","total",250,100],["Score 1,500 in one run","high",1500,125]
+];
+const walletKey="afterimage.progress.v1";
+let savedOK=true;
+function readProfile(){
+ const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,owned:[0],skin:0,claimed:[]};
+ try{
+  const v=JSON.parse(localStorage.getItem(walletKey)||"null");
+  if(!v)return p;
+  for(const k of ["coins","total","longest","chain","jets","high"])
+   if(Number.isSafeInteger(v[k])&&v[k]>=0)p[k]=v[k];
+  for(const [k,list] of [["owned",catalog],["claimed",missions]])
+   if(Array.isArray(v[k]))p[k]=[...new Set([...p[k],...v[k].filter(i=>Number.isInteger(i)&&list[i])])];
+  if(p.owned.includes(v.skin))p.skin=v.skin;
+ }catch(e){savedOK=false}
+ return p;
+}
+const profile=readProfile();
+function saveProfile(){
+ try{localStorage.setItem(walletKey,JSON.stringify(profile));savedOK=true}
+ catch(e){savedOK=false}
+}
+function equip(i){
+ if(!Number.isInteger(i)||!catalog[i])return false;
+ if(!profile.owned.includes(i)){
+  const cost=catalog[i][1];
+  if(profile.coins<cost)return false;
+  profile.coins-=cost;profile.owned.push(i);
+ }
+ profile.skin=i;saveProfile();return true;
+}
+function claim(i){
+ if(!Number.isInteger(i)||!missions[i]||profile.claimed.includes(i))return false;
+ const [,key,goal,amount]=missions[i];
+ if(profile[key]<goal)return false;
+ profile.claimed.push(i);profile.coins+=amount;saveProfile();return true;
+}
+// Inert adapter callbacks, for future verified ad-provider integration.
+const rewardCallbacks={onRewardedAdComplete(){},onRewardedAdFailed(){},onReviveReward(){},onDoubleCoinsReward(){},onPowerUpTrialReward(){}};
+let loot=[],metres=0,runCoins=0,jet=null,magnet=0,nextTrail=0,rareAt=0,burst=0;
+function resetLoot(){
+ loot=[];metres=runCoins=magnet=burst=0;jet=null;nextTrail=.15;rareAt=12+Math.random()*10;
+}
+function recordRun(){
+ profile.longest=Math.max(profile.longest,Math.floor(metres));
+ profile.chain=Math.max(profile.chain,bestWeave);
+ profile.high=Math.max(profile.high,Math.floor(score));saveProfile();
+}
+function addTrail(){
+ const start=.25+Math.random()*.5;
+ const end=start>.5?.24+Math.random()*.19:.57+Math.random()*.19;
+ const n=6+Math.floor(Math.random()*4);
+ for(let i=0;i<n;i++){
+  const t=i/(n-1);
+  loot.push({kind:"coin",x:start+(end-start)*t*t*(3-2*t),y:-18-i*34});
+ }
+ loot.push({kind:"coin",x:.22+Math.random()*.56,y:-18-n*34-34});
+ nextTrail=(n*34+125)/fallSpeed+Math.random()*.55;
+}
+function collectDrop(d){
+ if(d.kind==="coin"){
+  runCoins++;profile.total++;profile.coins++;saveProfile();
+  addParticles(d.x*W,d.y,"#ffda52",4);
+ }else if(d.kind==="magnet"){
+  magnet=8;popups.push({text:"MAGNET  8s",x:W/2,y:player.y-55,life:1});
+ }else if(d.kind==="boost"&&!jet){
+  jet={start:metres,time:0};
+  obstacles=[];sparks=[];loot=[];popups=[];particles=[];
+ }
+}
+function tickJet(dt){
+ const duration=2.35;
+ jet.time=Math.min(duration,jet.time+dt);
+ if(duration-jet.time<1e-8)jet.time=duration;
+ const t=jet.time/duration;
+ metres=jet.start+350*t*t*(3-2*t);
+ if(t>=1){
+  metres=jet.start+350;jet=null;spawnTimer=.9;sparkTimer=1;nextTrail=.15;burst=.7;
+  profile.jets++;recordRun();
+  addParticles(playerX(),player.y,"#9dfaff",24);
+  popups.push({text:"+350 m",x:W/2,y:player.y-55,life:1});
+ }
+}
+function tickLoot(dt,speed){
+ metres+=speed*dt/20;
+ magnet=Math.max(0,magnet-dt);burst=Math.max(0,burst-dt);
+ nextTrail-=dt;rareAt-=dt;
+ if(nextTrail<=0)addTrail();
+ if(rareAt<=0){
+  const kind=Math.random()<.55?"boost":"magnet";
+  const candidates=Array.from({length:5},()=>.28+.44*Math.random());
+  const x=candidates.find(v=>!obstacles.some(o=>Math.abs(o.y+22)<55&&hitsObstacle(o,v*W,-22,22)));
+  if(x!==undefined){loot.push({kind,x,y:-22});rareAt=20+Math.random()*18}
+  else rareAt=.6;
+ }
+ for(let i=loot.length-1;i>=0;i--){
+  const d=loot[i];d.y+=speed*dt;
+  const dy=d.y-player.y;
+  if(d.kind==="coin"&&magnet>0&&Math.abs(dy)<175)d.x+=(player.xRatio-d.x)*(1-Math.exp(-14*dt));
+  const x=d.x*W;
+  // Remove pickups covered by a hazard, including moving blades.
+  if(obstacles.some(o=>Math.abs(o.y-d.y)<55&&hitsObstacle(o,x,d.y,d.kind==="coin"?13:18))){
+   loot.splice(i,1);continue;
+  }
+  if(Math.hypot(x-playerX(),dy)<(d.kind==="coin"?22:29)){
+   loot.splice(i,1);collectDrop(d);if(jet)return;
+  }else if(d.y>H+30)loot.splice(i,1);
+ }
+}
+function drawLoot(){
+ ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
+ for(const d of loot){
+  if(d.y<-44||d.y>H+30)continue;
+  const x=d.x*W,y=d.y,coin=d.kind==="coin",r=coin?8:16;
+  const color=coin?"#ffd34e":d.kind==="boost"?"#83ff88":"#ff95ef";
+  ctx.fillStyle=coin?"#985908":"#090d20";ctx.strokeStyle="#100b1a";ctx.lineWidth=5;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.fill();
+  ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle=color;
+  if(coin){ctx.fillRect(x-1.7,y-4,3.4,8);ctx.fillStyle="#fff6b7";ctx.fillRect(x-4,y-6,5,1.6)}
+  else{
+   ctx.font="bold 17px Arial";ctx.fillText(d.kind==="boost"?"↑":"M",x,y);
+   ctx.font="bold 11px Arial";ctx.fillText(d.kind==="boost"?"350 m":"MAGNET",x,y-26);
+  }
+ }
+ ctx.restore();
+}
+function drawWarp(){
+ const t=jet.time/2.35,p=Math.sin(Math.PI*t),x=playerX(),y=player.y;
+ ctx.save();ctx.lineCap="round";
+ for(let i=0;i<68;i++){
+  const a=i*2.39996,z=(i*.618+t*2.5)%1;
+  const dx=Math.cos(a)*W,dy=Math.sin(a)*H;
+  ctx.strokeStyle=i%3?"#60faff":"#ab75ff";ctx.lineWidth=.5+z*2;
+  ctx.globalAlpha=z*p*.85;ctx.beginPath();ctx.moveTo(x+dx*z*z,H*.33+dy*z*z);
+  ctx.lineTo(x+dx*z*z*1.38,H*.33+dy*z*z*1.38);ctx.stroke();
+ }
+ ctx.strokeStyle="#bfffff";ctx.lineWidth=2;
+ for(let j=0;j<4;j++){
+  const q=(j/4+t*2)%1;ctx.globalAlpha=p*(1-q);
+  ctx.beginPath();ctx.arc(x,y,16+q*W*.55,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.globalAlpha=p;ctx.shadowColor="#28eaff";ctx.shadowBlur=20;
+ for(let k=-1;k<=1;k++){
+  ctx.strokeStyle=k?"#7f80ff":"white";ctx.lineWidth=k?4:7;
+  ctx.beginPath();ctx.moveTo(x+k*6,y);ctx.lineTo(x+k*19,H);ctx.stroke();
+ }
+ ctx.globalAlpha=1;ctx.textAlign="center";ctx.fillStyle="white";ctx.font="bold 16px Arial";ctx.fillText("HYPERDRIVE",W/2,H*.28);
+ ctx.font="bold 38px Arial";ctx.fillText("+"+Math.floor(metres-jet.start)+" m",W/2,H*.35);
+ ctx.restore();
+}
+function drawAvatar(c,x,y,i,scale=1){
+ const [, ,color,shape]=catalog[i];
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ if(i===0){
+  c.shadowColor=color;c.shadowBlur=22;c.fillStyle="white";c.beginPath();c.arc(0,0,11,0,Math.PI*2);c.fill();
+  c.shadowBlur=5;c.fillStyle=color;c.beginPath();c.arc(0,0,5,0,Math.PI*2);c.fill();c.restore();return;
+ }
+ c.shadowColor=color;c.shadowBlur=20;c.fillStyle="white";
+ c.beginPath();c.arc(0,0,11,0,Math.PI*2);c.fill();c.shadowBlur=5;
+ c.fillStyle=color;c.beginPath();c.arc(0,0,9.5,0,Math.PI*2);c.fill();
+ c.shadowBlur=0;
+ if(shape==="orb"||shape==="void"||shape==="eclipse"){
+  c.fillStyle=shape==="orb"?"white":"#090514";
+  c.beginPath();c.arc(shape==="eclipse"?2.4:0,0,shape==="orb"?4.4:7.7,0,Math.PI*2);c.fill();
+ }else{
+  if(shape==="bot"){
+   c.fillStyle=color;c.fillRect(-10,-6,20,13);c.fillRect(-1,-13,2,4);
+  }else for(const side of [-1,1]){
+   c.beginPath();c.moveTo(side*9,-2);c.lineTo(side*9,-11);c.lineTo(side*2,-7);c.fill();
+   c.fillStyle="#ffe8d8";c.beginPath();c.moveTo(side*7,-4);c.lineTo(side*7,-9);c.lineTo(side*3,-6);c.fill();c.fillStyle=color;
+  }
+  c.fillStyle="#110f25";c.fillRect(-7,-4,14,8);c.fillStyle="white";
+  for(const side of [-1,1])c.fillRect(side*3.6-1,-2,2,4);
+  if(shape==="fox"){c.beginPath();c.moveTo(-4,5);c.lineTo(4,5);c.lineTo(0,9);c.fill()}
+  if(shape==="cat"){c.fillStyle="#fff2ff";c.fillRect(-2,5,4,1);c.fillRect(-7,6,3,1);c.fillRect(4,6,3,1)}
+ }
+ c.restore();
+}
+function readyCount(){return missions.filter((m,i)=>profile[m[1]]>=m[2]&&!profile.claimed.includes(i)).length}
+function navMarkup(){
+ const n=readyCount();
+ return '<div class="wallet">◉ '+profile.coins+' coins</div><div class="nav"><button data-go="shop">Shop</button><button data-go="tasks">Challenges'+(n?' · '+n:'')+'</button></div>'+
+ (savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>');
+}
+let page="",selection=profile.skin;
+function showPanel(tab){
+ page=tab;
+ const shop=tab==="shop";
+ let content='<div class="panel"><div class="top"><button data-go="back">‹ Back</button><strong>◉ '+profile.coins+'</strong></div><h2>'+(shop?"Locker":"Challenges")+'</h2>';
+ if(shop){
+  const [name,cost]=catalog[selection],owned=profile.owned.includes(selection);
+  content+='<div class="tiles">'+catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':'◉ '+price)+'</small></button>').join("")+'</div>';
+  const disabled=profile.skin===selection||(!owned&&profile.coins<cost);
+  content+='<button class="wide" data-go="buy" '+(disabled?'disabled':'')+'>'+(owned?(profile.skin===selection?"Equipped":"Equip "+name):disabled?"Need "+(cost-profile.coins)+" more coins":"Buy & equip · "+cost+" coins")+'</button>';
+ }else{
+  content+=missions.map(([label,key,goal,prize],i)=>{
+   const done=profile.claimed.includes(i),v=Math.min(goal,profile[key]);
+   return '<div class="task"><div>'+label+'<small>'+v+' / '+goal+' · '+prize+' coins</small><progress value="'+v+'" max="'+goal+'"></progress></div><button data-go="claim'+i+'" '+(done||v<goal?'disabled':'')+'>'+(done?'Claimed':v<goal?'Locked':'Claim')+'</button></div>';
+  }).join("");
+ }
+ overlay.innerHTML=content+(savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>')+'</div>';
+ overlay.scrollTop=0;
+ if(shop)catalog.forEach((_,i)=>{const icon=document.getElementById("look"+i);if(icon)drawAvatar(icon.getContext("2d"),50,44,i,2.35)});
+}
+function showHome(){
+ page="";state="menu";obstacles=[];loot=[];sparks=[];particles=[];popups=[];
+ overlay.innerHTML=homeTemplate;
+ document.getElementById("startButton").addEventListener("click",startGame);
+ document.getElementById("menuBest").textContent="BEST: "+best;
+ const nav=document.getElementById("homeNav");if(nav)nav.innerHTML=navMarkup();
+ overlay.scrollTop=0;
+}
+overlay.addEventListener("click",e=>{
+ const btn=e.target.closest("button[data-go]");if(!btn||btn.disabled||state==="playing")return;
+ const action=btn.dataset.go;
+ if(action==="back"){showHome();return}
+ if(action==="shop"||action==="tasks"){selection=profile.skin;showPanel(action);return}
+ if(action.startsWith("pick")&&page==="shop"){
+  const i=Number(action.slice(4));if(catalog[i]){selection=i;showPanel("shop")}
+ }
+ if(action==="buy"&&page==="shop"){equip(selection);showPanel("shop")}
+ if(action.startsWith("claim")&&page==="tasks"){claim(Number(action.slice(5)));showPanel("tasks")}
+});
+const homeTemplate=overlay.innerHTML;
+const homeNav=document.getElementById("homeNav");if(homeNav)homeNav.innerHTML=navMarkup();
+
 function resetGame() {
+  resetLoot();page="";
   resetNeon();
   player = {
     xRatio: 0.5,
@@ -266,7 +524,7 @@ function movementKey(key) {
 }
 
 window.addEventListener("keydown", e => {
-  if (e.key === " " && state !== "playing") {
+  if (e.key === " " && state !== "playing" && !page && e.target?.tagName !== "BUTTON") {
     e.preventDefault();
     if (!e.repeat) startGame();
     return;
@@ -549,6 +807,7 @@ function addParticles(x, y, color, count) {
 }
 
 function gameOver() {
+  recordRun();
   state = "over";
   clearMovementInput();
 
@@ -569,10 +828,10 @@ function gameOver() {
         SCORE<br>
         <span style="font-size:42px;color:#70eaff;font-weight:bold">${Math.floor(score)}</span>
         <br><br>
-        BEST: ${best}
+        BEST: ${best}<br>${Math.floor(metres)} m · +${runCoins} coins
       </div>
       <button id="restartButton">TRY AGAIN</button>
-      <div class="best">AFTERIMAGE</div>
+      ${navMarkup()}
     </div>
   `;
 
@@ -591,6 +850,7 @@ function update(dt) {
 function updateStep(dt) {
   if (state !== "playing") return;
 
+  if(jet){updatePlayerMovement(dt);tickJet(dt);return}
   elapsed += dt;
   score += dt * 10;
   updatePlayerMovement(dt);
@@ -645,6 +905,8 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     if (o.y > H + 50) obstacles.splice(i, 1);
   }
 
+  tickLoot(dt,speed);
+  if(jet)return;
   for (let i = sparks.length - 1; i >= 0; i--) {
     const s = sparks[i];
     s.y += speed * 0.78 * dt;
@@ -840,6 +1102,7 @@ function drawSpark(s) {
 }
 
 function drawPlayer() {
+  if(profile.skin!==0){drawAvatar(ctx,playerX(),player.y,profile.skin);return;}
   const x = playerX();
   const y = player.y;
 
@@ -891,6 +1154,11 @@ function drawHUD() {
   ctx.fillStyle = "rgba(150,190,210,0.7)";
   ctx.font = "10px Arial";
   ctx.fillText("SCORE", 23, 57);
+  ctx.textAlign="center";ctx.fillStyle="#ffffff";ctx.font="bold 15px Arial";
+  ctx.fillText(Math.floor(metres)+" m",W/2,40);
+  ctx.font="bold 13px Arial";ctx.fillStyle="#ffda64";ctx.fillText("◉ "+runCoins,W/2,61);
+  if(magnet>0){ctx.fillStyle="#ff9dea";ctx.fillText("M "+Math.ceil(magnet)+"s",W/2,82)}
+  if(burst>0){ctx.strokeStyle="rgba(121,250,255,"+burst+")";ctx.lineWidth=3;ctx.beginPath();ctx.arc(playerX(),player.y,20+(.7-burst)*180,0,Math.PI*2);ctx.stroke()}
 
   ctx.textAlign = "right";
   ctx.fillStyle = "#91aabd";
@@ -910,8 +1178,9 @@ function drawHUD() {
 function draw() {
   drawBackground();
   // Put the decorative orb light behind hazards so silhouettes stay crisp.
-  if (state === "playing") drawAura();
+  if (state === "playing") {drawAura();if(jet)drawWarp()}
 
+  if(state==="playing")drawLoot();
   for (const o of obstacles) drawObstacle(o);
   for (const s of sparks) drawSpark(s);
 
