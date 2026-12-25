@@ -145,6 +145,9 @@ const PLAY_LEFT = 0.2;
 const PLAY_RIGHT = 0.8;
 const KEY_SPEED = 1.0; // Screen widths per second.
 const MAX_MOVE_SPEED = 900; // CSS pixels per second; limit sudden jumps.
+const BASE_FALL_SPEED = 330;
+const MAX_FALL_SPEED = 590;
+const SPINNER_SPEED = 155;
 const clampPlayerX = x => Math.max(PLAY_LEFT, Math.min(PLAY_RIGHT, x));
 const playerX = () => W * player.xRatio;
 
@@ -154,8 +157,9 @@ let obstacles = [];
 let spawnedWaves = 0;
 let recentPatterns = [];
 let pressureStreak = 0;
+let gentleStreak = 0;
 let recoveryWaves = 0;
-let fallSpeed = 230;
+let fallSpeed = BASE_FALL_SPEED;
 let sparks = [];
 let particles = [];
 let score = 0;
@@ -445,14 +449,15 @@ function resetGame() {
   spawnedWaves = 0;
   recentPatterns = [];
   pressureStreak = 0;
+  gentleStreak = 0;
   recoveryWaves = 0;
-  fallSpeed = 230;
+  fallSpeed = BASE_FALL_SPEED;
   sparks = [];
   particles = [];
   popups = [];
   score = 0;
   weave = bestWeave = lastSide = 0;
-  spawnTimer = 0.65;
+  spawnTimer = 0.32;
   sparkTimer = 1.5;
   elapsed = 0;
   lastTime = 0;
@@ -586,10 +591,10 @@ function spawnSpinner(y = -35, pairSide = null, inward = true) {
   if (pairSide) {
     const [left, right] = spinnerBounds(o);
     o.x = pairSide === "left" ? (inward ? left : right) : (inward ? right : left);
-    o.vx = (pairSide === "left" ? 1 : -1) * (inward ? 110 : -110);
+    o.vx = (pairSide === "left" ? 1 : -1) * (inward ? SPINNER_SPEED : -SPINNER_SPEED);
   } else {
     o.x = W * randomHazardX();
-    o.vx = Math.random() < 0.5 ? 110 : -110;
+    o.vx = Math.random() < 0.5 ? SPINNER_SPEED : -SPINNER_SPEED;
   }
   obstacles.push(o);
 }
@@ -604,33 +609,46 @@ function spawnPair() {
 function spawnTwister(y = -35) {
   const xRatio = randomHazardX();
   obstacles.push({ xRatio, y, size: 21, type: "twister", passed: false,
-    rotation: Math.random() * Math.PI * 2, rotationSpeed: Math.random() < 0.5 ? -3.2 : 3.2 });
+    rotation: Math.random() * Math.PI * 2, rotationSpeed: Math.random() < 0.5 ? -4.2 : 4.2 });
 }
 
-function spawnShardWall() {
-  obstacles.push({ y: -35, type: "wall", gapPosition: Math.random(), height: 24, passed: false });
+function spawnShardWall(y = -35, gapPosition = Math.random()) {
+  obstacles.push({ y, type: "wall", gapPosition, height: 24, passed: false });
 }
 
-const PATTERNS = ["triangle", "spinner", "twister", "wall", "pair", "mixed"];
-const HARD_PATTERNS = new Set(["wall", "pair", "mixed"]);
+// Two clearly visible gates with opposite openings. At the maximum fall speed
+// their centres are at least .52 s apart, leaving time to cross the corridor
+// without changing the avatar speed, hitbox or input smoothing.
+function spawnSwitchback() {
+  const left = .08 + Math.random() * .16;
+  const right = .76 + Math.random() * .16;
+  const leftFirst = Math.random() < .5;
+  const travel = (W * (PLAY_RIGHT-PLAY_LEFT) - wallGapWidth()) * (right-left);
+  const transferTime = Math.max(.52, travel / MAX_MOVE_SPEED + .24);
+  const separation = Math.ceil(MAX_FALL_SPEED * transferTime) + Math.random() * 30;
+  spawnShardWall(-35, leftFirst ? left : right);
+  spawnShardWall(-35-separation, leftFirst ? right : left);
+  return separation + 45;
+}
 
-// Shift the relative weights continuously, not with time thresholds.
-// Even the first wave can contain an advanced hazard; simple runs still
-// occur later, and recent duplicates are discouraged.
+const PATTERNS = ["triangle", "spinner", "twister", "wall", "pair", "mixed", "switchback"];
+const HARD_PATTERNS = new Set(["wall", "pair", "mixed", "switchback"]);
+
+// Hard waves are common immediately, but pressure and recovery vary with the
+// random wave sequence, not the clock. Every family remains eligible early.
 function patternWeights() {
-  const progress = 1 - Math.exp(-spawnedWaves / 9);
-  const early = [32,18,17,12,15,6];
-  const late  = [14,17,17,17,18,17];
-  const weights = PATTERNS.map((type,i) => {
+  const progress = 1 - Math.exp(-spawnedWaves / 7);
+  const early = [9,14,12,22,16,15,12];
+  const late  = [5,12,12,23,16,17,15];
+  return PATTERNS.map((type,i) => {
     if (recoveryWaves > 0 && HARD_PATTERNS.has(type)) return 0;
     let weight = early[i] + (late[i] - early[i]) * progress;
     if (recentPatterns[recentPatterns.length - 1] === type) weight *= .16;
     else if (recentPatterns.includes(type)) weight *= .65;
-    // Let a recovery wave favour a single ordinary obstacle.
     if (recoveryWaves > 0 && type === "triangle") weight *= 1.6;
+    if (recoveryWaves === 0 && gentleStreak >= 2 && HARD_PATTERNS.has(type)) weight *= 3;
     return weight;
   });
-  return weights;
 }
 
 function chooseHazardPattern() {
@@ -650,36 +668,38 @@ function recordWave(pattern) {
   if (recentPatterns.length > 3) recentPatterns.shift();
   if (HARD_PATTERNS.has(pattern)) {
     pressureStreak++;
-    // Mixed waves and repeated demanding patterns get a breather. Other
-    // demanding waves sometimes get one too, keeping the rhythm less predictable.
-    if (pattern === "mixed" || pressureStreak >= 2 || Math.random() < .28) {
-      recoveryWaves = 1 + (Math.random() < .25 ? 1 : 0);
-    }
+    gentleStreak = 0;
+    // Short, occasional recovery waves. A hard streak is bounded, but two
+    // or three demanding patterns can now arrive in succession.
+    if (pressureStreak >= 3 || Math.random() < .12) recoveryWaves = 1;
   } else {
     pressureStreak = 0;
+    gentleStreak++;
     if (recoveryWaves > 0) recoveryWaves--;
   }
 }
 
 function difficultyProfile(waves = spawnedWaves) {
-  const progress = 1 - Math.exp(-waves/10);
-  const longRun = 1 - Math.exp(-waves/45);
-  // Bounded speed increases quickly in the opening, but eases into a cap.
-  // Difficulty variation comes from wave shapes and randomized spacing.
-  return { speed: 230 + 170*progress + 40*longRun, interval: 1.12 - .31*progress };
+  const progress = 1 - Math.exp(-waves/7);
+  const longRun = 1 - Math.exp(-waves/38);
+  return {
+    speed: BASE_FALL_SPEED + 205*progress + 55*longRun,
+    interval: .78 - .30*progress
+  };
 }
 
 function spawnPattern(pattern) {
-  // Return extra distance (px) to leave between this and the following wave.
-  if (pattern === "pair") { spawnPair(); return 45; }
+  // Extra pixels account for all rear rows so the next wave cannot overlap.
+  if (pattern === "pair") { spawnPair(); return 30; }
   if (pattern === "spinner") { spawnSpinner(); return 0; }
   if (pattern === "twister") { spawnTwister(); return 0; }
-  if (pattern === "wall") { spawnShardWall(); return 120; }
+  if (pattern === "wall") { spawnShardWall(); return 60; }
+  if (pattern === "switchback") return spawnSwitchback();
   if (pattern === "mixed") {
-    // Stagger the two threats by 180 px and compensate before the next wave.
+    // Two fast hazards with enough room to change direction.
     spawnSpinner(-35);
-    spawnTwister(-215);
-    return 210;
+    spawnTwister(-295);
+    return 290;
   }
   spawnTriangle();
   return 0;
@@ -689,7 +709,7 @@ function spawnObstacle() {
   const recovering = recoveryWaves > 0;
   const pattern = chooseHazardPattern();
   recordWave(pattern);
-  return spawnPattern(pattern) + (recovering ? 65 : 0);
+  return spawnPattern(pattern) + (recovering ? 28 : 0);
 }
 
 function spinnerBounds(o) {
@@ -712,7 +732,7 @@ function advanceObstacle(o, speed, dt) {
   o.y += speed * dt;
   if (o.type === "spinner") {
     if (o.x === undefined) o.x = laneX(o.lane);
-    if (o.vx === undefined) o.vx = Math.random() < 0.5 ? 110 : -110;
+    if (o.vx === undefined) o.vx = Math.random() < 0.5 ? SPINNER_SPEED : -SPINNER_SPEED;
     const [left, right] = spinnerBounds(o);
     o.x += o.vx * dt;
     if (o.x <= left) { o.x = left; o.vx = Math.abs(o.vx); }
@@ -725,10 +745,14 @@ function advanceObstacle(o, speed, dt) {
 
 // The gap and the two solid shard polygons come from the same geometry
 // for rendering and collision. Gap placement remains valid on resize.
+function wallGapWidth() {
+  const span = W * (PLAY_RIGHT-PLAY_LEFT);
+  return Math.min(span, Math.min(88, Math.max(68, span * .29)));
+}
 function wallGeometry(o) {
   const left = W * PLAY_LEFT, right = W * PLAY_RIGHT;
   const span = right - left;
-  const gap = Math.min(span, Math.min(106, Math.max(76, span * .35)));
+  const gap = wallGapWidth();
   const center = left + gap / 2 + Math.max(0, span - gap) * o.gapPosition;
   const gapLeft = center - gap / 2, gapRight = center + gap / 2;
   const half = o.height / 2;
@@ -863,7 +887,10 @@ function updateStep(dt) {
   spawnTimer -= dt;
   if (spawnTimer <= 0) {
     const extraSpacing = spawnObstacle();
-    spawnTimer = difficultyProfile().interval + Math.random() * 0.36 + extraSpacing / speed;
+    // Extra-wide desktop windows need more transfer time; iPhone cadence
+    // remains unchanged. Spacing uses the actual available wall-centre travel.
+    const wideScreenTransfer = (W*(PLAY_RIGHT-PLAY_LEFT)-wallGapWidth()) / MAX_MOVE_SPEED + .20;
+    spawnTimer = Math.max(difficultyProfile().interval,wideScreenTransfer) + .06 + Math.random() * .16 + extraSpacing / speed;
   }
 
   sparkTimer -= dt;
