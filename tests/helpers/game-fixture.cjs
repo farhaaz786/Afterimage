@@ -45,7 +45,7 @@ function boot(saved = {}) {
       releasePointerCapture(id) { captures.delete(id); }
     };
   }
-  const els = Object.fromEntries(["game","overlay","startButton","menuBest","restartButton"].map(id => [id,makeElement(id)]));
+  const els = Object.fromEntries(["game","overlay","startButton","menuBest","restartButton","homeNav"].map(id => [id,makeElement(id)]));
   win.addEventListener = (type, callback) => listeners.set("window:" + type, callback);
   const sandbox = vm.createContext({
     document: { getElementById: id => els[id] },
@@ -63,7 +63,7 @@ function boot(saved = {}) {
     cb({ preventDefault() {}, ...fields });
   }
   function setup(x = 0.5) {
-    run("resetGame(); spawnTimer=sparkTimer=1000; player.xRatio=player.targetXRatio=" + x);
+    run("resetGame(); spawnTimer=sparkTimer=nextTrail=rareAt=1000; player.xRatio=player.targetXRatio=" + x);
   }
   function advance(seconds = 1) {
     run("for(let i=0;i<" + Math.round(seconds*60) + ";i++) update(1/60)");
