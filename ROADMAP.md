@@ -9,6 +9,8 @@ Core concept: a dark neon arcade survival game where the player controls a glowi
 - [x] Free-movement candidate implemented on `feature/free-movement` and 13 automated logic tests passed.
 - [x] Founder confirms the free-movement build works in an iPhone playtest (25 December 2026).
 - [x] Founder explicitly approved merging the free-movement update into main and publishing it to the original GitHub Pages game (25 December 2026).
+- [x] Advanced obstacle candidate implemented and 26 mocked gameplay tests passed (13 movement regressions + 13 advanced hazard checks).
+- [ ] Founder playtests advanced obstacles on the private test build and explicitly approves release to main.
 - Release rule: review and merge only with founder approval; this approval applies to free movement, not later features.
 
 Checked items below indicate working prototype features or completed steps; unfinished features remain unchecked. Mocked/automated logic testing does not establish real-device quality. Every feature should be implemented, regression-tested and reviewed before release. Use separate branches, preserve all backups, and never merge into main or deploy without approval.
@@ -26,14 +28,14 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [x] Backup working version on GitHub
 - [x] Remove the three fixed lanes — implemented, automated logic tests passed and founder-confirmed iPhone playtest
 - [x] Smooth unrestricted horizontal finger movement within the existing playable corridor — implemented and founder-confirmed on iPhone
-- [ ] Multiple simultaneous diagonal spinners
-- [ ] Spinners travelling in opposite directions
-- [ ] Shard walls with narrow gaps
-- [ ] Rotating geometric obstacles
-- [ ] Mixed obstacle patterns after 60 seconds
+- [ ] Multiple simultaneous diagonal spinners — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
+- [ ] Spinners travelling in opposite directions — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
+- [ ] Shard walls with narrow gaps — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
+- [ ] Rotating geometric obstacles — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
+- [ ] Mixed obstacle patterns after 60 seconds — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
 - [ ] Near-miss scoring and bonus points — basic CLOSE CALL +25 exists; improve detection, closer-dodge tiers, streaks, combos and feedback
-- [ ] Fair and accurate collision detection for different hazard shapes
-- [ ] Balance difficulty and ensure every obstacle pattern has a viable route
+- [ ] Fair and accurate collision detection for different hazard shapes — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
+- [ ] Balance difficulty and ensure every obstacle pattern has a viable route — paired spinner centre route, wall gaps and wave spacing tested at common iPhone widths; player feedback and full difficulty balancing pending
 
 ## 2. Power-ups
 - [ ] Light Burst — full illumination for 30 seconds
@@ -121,7 +123,7 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [ ] Scalable online architecture
 - [ ] Secure purchase and reward validation
 - [ ] Cloud saves if needed
-- [ ] Test gameplay and collision detection (first 13 mocked logic checks passed; founder confirmed the iPhone test build works; detailed collision and multi-device tests still pending)
+- [ ] Test gameplay and collision detection (26 mocked logic checks passed; original movement founder-confirmed on iPhone; advanced hazards and detailed multi-device testing pending)
 - [ ] Keep core gameplay functioning when online services fail
 - [ ] Backup and restore online data, rate-limit, cache, monitor usage and costs, and load-test once the backend exists
 - [ ] Validate competitive scores and synchronised rewards appropriately

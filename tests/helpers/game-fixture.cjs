@@ -1,0 +1,68 @@
+// Shared deterministic mocked DOM/canvas for gameplay tests.
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const fs = require("node:fs");
+const path = require("node:path");
+
+function boot(saved = {}) {
+  const file = process.env.AFTERIMAGE_TEST_HTML || path.join(__dirname, "../../index.html");
+  const html = fs.readFileSync(file, "utf8");
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const gradients = [];
+  const arcs = [];
+  const ctx = new Proxy({
+    createRadialGradient(...args) {
+      gradients.push(args);
+      return { addColorStop() {} };
+    },
+    arc(...args) { arcs.push(args); }
+  }, {
+    get: (obj, prop) => obj[prop] ?? (() => {}),
+    set: (obj, prop, val) => (obj[prop] = val, true)
+  });
+  const storage = { ...saved };
+  const listeners = new Map();
+  const captures = new Set();
+  const win = { innerWidth: 390, innerHeight: 844, devicePixelRatio: 3 };
+  function makeElement(id) {
+    return {
+      textContent: "", innerHTML: "",
+      classList: { add() {}, remove() {} },
+      addEventListener(type, callback) { listeners.set(id + ":" + type, callback); },
+      getContext() { return ctx; },
+      getBoundingClientRect() { return { left: 0, width: win.innerWidth }; },
+      setPointerCapture(id) { captures.add(id); },
+      hasPointerCapture(id) { return captures.has(id); },
+      releasePointerCapture(id) { captures.delete(id); }
+    };
+  }
+  const els = Object.fromEntries(["game","overlay","startButton","menuBest","restartButton"].map(id => [id,makeElement(id)]));
+  win.addEventListener = (type, callback) => listeners.set("window:" + type, callback);
+  const sandbox = vm.createContext({
+    document: { getElementById: id => els[id] },
+    window: win,
+    localStorage: { getItem: key => storage[key] ?? null, setItem: (key,value) => { storage[key] = value; } },
+    requestAnimationFrame() {},
+    performance: { now: () => 0 },
+    console
+  });
+  vm.runInContext(script, sandbox);
+  function run(code) { return vm.runInContext(code, sandbox); }
+  function fire(id, type, fields = {}) {
+    const cb = listeners.get(id + ":" + type);
+    assert.equal(typeof cb, "function", id + ":" + type);
+    cb({ preventDefault() {}, ...fields });
+  }
+  function setup(x = 0.5) {
+    run("resetGame(); spawnTimer=sparkTimer=1000; player.xRatio=player.targetXRatio=" + x);
+  }
+  function advance(seconds = 1) {
+    run("for(let i=0;i<" + Math.round(seconds*60) + ";i++) update(1/60)");
+  }
+  function pointer(type,x,id=1,extra={}) {
+    fire("game", type, { pointerId:id, isPrimary:true, pointerType:"touch", button:0, clientX:x, ...extra });
+  }
+  return { run, fire, setup, advance, pointer, win, gradients, arcs, storage, els };
+}
+
+module.exports = { boot };

@@ -133,6 +133,7 @@ const playerX = () => W * player.xRatio;
 let state = "menu";
 let player;
 let obstacles = [];
+let hazardMilestones = new Set();
 let sparks = [];
 let particles = [];
 let score = 0;
@@ -161,6 +162,7 @@ function resetGame() {
 
   clearMovementInput();
   obstacles = [];
+  hazardMilestones.clear();
   sparks = [];
   particles = [];
   popups = [];
@@ -280,18 +282,186 @@ function updatePlayerMovement(dt) {
   player.y = H * 0.77;
 }
 
-function spawnObstacle() {
-  const lane = Math.floor(Math.random() * 3);
-  const isSpinner = elapsed >= 30 && Math.random() < 0.4;
+// Hazard stage thresholds are in elapsed gameplay seconds; they reset every run.
+const HAZARD_STAGE = { pair: 30, twister: 45, wall: 52, mixed: 60 };
+const HAZARD_SHAPES = {
+  triangle: [[0,-1],[1,1],[-1,1]],
+  spinner: [[0,-1.35],[.35,-.35],[1.35,0],[.35,.35],[0,1.35],[-.35,.35],[-1.35,0],[-.35,-.35]],
+  twister: [[0,-1.4],[.72,-.50],[.55,.65],[0,1.4],[-.72,.50],[-.55,-.65]]
+};
+const HAZARD_RADIUS = { triangle: Math.SQRT2, spinner: 1.35, twister: 1.4 };
+const randomLane = () => Math.min(2, Math.floor(Math.random() * 3));
 
-  obstacles.push({
-    lane,
-    y: -35,
-    size: 17,
-    passed: false,
-    type: isSpinner ? "spinner" : "triangle",
-    rotation: Math.random() * Math.PI * 2
-  });
+function spawnTriangle(y = -35) {
+  obstacles.push({ lane: randomLane(), y, size: 17, passed: false, type: "triangle", rotation: 0 });
+}
+
+function spawnSpinner(y = -35, pairSide = null, inward = true) {
+  const o = { lane: randomLane(), y, size: 17, passed: false, type: "spinner",
+    rotation: Math.random() * Math.PI * 2, pairSide };
+  if (pairSide) {
+    const [left, right] = spinnerBounds(o);
+    o.x = pairSide === "left" ? (inward ? left : right) : (inward ? right : left);
+    o.vx = (pairSide === "left" ? 1 : -1) * (inward ? 110 : -110);
+  } else {
+    o.x = laneX(o.lane);
+    o.vx = Math.random() < 0.5 ? 110 : -110;
+  }
+  obstacles.push(o);
+}
+
+function spawnPair() {
+  // Mirrored motion with an always-open center route for this wave.
+  const inward = Math.random() < 0.5;
+  spawnSpinner(-35, "left", inward);
+  spawnSpinner(-35, "right", inward);
+}
+
+function spawnTwister(y = -35) {
+  const xRatio = PLAY_LEFT + Math.random() * (PLAY_RIGHT - PLAY_LEFT);
+  obstacles.push({ xRatio, y, size: 21, type: "twister", passed: false,
+    rotation: Math.random() * Math.PI * 2, rotationSpeed: Math.random() < 0.5 ? -3.2 : 3.2 });
+}
+
+function spawnShardWall() {
+  obstacles.push({ y: -35, type: "wall", gapPosition: Math.random(), height: 24, passed: false });
+}
+
+function chooseHazardPattern() {
+  // Guarantee a first look at each new hazard, then mix it into later waves.
+  for (const type of ["mixed", "wall", "twister", "pair"]) {
+    if (elapsed >= HAZARD_STAGE[type] && !hazardMilestones.has(type)) {
+      hazardMilestones.add(type);
+      return type;
+    }
+  }
+  if (elapsed < HAZARD_STAGE.pair) return "triangle";
+  const roll = Math.random();
+  if (elapsed >= HAZARD_STAGE.mixed) {
+    if (roll < .18) return "mixed";
+    if (roll < .31) return "wall";
+    if (roll < .46) return "twister";
+    if (roll < .63) return "pair";
+    if (roll < .80) return "spinner";
+  } else if (elapsed >= HAZARD_STAGE.wall) {
+    if (roll < .16) return "wall";
+    if (roll < .34) return "twister";
+    if (roll < .54) return "pair";
+    if (roll < .78) return "spinner";
+  } else if (elapsed >= HAZARD_STAGE.twister) {
+    if (roll < .20) return "twister";
+    if (roll < .42) return "pair";
+    if (roll < .72) return "spinner";
+  } else {
+    if (roll < .25) return "pair";
+    if (roll < .65) return "spinner";
+  }
+  return "triangle";
+}
+
+function spawnObstacle() {
+  const pattern = chooseHazardPattern();
+  // Return the extra vertical spacing required before the next wave.
+  if (pattern === "pair") { spawnPair(); return 30; }
+  if (pattern === "spinner") { spawnSpinner(); return 0; }
+  if (pattern === "twister") { spawnTwister(); return 0; }
+  if (pattern === "wall") { spawnShardWall(); return 100; }
+  if (pattern === "mixed") {
+    // Two distinct threats in a staggered sequence, not an impassable row.
+    spawnSpinner(-35);
+    spawnTwister(-180);
+    return 170;
+  }
+  spawnTriangle();
+  return 0;
+}
+
+function spinnerBounds(o) {
+  const left = laneX(0), right = laneX(2);
+  // Leave at least 28 px of centre clearance for the orb centre, even with
+  // both blades at their inward limit. Wide single spinners retain old bounds.
+  const clearance = o.size * HAZARD_RADIUS.spinner + 11 + 14;
+  if (o.pairSide === "left") return [left, Math.max(left, W / 2 - clearance)];
+  if (o.pairSide === "right") return [Math.min(right, W / 2 + clearance), right];
+  return [left, right];
+}
+
+function obstacleX(o) {
+  if (o.type === "spinner") return o.x ?? laneX(o.lane);
+  if (o.type === "twister") return W * o.xRatio;
+  return laneX(o.lane);
+}
+
+function advanceObstacle(o, speed, dt) {
+  o.y += speed * dt;
+  if (o.type === "spinner") {
+    if (o.x === undefined) o.x = laneX(o.lane);
+    if (o.vx === undefined) o.vx = Math.random() < 0.5 ? 110 : -110;
+    const [left, right] = spinnerBounds(o);
+    o.x += o.vx * dt;
+    if (o.x <= left) { o.x = left; o.vx = Math.abs(o.vx); }
+    if (o.x >= right) { o.x = right; o.vx = -Math.abs(o.vx); }
+    o.rotation = ((o.rotation || 0) + dt / .35) % (2 * Math.PI);
+  } else if (o.type === "twister") {
+    o.rotation = ((o.rotation || 0) + o.rotationSpeed * dt) % (2 * Math.PI);
+  }
+}
+
+// The gap and the two solid shard polygons come from the same geometry
+// for rendering and collision. Gap placement remains valid on resize.
+function wallGeometry(o) {
+  const left = W * PLAY_LEFT, right = W * PLAY_RIGHT;
+  const span = right - left;
+  const gap = Math.min(span, Math.min(106, Math.max(76, span * .35)));
+  const center = left + gap / 2 + Math.max(0, span - gap) * o.gapPosition;
+  const gapLeft = center - gap / 2, gapRight = center + gap / 2;
+  const half = o.height / 2;
+  const top = o.y - half, bottom = o.y + half;
+  function block(a, b) {
+    const w = b - a;
+    return [[a,top+4],[a+w*.25,top],[a+w*.47,top+4],[a+w*.72,top],
+      [b,top+3],[b,bottom-3],[a+w*.76,bottom],[a+w*.49,bottom-4],
+      [a+w*.24,bottom],[a,bottom-4]];
+  }
+  return { gapLeft, gapRight, center, gap, polygons: [block(0,gapLeft),block(gapRight,W)] };
+}
+
+function segmentDistanceSquared(px, py, ax, ay, bx, by) {
+  const vx = bx - ax, vy = by - ay;
+  const len = vx*vx + vy*vy;
+  const t = len === 0 ? 0 : Math.max(0, Math.min(1, ((px-ax)*vx+(py-ay)*vy)/len));
+  const dx = px - (ax+t*vx), dy = py - (ay+t*vy);
+  return dx*dx + dy*dy;
+}
+
+function circleHitsPolygon(px, py, radius, vertices) {
+  let inside = false;
+  for (let i = 0, j = vertices.length - 1; i < vertices.length; j = i++) {
+    const [ax, ay] = vertices[j], [bx, by] = vertices[i];
+    if (segmentDistanceSquared(px,py,ax,ay,bx,by) <= radius*radius) return true;
+    if ((ay > py) !== (by > py) && px < (bx-ax)*(py-ay)/(by-ay)+ax) inside = !inside;
+  }
+  return inside;
+}
+
+function hitsObstacle(o, px, py, radius) {
+  if (o.type === "wall") {
+    if (Math.abs(py-o.y) > o.height/2+radius) return false;
+    return wallGeometry(o).polygons.some(poly => circleHitsPolygon(px,py,radius,poly));
+  }
+  const x = obstacleX(o);
+  const dx = px-x, dy = py-o.y;
+  const reach = o.size*HAZARD_RADIUS[o.type]+radius;
+  if (dx*dx+dy*dy > reach*reach) return false;
+  // Rotate the player into the same local coordinate system as the artwork.
+  const angle = o.type === "triangle" ? 0 : (o.rotation || 0);
+  const c=Math.cos(angle), s=Math.sin(angle);
+  return circleHitsPolygon((dx*c+dy*s)/o.size,(-dx*s+dy*c)/o.size,radius/o.size,HAZARD_SHAPES[o.type]);
+}
+
+function obstacleClearanceY(o) {
+  return o.type === "wall" ? o.height/2 + player.radius
+    : (o.type === "triangle" ? o.size : o.size*HAZARD_RADIUS[o.type]) + player.radius;
 }
 
 function spawnSpark() {
@@ -353,6 +523,13 @@ function gameOver() {
 }
 
 function update(dt) {
+  if (state !== "playing" || dt <= 0) return;
+  // Small simulation steps prevent fast movement from skipping narrow hazards.
+  const steps = Math.max(1, Math.ceil(dt * 120));
+  for (let i = 0; i < steps && state === "playing"; i++) updateStep(dt / steps);
+}
+
+function updateStep(dt) {
   if (state !== "playing") return;
 
   elapsed += dt;
@@ -373,8 +550,8 @@ function update(dt) {
 
   spawnTimer -= dt;
   if (spawnTimer <= 0) {
-    spawnObstacle();
-    spawnTimer = spawnRate + Math.random() * 0.25;
+    const extraSpacing = spawnObstacle();
+    spawnTimer = spawnRate + Math.random() * 0.25 + extraSpacing / speed;
   }
 
   sparkTimer -= dt;
@@ -385,61 +562,30 @@ function update(dt) {
 
   
 for (let i = obstacles.length - 1; i >= 0; i--) {
-  const o = obstacles[i];
+    const o = obstacles[i];
+    advanceObstacle(o, speed, dt);
 
-  o.y += speed * dt;
-
-  if (o.type === "spinner") {
-    if (o.x === undefined) {
-      o.x = laneX(o.lane);
-      o.vx = Math.random() < 0.5 ? 110 : -110;
+    const x = o.type === "wall" ? playerX() : obstacleX(o);
+    if (hitsObstacle(o, playerX(), player.y, player.radius)) {
+      addParticles(x, o.y, "#ff405e", 18);
+      gameOver();
+      return;
     }
 
-    o.x += o.vx * dt;
-
-    const left = laneX(0);
-    const right = laneX(2);
-
-    if (o.x <= left) {
-      o.x = left;
-      o.vx = Math.abs(o.vx);
+    // Keep the current single +25 close-call reward. Award only once, after
+    // the whole hazard is safely below the player. Wall-specific near misses
+    // and combo tiers belong in the next dedicated scoring update.
+    if (!o.passed && o.y > player.y + obstacleClearanceY(o)) {
+      o.passed = true;
+      const dx = Math.abs(x - playerX());
+      if (o.type !== "wall" && dx < 65 && dx > 25) {
+        score += 25;
+        popups.push({ text: "CLOSE CALL +25", x, y: player.y - 35, life: 0.8 });
+        addParticles(x, player.y, "#70eaff", 7);
+      }
     }
-
-    if (o.x >= right) {
-      o.x = right;
-      o.vx = -Math.abs(o.vx);
-    }
+    if (o.y > H + 50) obstacles.splice(i, 1);
   }
-
-  const obstacleX = o.type === "spinner" ? o.x : laneX(o.lane);
-
-  const dx = Math.abs(obstacleX - playerX());
-  const dy = Math.abs(o.y - player.y);
-
-  if (dx < 24 && dy < 24) {
-    addParticles(obstacleX, o.y, "#ff405e", 18);
-    gameOver();
-    return;
-  }
-
-  if (!o.passed && o.y > player.y + 22) {
-    o.passed = true;
-
-    if (dx < 65 && dx > 25) {
-      score += 25;
-      popups.push({
-        text: "CLOSE CALL +25",
-        x: obstacleX,
-        y: player.y - 35,
-        life: 0.8
-      });
-      addParticles(obstacleX, player.y, "#70eaff", 7);
-    }
-  }
-
-  if (o.y > H + 40) obstacles.splice(i, 1);
-}
-
 
   for (let i = sparks.length - 1; i >= 0; i--) {
     const s = sparks[i];
@@ -514,53 +660,47 @@ function drawBackground() {
 }
 
 
+function drawPolygon(vertices, scale = 1) {
+  ctx.beginPath();
+  ctx.moveTo(vertices[0][0]*scale, vertices[0][1]*scale);
+  for (let i = 1; i < vertices.length; i++) ctx.lineTo(vertices[i][0]*scale,vertices[i][1]*scale);
+  ctx.closePath();
+  ctx.fill();
+}
+
 function drawObstacle(o) {
-  const x = o.type === "spinner" ? (o.x ?? laneX(o.lane)) : laneX(o.lane);
-
   ctx.save();
-  ctx.translate(x, o.y);
+  if (o.type === "wall") {
+    const wall = wallGeometry(o);
+    ctx.shadowColor = "#ff204d";
+    ctx.shadowBlur = 19;
+    ctx.fillStyle = "#ff3656";
+    for (const poly of wall.polygons) drawPolygon(poly);
+    // Highlight the actual edges of the gap, never fill the safe passage.
+    ctx.shadowBlur = 7;
+    ctx.fillStyle = "#ffb0bd";
+    ctx.fillRect(wall.gapLeft-3,o.y-o.height/2+5,3,o.height-10);
+    ctx.fillRect(wall.gapRight,o.y-o.height/2+5,3,o.height-10);
+    ctx.restore();
+    return;
+  }
 
-  if (o.type === "spinner") {
-    ctx.rotate(performance.now() / 350 + (o.rotation || 0));
-
-    ctx.shadowColor = "#ff174b";
-    ctx.shadowBlur = 24;
-    ctx.fillStyle = "#ff294f";
-
-    ctx.beginPath();
-    ctx.moveTo(0, -o.size * 1.35);
-    ctx.lineTo(o.size * 0.35, -o.size * 0.35);
-    ctx.lineTo(o.size * 1.35, 0);
-    ctx.lineTo(o.size * 0.35, o.size * 0.35);
-    ctx.lineTo(0, o.size * 1.35);
-    ctx.lineTo(-o.size * 0.35, o.size * 0.35);
-    ctx.lineTo(-o.size * 1.35, 0);
-    ctx.lineTo(-o.size * 0.35, -o.size * 0.35);
-    ctx.closePath();
-    ctx.fill();
-
+  ctx.translate(obstacleX(o), o.y);
+  if (o.type !== "triangle") ctx.rotate(o.rotation || 0);
+  const twister = o.type === "twister";
+  ctx.shadowColor = twister ? "#ff8745" : "#ff174b";
+  ctx.shadowBlur = o.type === "triangle" ? 18 : 24;
+  ctx.fillStyle = twister ? "#ff754a" : o.type === "spinner" ? "#ff294f" : "#ff3656";
+  drawPolygon(HAZARD_SHAPES[o.type],o.size);
+  if (o.type !== "triangle") {
     ctx.shadowBlur = 12;
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.arc(0, 0, o.size * 0.15, 0, Math.PI * 2);
-    ctx.fill();
-
-  } else {
-    ctx.shadowColor = "#ff284c";
-    ctx.shadowBlur = 18;
-    ctx.fillStyle = "#ff3656";
-
-    ctx.beginPath();
-    ctx.moveTo(0, -o.size);
-    ctx.lineTo(o.size, o.size);
-    ctx.lineTo(-o.size, o.size);
-    ctx.closePath();
+    ctx.arc(0,0,o.size*.15,0,Math.PI*2);
     ctx.fill();
   }
-
   ctx.restore();
 }
-
 
 function drawSpark(s) {
   const x = laneX(s.lane);
