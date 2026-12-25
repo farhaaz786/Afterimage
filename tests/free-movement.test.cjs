@@ -82,14 +82,10 @@ test("existing near-miss bonus is not duplicated",()=>{
   assert.ok(g.run("score")>=25&&g.run("score")<26);
   g.run("update(1/60)");assert.ok(g.run("score")<26);
 });
-test("spinners still spawn at 30 seconds, fall diagonally and bounce",()=>{
+test("single spinners fall diagonally and bounce from the first wave",()=>{
   const g=boot();g.setup(.2);
-  g.run("Math.random=()=>.1;elapsed=29;spawnObstacle();elapsed=31;spawnObstacle()");
-  assert.equal(g.run("obstacles[0].type"),"triangle");
-  assert.equal(g.run("obstacles[1].type"),"spinner");
-  assert.equal(g.run("obstacles[2].type"),"spinner");
-  // Isolate the original full-corridor single spinner. Paired spinners
-  // have different, deliberately restricted bounds to leave a safe route.
+  g.run("Math.random=()=>.1;");
+  // Isolate the single spinner irrespective of the randomized wave selector.
   g.run("obstacles=[];spawnSpinner();obstacles[0].x=W*.7;obstacles[0].vx=110;update(1/60)");
   assert.ok(g.run("obstacles[0].x")>390*.7&&g.run("obstacles[0].y")>-35);
   g.run("obstacles[0].x=W*.8-.1;update(1/60)");

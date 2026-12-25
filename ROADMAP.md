@@ -10,7 +10,9 @@ Core concept: a dark neon arcade survival game where the player controls a glowi
 - [x] Founder confirms the free-movement build works in an iPhone playtest (25 December 2026).
 - [x] Founder explicitly approved merging the free-movement update into main and publishing it to the original GitHub Pages game (25 December 2026).
 - [x] Advanced obstacle candidate implemented and 26 mocked gameplay tests passed (13 movement regressions + 13 advanced hazard checks).
-- [ ] Founder playtests advanced obstacles on the private test build and explicitly approves release to main.
+- [x] Founder playtested the initial advanced hazard build and requested faster, more variable difficulty with no fixed unlock times.
+- [x] Revised candidate: randomized first-wave eligibility, a faster wave-driven speed ramp, varied horizontal placement, and lighter recovery waves; 31 mocked tests passed.
+- [ ] Founder playtests revised advanced obstacles and explicitly approves release to main.
 - Release rule: review and merge only with founder approval; this approval applies to free movement, not later features.
 
 Checked items below indicate working prototype features or completed steps; unfinished features remain unchecked. Mocked/automated logic testing does not establish real-device quality. Every feature should be implemented, regression-tested and reviewed before release. Use separate branches, preserve all backups, and never merge into main or deploy without approval.
@@ -24,7 +26,7 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [x] Collectible energy sparks
 - [x] Increasing difficulty
 - [x] Score and high score
-- [x] Diagonal rotating spinners after 30 seconds
+- [x] Diagonal rotating spinners (current live version unlocks at 30s; revised candidate has no timed unlocks)
 - [x] Backup working version on GitHub
 - [x] Remove the three fixed lanes — implemented, automated logic tests passed and founder-confirmed iPhone playtest
 - [x] Smooth unrestricted horizontal finger movement within the existing playable corridor — implemented and founder-confirmed on iPhone
@@ -32,7 +34,8 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [ ] Spinners travelling in opposite directions — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
 - [ ] Shard walls with narrow gaps — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
 - [ ] Rotating geometric obstacles — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
-- [ ] Mixed obstacle patterns after 60 seconds — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
+- [ ] Mixed obstacle patterns eligible from the beginning, more common as difficulty progresses — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting revised founder iPhone playtest
+- [ ] Variable wave rhythm with easier recovery stretches, harder combinations, faster overall progression, and varied horizontal/vertical spacing; no fixed unlock times — implemented and automated checks passed; awaiting founder playtest
 - [ ] Near-miss scoring and bonus points — basic CLOSE CALL +25 exists; improve detection, closer-dodge tiers, streaks, combos and feedback
 - [ ] Fair and accurate collision detection for different hazard shapes — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
 - [ ] Balance difficulty and ensure every obstacle pattern has a viable route — paired spinner centre route, wall gaps and wave spacing tested at common iPhone widths; player feedback and full difficulty balancing pending
@@ -123,7 +126,7 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [ ] Scalable online architecture
 - [ ] Secure purchase and reward validation
 - [ ] Cloud saves if needed
-- [ ] Test gameplay and collision detection (26 mocked logic checks passed; original movement founder-confirmed on iPhone; advanced hazards and detailed multi-device testing pending)
+- [ ] Test gameplay and collision detection (31 mocked logic checks passed; original movement founder-confirmed on iPhone; revised hazard rhythm and detailed multi-device testing pending)
 - [ ] Keep core gameplay functioning when online services fail
 - [ ] Backup and restore online data, rate-limit, cache, monitor usage and costs, and load-test once the backend exists
 - [ ] Validate competitive scores and synchronised rewards appropriately
