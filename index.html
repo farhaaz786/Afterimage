@@ -87,13 +87,12 @@ button:active {
 <div id="overlay">
   <div class="panel">
     <h1>AFTERIMAGE</h1>
-    <div class="subtitle">SURVIVE THE DARK</div>
+    <div class="subtitle">WEAVE THROUGH THE GAPS</div>
     <div class="description">
-      Your light is fading.<br>
       Drag left or right to avoid obstacles.<br>
-      Collect sparks to keep the darkness away.
+      Skim alternate sides of hazards to build a bonus.<br>Collect blue sparks for +50.
     </div>
-    <button id="startButton">ENTER THE DARK</button>
+    <button id="startButton">START RUN</button>
     <div class="best" id="menuBest">BEST: 0</div>
   </div>
 </div>
@@ -142,7 +141,25 @@ let sparks = [];
 let particles = [];
 let score = 0;
 let best = 0;
-let energy = 100;
+let weave = 0, bestWeave = 0, lastSide = 0;
+function awardPass(o) {
+  if (o.type === "wall") return;
+  const offset = o.crossingOffset;
+  if (!(Math.abs(offset) > 25 && Math.abs(offset) < 65)) {
+    weave = lastSide = 0;
+    return;
+  }
+  const side = Math.sign(offset);
+  weave = side === -lastSide ? Math.min(5, weave + 1) : 1;
+  lastSide = side;
+  bestWeave = Math.max(bestWeave, weave);
+  const bonus = 25 * weave;
+  score += bonus;
+  const x = Math.max(82, Math.min(W-82,playerX()));
+  popups.push({text: weave === 1 ? "CLOSE CALL +25" : "WEAVE ×" + weave + "  +" + bonus,
+    x, y:player.y - 42, life:.8});
+  addParticles(playerX(),player.y,"#70eaff",7);
+}
 let spawnTimer = 0;
 let sparkTimer = 0;
 let lastTime = 0;
@@ -151,7 +168,7 @@ let popups = [];
 let stars = [];
 
 try {
-  best = Number(localStorage.getItem("afterimageBest")) || 0;
+  best = Number(localStorage.getItem("afterimageWeaveBest")) || 0;
 } catch (e) {}
 
 menuBest.textContent = "BEST: " + best;
@@ -175,7 +192,7 @@ function resetGame() {
   particles = [];
   popups = [];
   score = 0;
-  energy = 100;
+  weave = bestWeave = lastSide = 0;
   spawnTimer = 0.65;
   sparkTimer = 1.5;
   elapsed = 0;
@@ -537,7 +554,7 @@ function gameOver() {
   if (Math.floor(score) > best) {
     best = Math.floor(score);
     try {
-      localStorage.setItem("afterimageBest", String(best));
+      localStorage.setItem("afterimageWeaveBest", String(best));
     } catch (e) {}
   }
 
@@ -545,8 +562,8 @@ function gameOver() {
 
   overlay.innerHTML = `
     <div class="panel">
-      <h1 style="font-size:38px">FADED</h1>
-      <div class="subtitle">THE DARKNESS FOUND YOU</div>
+      <h1 style="font-size:38px">RUN OVER</h1>
+      <div class="subtitle">BEST WEAVE ×${bestWeave}</div>
       <div class="description">
         SCORE<br>
         <span style="font-size:42px;color:#70eaff;font-weight:bold">${Math.floor(score)}</span>
@@ -574,14 +591,6 @@ function updateStep(dt) {
 
   elapsed += dt;
   score += dt * 10;
-  energy -= dt * 5.8;
-
-  if (energy <= 0) {
-    energy = 0;
-    gameOver();
-    return;
-  }
-
   updatePlayerMovement(dt);
 
   const pace = difficultyProfile();
@@ -604,6 +613,7 @@ function updateStep(dt) {
   
 for (let i = obstacles.length - 1; i >= 0; i--) {
     const o = obstacles[i];
+    const beforeY = o.y;
     advanceObstacle(o, speed, dt);
 
     const x = o.type === "wall" ? playerX() : obstacleX(o);
@@ -613,17 +623,22 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
       return;
     }
 
-    // Keep the current single +25 close-call reward. Award only once, after
-    // the whole hazard is safely below the player. Wall-specific near misses
-    // and combo tiers belong in the next dedicated scoring update.
+    // Sample the dodge side at the crossing, pay only after safe clearance.
+    if (beforeY <= player.y && o.y >= player.y && o.crossingOffset === undefined)
+      o.crossingOffset = playerX() - x;
+  }
+  for (let i = obstacles.length-1; i>=0; i--) {
+    const o = obstacles[i];
     if (!o.passed && o.y > player.y + obstacleClearanceY(o)) {
       o.passed = true;
-      const dx = Math.abs(x - playerX());
-      if (o.type !== "wall" && dx < 65 && dx > 25) {
-        score += 25;
-        popups.push({ text: "CLOSE CALL +25", x, y: player.y - 35, life: 0.8 });
-        addParticles(x, player.y, "#70eaff", 7);
-      }
+      // A paired wave is a single dodge. Reward the nearest qualifying blade.
+      if (o.pairSide) {
+        const partner = obstacles.find(other => other !== o && other.pairSide && Math.abs(other.y-o.y) < .01);
+        if (partner && !partner.passed) {
+          partner.passed = true;
+          awardPass(Math.abs(partner.crossingOffset) < Math.abs(o.crossingOffset) ? partner : o);
+        } else awardPass(o);
+      } else awardPass(o);
     }
     if (o.y > H + 50) obstacles.splice(i, 1);
   }
@@ -637,11 +652,10 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     const dy = Math.abs(s.y - player.y);
 
     if (dx < 25 && dy < 25) {
-      energy = Math.min(100, energy + 25);
       score += 50;
       addParticles(laneX(s.lane), s.y, "#62eaff", 18);
       popups.push({
-        text: "LIGHT RESTORED +50",
+        text: "SPARK +50",
         x: laneX(s.lane),
         y: player.y - 40,
         life: 1
@@ -779,40 +793,16 @@ function drawPlayer() {
   ctx.restore();
 }
 
-function drawDarkness() {
-  const x = playerX();
-  const y = player.y;
-
-  const energyLevel = Math.max(0, Math.min(1, energy / 100));
-  const lightRadius = 95 + energyLevel * 145;
-
-  // Dark atmosphere with a transparent spotlight around the player
-  const darkness = ctx.createRadialGradient(
-    x, y, 10,
-    x, y, lightRadius
-  );
-
-  darkness.addColorStop(0, "rgba(3,6,12,0)");
-  darkness.addColorStop(0.45, "rgba(3,6,12,0.02)");
-  darkness.addColorStop(0.75, "rgba(3,6,12,0.30)");
-  darkness.addColorStop(1, "rgba(3,6,12,0.94)");
-
-  ctx.save();
-  ctx.fillStyle = darkness;
-  ctx.fillRect(0, 0, W, H);
-  ctx.restore();
-
-  // Brighter cyan-white aura, dimming as energy fades. The sight radius
-  // and outer darkness remain unchanged; reuse the existing two gradients.
-  const glowStrength = 0.65 + energyLevel * 0.35;
+function drawAura() {
+  const x = playerX(), y = player.y;
   const glow = ctx.createRadialGradient(
     x, y, 5,
-    x, y, lightRadius * 0.90
+    x, y, 110
   );
 
-  glow.addColorStop(0, `rgba(170,248,255,${0.68 * glowStrength})`);
-  glow.addColorStop(0.35, `rgba(90,225,255,${0.39 * glowStrength})`);
-  glow.addColorStop(0.7, `rgba(50,165,255,${0.12 * glowStrength})`);
+  glow.addColorStop(0, `rgba(170,248,255,${0.68})`);
+  glow.addColorStop(0.35, `rgba(90,225,255,${0.39})`);
+  glow.addColorStop(0.7, `rgba(50,165,255,${0.12})`);
   glow.addColorStop(1, "rgba(50,165,255,0)");
 
   ctx.save();
@@ -839,17 +829,13 @@ function drawHUD() {
   ctx.font = "11px Arial";
   ctx.fillText("BEST " + best, W - 22, 42);
 
-  // Energy indicator
-  const barWidth = 100;
-  const barX = W - barWidth - 22;
-  const barY = 57;
-
-  ctx.fillStyle = "rgba(255,255,255,0.13)";
-  ctx.fillRect(barX, barY, barWidth, 3);
-
-  ctx.fillStyle = energy < 25 ? "#ff526b" : "#62eaff";
-  ctx.fillRect(barX, barY, barWidth * energy / 100, 3);
-
+  if (weave) {
+    ctx.fillStyle = "#70eaff";
+    ctx.font = "bold 13px Arial";
+    ctx.fillText("WEAVE ×" + weave, W-22, 63);
+    ctx.font = "11px Arial";
+    ctx.fillText(lastSide > 0 ? "NEXT  ← LEFT" : "NEXT  RIGHT →", W-22, 80);
+  }
   ctx.restore();
 }
 
@@ -869,11 +855,13 @@ function draw() {
   ctx.globalAlpha = 1;
 
   if (state === "playing") {
-    drawDarkness();
+    drawAura();
     drawPlayer();
     drawHUD();
   }
 
+  ctx.save();
+  ctx.textAlign = "center";
   for (const p of popups) {
     ctx.globalAlpha = Math.min(1, p.life * 2);
     ctx.fillStyle = "#80efff";
@@ -881,7 +869,7 @@ function draw() {
     ctx.textAlign = "center";
     ctx.fillText(p.text, p.x, p.y);
   }
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 function loop(timestamp) {

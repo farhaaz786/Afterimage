@@ -8,7 +8,7 @@ test("starts at the original center and fixed vertical position", () => {
   const g=boot(); g.fire("startButton","click");
   assert.equal(g.run("playerX()"),195);
   assert.equal(g.run("player.y"),844*.77);
-  assert.equal(g.run("energy"),100);
+
   assert.equal(g.run("state"),"playing");
 });
 test("tracks finger at non-lane positions, smoothly and without moving vertically",()=>{
@@ -55,14 +55,6 @@ test("keyboard taps and held keys move continuously; blur stops held keys",()=>{
   g.fire("window","blur");const stopped=g.run("player.targetXRatio");
   g.advance(.2);assert.equal(g.run("player.targetXRatio"),stopped);
 });
-test("lighting and player drawing share the moving position; light shrinks",()=>{
-  const g=boot();g.setup(.63);g.run("drawDarkness(); drawPlayer()");
-  assert.ok(g.gradients.every(a=>a[0]===390*.63 && a[1]===844*.77));
-  assert.ok(g.arcs.every(a=>a[0]===390*.63 && a[1]===844*.77));
-  assert.equal(g.gradients[0][5],240);
-  g.run("energy=20;drawDarkness()");
-  assert.equal(g.gradients[2][5],124);
-});
 test("collision and dodging use actual player coordinate rather than a lane",()=>{
   const g=boot();g.setup(.55);
   g.run('obstacles=[{lane:1,y:player.y-4,size:17,passed:false,type:"triangle"}];update(1/60)');
@@ -71,16 +63,16 @@ test("collision and dodging use actual player coordinate rather than a lane",()=
   g.run('obstacles=[{lane:1,y:player.y-4,size:17,passed:false,type:"triangle"}];update(1/60)');
   assert.equal(g.run("state"),"playing");
 });
-test("spark restores energy and points at an in-between position",()=>{
-  const g=boot();g.setup(.55);g.run("energy=50;sparks=[{lane:1,y:player.y-4,radius:7,pulse:0}];update(1/60)");
+test("spark awards points at an in-between position",()=>{
+  const g=boot();g.setup(.55);g.run("sparks=[{lane:1,y:player.y-4,radius:7,pulse:0}];update(1/60)");
   assert.equal(g.run("sparks.length"),0);
-  assert.ok(g.run("energy")>74 && g.run("energy")<75);
+
   assert.ok(g.run("score")>50 && g.run("score")<51);
 });
 test("existing near-miss bonus is not duplicated",()=>{
-  const g=boot();g.setup(.61);g.run('obstacles=[{lane:1,y:player.y+25,size:17,passed:false,type:"triangle"}];update(1/60)');
-  assert.ok(g.run("score")>=25&&g.run("score")<26);
-  g.run("update(1/60)");assert.ok(g.run("score")<26);
+  const g=boot();g.setup(.61);g.run('obstacles=[{lane:1,y:player.y-2,size:17,passed:false,type:"triangle"}];update(.18)');
+  assert.ok(g.run("score")>=25&&g.run("score")<28);
+  g.run("update(1/60)");assert.ok(g.run("score")<28);
 });
 test("single spinners fall diagonally and bounce from the first wave",()=>{
   const g=boot();g.setup(.2);
@@ -92,15 +84,9 @@ test("single spinners fall diagonally and bounce from the first wave",()=>{
   assert.ok(g.run("obstacles[0].x")<=390*.8 && g.run("obstacles[0].x")>390*.8-2);
   assert.ok(g.run("obstacles[0].vx")<0);
 });
-test("energy depletion, game-over and restart continue to work",()=>{
-  const g=boot();g.setup(.47);g.run("energy=.01;update(1/60)");
-  assert.equal(g.run("state"),"over");
-  g.fire("restartButton","click");assert.equal(g.run("state"),"playing");
-  assert.equal(g.run("player.xRatio"),.5);
-});
 test("personal best is saved and restored",()=>{
   const g=boot();g.setup();g.run("score=123.7;gameOver()");
-  assert.equal(g.storage.afterimageBest,"123");
+  assert.equal(g.storage.afterimageWeaveBest,"123");
   const fresh=boot(g.storage);assert.equal(fresh.els.menuBest.textContent,"BEST: 123");
 });
 test("resize preserves relative horizontal position and new vertical height",()=>{
@@ -111,26 +97,26 @@ test("resize preserves relative horizontal position and new vertical height",()=
 });
 
 
-test("brighter surrounding light retains original radius and dark outer edge",()=>{
-  const g=boot();g.setup();g.run("drawDarkness()");
-  assert.equal(g.gradients.length,2);
-  assert.equal(g.gradients[0][5],240);
-  assert.equal(g.gradients[1][5],216);
-  assert.deepEqual(g.gradientStops[0],[[0,"rgba(3,6,12,0)"],[.45,"rgba(3,6,12,0.02)"],[.75,"rgba(3,6,12,0.30)"],[1,"rgba(3,6,12,0.94)"]]);
-  const alpha = color => Number(color.split(",").pop().slice(0,-1));
-  assert.ok(alpha(g.gradientStops[1][0][1])>=.65);
-  assert.ok(alpha(g.gradientStops[1][1][1])>=.38);
-  assert.ok(alpha(g.gradientStops[1][2][1])>=.1);
-  assert.equal(alpha(g.gradientStops[1][3][1]),0);
+
+test("a minute without pickups never ends a run and aura stays constant",()=>{
+ const g=boot();g.setup();g.run("draw();update(60);draw()");
+ assert.equal(g.run("state"),"playing");assert.equal(g.gradients.length,2);
+ assert.equal(g.gradients[0][5],110);assert.deepEqual(g.gradients[0],g.gradients[1]);
 });
-test("strong aura fades smoothly with energy and returns after refill",()=>{
-  const g=boot();g.setup();
-  const alpha = color => Number(color.split(",").pop().slice(0,-1));
-  for(const e of [100,50,20,0,100])g.run("energy="+e+";drawDarkness()");
-  const radii=[0,2,4,6,8].map(i=>g.gradients[i][5]);
-  assert.deepEqual(radii,[240,167.5,124,95,240]);
-  const intensity=[1,3,5,7,9].map(i=>alpha(g.gradientStops[i][0][1]));
-  assert.ok(intensity[0]>intensity[1]&&intensity[1]>intensity[2]&&intensity[2]>intensity[3]);
-  assert.equal(intensity[0],intensity[4]);
-  assert.ok(intensity.every(a=>a>0&&a<=1));
+test("alternating close passes build to five and wide passes reset",()=>{
+ const g=boot();g.setup();
+ g.run("for(const crossingOffset of [40,-40,40,-40,40,-40])awardPass({crossingOffset})");
+ assert.equal(g.run("score"),500);assert.equal(g.run("weave"),5);
+ g.run("awardPass({crossingOffset:-40})");assert.equal(g.run("weave"),1);
+ g.run("awardPass({crossingOffset:90})");assert.equal(g.run("weave"),0);
+});
+test("collision ends run and restart clears bonus while preserving original record",()=>{
+ const g=boot({afterimageBest:"800"});g.setup();
+ g.run("awardPass({crossingOffset:40});obstacles=[{type:'triangle',lane:1,size:17,y:player.y}];update(.02)");
+ assert.equal(g.run("state"),"over");g.fire("restartButton","click");
+ assert.equal(g.run("weave+bestWeave"),0);assert.equal(g.storage.afterimageBest,"800");
+});
+test("paired blades give only one bonus",()=>{
+ const g=boot();g.setup();g.run("spawnPair();for(const o of obstacles){o.y=player.y-1;o.x=playerX()+(o.pairSide==='left'?-52:52)}update(.22)");
+ assert.equal(g.run("weave"),1);assert.equal(Math.floor(g.run("score")),27);
 });

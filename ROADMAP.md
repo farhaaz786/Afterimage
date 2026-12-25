@@ -3,6 +3,10 @@
 Primary release: Apple App Store. Android / Google Play expansion follows iOS.
 Core concept: a dark neon arcade survival game where the player controls a glowing orb, collects energy sparks and dodges hazards while the light fades.
 
+## Private full-visibility experiment
+- [x] Removed visibility mask, energy drain and energy deaths. Sparks give points only. Added optional alternating near-miss bonuses up to ×5 and separate prototype records. 33 mocked checks passed.
+- [ ] Founder iPhone review of visibility, bonus clarity and overall enjoyment. Public gameplay and the earlier roadmap below remain unchanged pending approval.
+
 ## Status and release gates
 - [x] Original browser prototype and backup branches audited.
 - [x] Permanent development instructions recorded in AGENTS.md.
