@@ -90,7 +90,7 @@ button:active {
     <div class="subtitle">SURVIVE THE DARK</div>
     <div class="description">
       Your light is fading.<br>
-      Avoid the obstacles.<br>
+      Drag left or right to avoid obstacles.<br>
       Collect sparks to keep the darkness away.
     </div>
     <button id="startButton">ENTER THE DARK</button>
@@ -122,6 +122,14 @@ resize();
 
 const laneX = lane => W * (0.2 + lane * 0.3);
 
+// Keep the original play corridor, but allow any position inside it.
+const PLAY_LEFT = 0.2;
+const PLAY_RIGHT = 0.8;
+const KEY_SPEED = 1.0; // Screen widths per second.
+const MAX_MOVE_SPEED = 900; // CSS pixels per second; limit sudden jumps.
+const clampPlayerX = x => Math.max(PLAY_LEFT, Math.min(PLAY_RIGHT, x));
+const playerX = () => W * player.xRatio;
+
 let state = "menu";
 let player;
 let obstacles = [];
@@ -145,12 +153,13 @@ menuBest.textContent = "BEST: " + best;
 
 function resetGame() {
   player = {
-    lane: 1,
-    targetLane: 1,
+    xRatio: 0.5,
+    targetXRatio: 0.5,
     y: H * 0.77,
     radius: 11
   };
 
+  clearMovementInput();
   obstacles = [];
   sparks = [];
   particles = [];
@@ -171,43 +180,105 @@ function startGame() {
 
 startButton.addEventListener("click", startGame);
 
-function move(direction) {
-  if (state !== "playing") return;
-  player.targetLane = Math.max(0, Math.min(2, player.targetLane + direction));
+// Pointer Events support touch, pen and mouse with one set of controls.
+let activePointerId = null;
+const pressedKeys = new Map();
+
+function clearMovementInput() {
+  const id = activePointerId;
+  activePointerId = null;
+  if (id !== null && canvas.hasPointerCapture(id)) {
+    canvas.releasePointerCapture(id);
+  }
+  pressedKeys.clear();
 }
 
-let touchStartX = 0;
-let touchStartY = 0;
-
-canvas.addEventListener("touchstart", e => {
-  const t = e.changedTouches[0];
-  touchStartX = t.clientX;
-  touchStartY = t.clientY;
-}, { passive: true });
-
-canvas.addEventListener("touchend", e => {
-  if (state !== "playing") return;
-  const t = e.changedTouches[0];
-  const dx = t.clientX - touchStartX;
-  const dy = t.clientY - touchStartY;
-
-  if (Math.abs(dx) > 20) {
-    move(dx > 0 ? 1 : -1);
-  } else if (Math.abs(dy) < 35) {
-    move(t.clientX > W / 2 ? 1 : -1);
+function targetPointer(e) {
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width > 0) {
+    player.targetXRatio = clampPlayerX((e.clientX - rect.left) / rect.width);
   }
-}, { passive: true });
+}
 
-canvas.addEventListener("click", e => {
-  if (state !== "playing") return;
-  if (e.detail === 0) return;
+canvas.addEventListener("pointerdown", e => {
+  if (state !== "playing" || activePointerId !== null || !e.isPrimary ||
+      (e.pointerType === "mouse" && e.button !== 0)) return;
+
+  pressedKeys.clear();
+  activePointerId = e.pointerId;
+  targetPointer(e);
+  canvas.setPointerCapture(e.pointerId);
+  e.preventDefault();
 });
+
+canvas.addEventListener("pointermove", e => {
+  if (state !== "playing" || e.pointerId !== activePointerId) return;
+  targetPointer(e);
+  e.preventDefault();
+});
+
+canvas.addEventListener("pointerup", e => {
+  if (e.pointerId !== activePointerId) return;
+  if (state === "playing") targetPointer(e);
+  activePointerId = null;
+});
+
+function cancelPointer(e) {
+  if (e.pointerId === activePointerId) activePointerId = null;
+}
+
+canvas.addEventListener("pointercancel", cancelPointer);
+canvas.addEventListener("lostpointercapture", cancelPointer);
+window.addEventListener("blur", clearMovementInput);
+
+function movementKey(key) {
+  if (key === "ArrowLeft" || key.toLowerCase() === "a") return "left";
+  if (key === "ArrowRight" || key.toLowerCase() === "d") return "right";
+  return null;
+}
 
 window.addEventListener("keydown", e => {
-  if (e.key === "ArrowLeft" || e.key === "a") move(-1);
-  if (e.key === "ArrowRight" || e.key === "d") move(1);
-  if (e.key === " " && state !== "playing") startGame();
+  if (e.key === " " && state !== "playing") {
+    e.preventDefault();
+    if (!e.repeat) startGame();
+    return;
+  }
+  const direction = movementKey(e.key);
+  if (!direction || state !== "playing") return;
+  e.preventDefault();
+  if (activePointerId === null && !pressedKeys.has(e.code)) {
+    pressedKeys.set(e.code, direction);
+    // Keep quick keyboard taps useful as well as held keys.
+    player.targetXRatio = clampPlayerX(
+      player.targetXRatio + (direction === "left" ? -0.045 : 0.045)
+    );
+  }
 });
+
+window.addEventListener("keyup", e => {
+  pressedKeys.delete(e.code);
+});
+
+function updatePlayerMovement(dt) {
+  if (activePointerId === null) {
+    let left = false;
+    let right = false;
+    for (const direction of pressedKeys.values()) {
+      if (direction === "left") left = true;
+      if (direction === "right") right = true;
+    }
+    player.targetXRatio = clampPlayerX(
+      player.targetXRatio + (Number(right) - Number(left)) * KEY_SPEED * dt
+    );
+  }
+
+  const delta = (player.targetXRatio - player.xRatio) * (1 - Math.exp(-20 * dt));
+  const maxStep = MAX_MOVE_SPEED * dt / Math.max(W, 1);
+  player.xRatio = clampPlayerX(
+    player.xRatio + Math.max(-maxStep, Math.min(maxStep, delta))
+  );
+  player.y = H * 0.77;
+}
 
 function spawnObstacle() {
   const lane = Math.floor(Math.random() * 3);
@@ -251,6 +322,7 @@ function addParticles(x, y, color, count) {
 
 function gameOver() {
   state = "over";
+  clearMovementInput();
 
   if (Math.floor(score) > best) {
     best = Math.floor(score);
@@ -293,8 +365,7 @@ function update(dt) {
     return;
   }
 
-  player.lane += (player.targetLane - player.lane) * Math.min(1, 20 * dt);
-  player.y = H * 0.77;
+  updatePlayerMovement(dt);
 
   const difficulty = Math.min(1.8, elapsed / 55);
   const speed = 230 + difficulty * 105;
@@ -342,7 +413,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
 
   const obstacleX = o.type === "spinner" ? o.x : laneX(o.lane);
 
-  const dx = Math.abs(obstacleX - laneX(player.lane));
+  const dx = Math.abs(obstacleX - playerX());
   const dy = Math.abs(o.y - player.y);
 
   if (dx < 24 && dy < 24) {
@@ -375,7 +446,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     s.y += speed * 0.78 * dt;
     s.pulse += dt * 5;
 
-    const dx = Math.abs(laneX(s.lane) - laneX(player.lane));
+    const dx = Math.abs(laneX(s.lane) - playerX());
     const dy = Math.abs(s.y - player.y);
 
     if (dx < 25 && dy < 25) {
@@ -506,7 +577,7 @@ function drawSpark(s) {
 }
 
 function drawPlayer() {
-  const x = laneX(player.lane);
+  const x = playerX();
   const y = player.y;
 
   ctx.save();
@@ -528,7 +599,7 @@ function drawPlayer() {
 }
 
 function drawDarkness() {
-  const x = laneX(player.lane);
+  const x = playerX();
   const y = player.y;
 
   const energyLevel = Math.max(0, Math.min(1, energy / 100));
