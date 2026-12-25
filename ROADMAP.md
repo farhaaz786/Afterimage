@@ -9,6 +9,15 @@ Core concept: a full-visibility neon arcade survival game with unrestricted hori
 - [x] Removed visibility mask, energy drain and energy deaths. Sparks give points only. Added optional alternating near-miss bonuses up to ×5 and separate prototype records. 33 mocked checks passed.
 - [ ] Founder iPhone review of visibility, bonus clarity and overall enjoyment. The full-visibility direction supersedes the earlier darkness and illumination mechanics.
 
+## Private higher-difficulty candidate
+- [x] Faster opening: initial hazard speed 330 instead of 230 CSS px/s; smooth wave-driven ramp to 590 rather than 440.
+- [x] Shorter intervals, faster diagonal spinners and rotation, more frequent walls and mixed waves, and narrower wall openings.
+- [x] New two-gate switchback with alternating left/right openings. Every hazard family can appear immediately; occasional easier waves interrupt hard streaks, not a timed schedule.
+- [x] 56 automated checks passed, including all previous gameplay/economy coverage updated for the intentional tuning, switchback steering at maximum speed across four common iPhone dimensions and a widescreen desktop viewport, and seeded opening-density checks.
+- [x] 40-seed simulated comparison (collisions disabled for spawn counting): average 16.9 vs 10.8 spawned hazards and 7.1 vs 3.1 demanding waves in the first 12 seconds. These are simulated spawn counts, not real-player difficulty results.
+- [ ] Founder and testers to verify difficulty, touch responsiveness, challenge rewards and coin accessibility on iPhone.
+- [ ] Merge/release only after founder approval; main and the prior progression branch remain unchanged.
+
 ## Private progression candidate — coins, cosmetics and power-ups
 - [x] Curving coin trails and scattered individual coins; persistent local wallet and run coin count.
 - [x] Shop with six orb designs (including free Ion) and three character designs; earn, buy and equip with coins only. Cosmetic ownership and selection persist.
