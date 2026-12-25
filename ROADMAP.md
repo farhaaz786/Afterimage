@@ -7,7 +7,8 @@ Core concept: a dark neon arcade survival game where the player controls a glowi
 - [x] Original browser prototype and backup branches audited.
 - [x] Permanent development instructions recorded in AGENTS.md.
 - [x] Free-movement candidate implemented on `feature/free-movement` and 13 automated logic tests passed.
-- [ ] Founder playtests movement in a real browser and on iPhone; approves the change.
+- [x] Founder confirms the free-movement build works in an iPhone playtest (25 December 2026).
+- [ ] Obtain explicit founder approval to merge the reviewed feature branch into main.
 - [ ] Review and merge only with founder approval. Do not deploy automatically.
 
 Checked items below indicate working prototype features or completed steps; unfinished features remain unchecked. Mocked/automated logic testing does not establish real-device quality. Every feature should be implemented, regression-tested and reviewed before release. Use separate branches, preserve all backups, and never merge into main or deploy without approval.
@@ -23,8 +24,8 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [x] Score and high score
 - [x] Diagonal rotating spinners after 30 seconds
 - [x] Backup working version on GitHub
-- [ ] Remove the three fixed lanes — implemented; pending founder device playtest
-- [ ] Smooth unrestricted horizontal finger movement within the existing playable corridor — implemented; pending founder device playtest
+- [x] Remove the three fixed lanes — implemented, automated logic tests passed and founder-confirmed iPhone playtest
+- [x] Smooth unrestricted horizontal finger movement within the existing playable corridor — implemented and founder-confirmed on iPhone
 - [ ] Multiple simultaneous diagonal spinners
 - [ ] Spinners travelling in opposite directions
 - [ ] Shard walls with narrow gaps
@@ -120,7 +121,7 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [ ] Scalable online architecture
 - [ ] Secure purchase and reward validation
 - [ ] Cloud saves if needed
-- [ ] Test gameplay and collision detection (first 13 mocked logic checks passed; real-browser and device tests pending)
+- [ ] Test gameplay and collision detection (first 13 mocked logic checks passed; founder confirmed the iPhone test build works; detailed collision and multi-device tests still pending)
 - [ ] Keep core gameplay functioning when online services fail
 - [ ] Backup and restore online data, rate-limit, cache, monitor usage and costs, and load-test once the backend exists
 - [ ] Validate competitive scores and synchronised rewards appropriately
@@ -170,4 +171,4 @@ Checked items below indicate working prototype features or completed steps; unfi
 - Test organic engagement and retention before committing significant marketing or infrastructure expenditure.
 
 ## Next milestone
-Finish the founder's playtest of free horizontal movement. After approval, proceed in separate tested stages: advanced hazards and near-miss accuracy; power-ups; coins and permanent upgrades; polish and progression; ad-ready monetisation; iOS packaging and beta. Live ads, Apple purchases, online accounts, publication and social marketing depend on external accounts, credentials, devices, third-party review or founder approvals.
+The founder confirmed the free-movement playtest works. Obtain explicit approval before merging into main; proceed in separate tested stages: advanced hazards and near-miss accuracy; power-ups; coins and permanent upgrades; polish and progression; ad-ready monetisation; iOS packaging and beta. Live ads, Apple purchases, online accounts, publication and social marketing depend on external accounts, credentials, devices, third-party review or founder approvals.
