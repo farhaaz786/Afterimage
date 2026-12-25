@@ -11,6 +11,7 @@ function boot(saved = {}) {
   const gradients = [];
   const gradientStops = [];
   const arcs = [];
+  const fills = [];
   const ctx = new Proxy({
     createRadialGradient(...args) {
       gradients.push(args);
@@ -18,7 +19,8 @@ function boot(saved = {}) {
       gradientStops.push(stops);
       return { addColorStop(offset, color) { stops.push([offset,color]); } };
     },
-    arc(...args) { arcs.push(args); }
+    arc(...args) { arcs.push(args); },
+    fillRect(...args) { fills.push({args,style:ctx.fillStyle}); }
   }, {
     get: (obj, prop) => obj[prop] ?? (() => {}),
     set: (obj, prop, val) => (obj[prop] = val, true)
@@ -65,7 +67,7 @@ function boot(saved = {}) {
   function pointer(type,x,id=1,extra={}) {
     fire("game", type, { pointerId:id, isPrimary:true, pointerType:"touch", button:0, clientX:x, ...extra });
   }
-  return { run, fire, setup, advance, pointer, win, gradients, gradientStops, arcs, storage, els };
+  return { run, fire, setup, advance, pointer, win, gradients, gradientStops, arcs, fills, storage, els };
 }
 
 module.exports = { boot };

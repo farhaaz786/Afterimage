@@ -150,6 +150,48 @@ let elapsed = 0;
 let popups = [];
 let stars = [];
 
+// Score-driven visual milestones. Keep every palette dark enough to
+// preserve neon hazard contrast and the fading spotlight.
+const THEME_SCORE_STEP = 400;
+const THEME_FADE_SECONDS = 0.85;
+const BACKGROUND_THEMES = [
+  [3,6,12],    // original near-black
+  [38,12,64],  // violet
+  [10,30,70],  // deep blue
+  [8,48,38],   // emerald
+  [61,14,30],  // crimson
+  [57,34,10]   // amber
+];
+let themeBand = 0;
+let themeProgress = 1;
+let themeFrom = BACKGROUND_THEMES[0];
+let themeRgb = BACKGROUND_THEMES[0];
+let themeColor = themeRgb.join(",");
+
+function resetBackgroundTheme() {
+  themeBand = 0;
+  themeProgress = 1;
+  themeFrom = themeRgb = BACKGROUND_THEMES[0];
+  themeColor = themeRgb.join(",");
+}
+
+function updateBackgroundTheme(dt) {
+  const band = Math.max(0, Math.floor(score / THEME_SCORE_STEP));
+  if (band !== themeBand) {
+    // Retarget from the colour currently visible, including during a fade.
+    themeFrom = themeRgb;
+    themeBand = band;
+    themeProgress = 0;
+  }
+  if (themeProgress >= 1) return;
+  themeProgress = Math.min(1, themeProgress + dt / THEME_FADE_SECONDS);
+  const t = themeProgress * themeProgress * (3 - 2 * themeProgress);
+  const target = BACKGROUND_THEMES[themeBand % BACKGROUND_THEMES.length];
+  themeRgb = target.map((value, i) => Math.round(themeFrom[i] + (value - themeFrom[i]) * t));
+  themeColor = themeRgb.join(",");
+}
+
+
 try {
   best = Number(localStorage.getItem("afterimageBest")) || 0;
 } catch (e) {}
@@ -175,6 +217,7 @@ function resetGame() {
   particles = [];
   popups = [];
   score = 0;
+  resetBackgroundTheme();
   energy = 100;
   spawnTimer = 0.65;
   sparkTimer = 1.5;
@@ -567,6 +610,8 @@ function update(dt) {
   // Small simulation steps prevent fast movement from skipping narrow hazards.
   const steps = Math.max(1, Math.ceil(dt * 120));
   for (let i = 0; i < steps && state === "playing"; i++) updateStep(dt / steps);
+  // Score can increase from survival, close calls or sparks in any substep.
+  updateBackgroundTheme(dt);
 }
 
 function updateStep(dt) {
@@ -669,7 +714,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
 }
 
 function drawBackground() {
-  ctx.fillStyle = "#03060c";
+  ctx.fillStyle = `rgb(${themeColor})`;
   ctx.fillRect(0, 0, W, H);
 
   for (let i = 0; i < 3; i++) {
@@ -792,10 +837,10 @@ function drawDarkness() {
     x, y, lightRadius
   );
 
-  darkness.addColorStop(0, "rgba(3,6,12,0)");
-  darkness.addColorStop(0.45, "rgba(3,6,12,0.02)");
-  darkness.addColorStop(0.75, "rgba(3,6,12,0.30)");
-  darkness.addColorStop(1, "rgba(3,6,12,0.94)");
+  darkness.addColorStop(0, `rgba(${themeColor},0)`);
+  darkness.addColorStop(0.45, `rgba(${themeColor},0.02)`);
+  darkness.addColorStop(0.75, `rgba(${themeColor},0.30)`);
+  darkness.addColorStop(1, `rgba(${themeColor},0.94)`);
 
   ctx.save();
   ctx.fillStyle = darkness;
