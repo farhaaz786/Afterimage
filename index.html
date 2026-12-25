@@ -174,6 +174,7 @@ try {
 menuBest.textContent = "BEST: " + best;
 
 function resetGame() {
+  resetNeon();
   player = {
     xRatio: 0.5,
     targetXRatio: 0.5,
@@ -584,6 +585,7 @@ function update(dt) {
   // Small simulation steps prevent fast movement from skipping narrow hazards.
   const steps = Math.max(1, Math.ceil(dt * 120));
   for (let i = 0; i < steps && state === "playing"; i++) updateStep(dt / steps);
+  updateNeon(dt);
 }
 
 function updateStep(dt) {
@@ -682,8 +684,51 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
   }
 }
 
+// Neon light spills in from the sides, keeping the play area clear.
+const NEON = [[255,23,189],[125,48,255],[0,125,255],[0,255,194],
+  [170,255,0],[255,166,0],[0,220,255],[255,70,54]];
+let neon;
+function resetNeon() {
+  neon = { band:0, index:-1, rgb:[0,0,0], fade:1, paint:null };
+}
+resetNeon();
+
+function updateNeon(dt) {
+  const band = Math.floor(score / 400);
+  if (band !== neon.band) {
+    const previous = neon.index;
+    // Sample uniformly from all colours except the last, without retries.
+    const pick = Math.floor(Math.random() * (NEON.length - (previous >= 0 ? 1 : 0)));
+    neon.index = previous >= 0 && pick >= previous ? pick + 1 : pick;
+    neon.from = neon.rgb;
+    neon.band = band;
+    neon.fade = 0;
+  }
+  if (neon.fade >= 1) return;
+  neon.fade = Math.min(1, neon.fade + dt / .8);
+  const t = neon.fade * neon.fade * (3 - 2 * neon.fade);
+  neon.rgb = NEON[neon.index].map((v,i)=>Math.round(neon.from[i]*(1-t)+v*t));
+  neon.paint = null;
+}
+
+function backgroundPaint() {
+  if (!neon.band) return "#03060c";
+  if (!neon.paint || neon.width !== W || neon.dpr !== DPR) {
+    const g = ctx.createLinearGradient(0,0,W,0);
+    for (const [stop,strength] of [[0,.92],[.025,.64],[.12,.37],[.24,.22],
+      [.50,.10],[.76,.22],[.88,.37],[.975,.64],[1,.92]]) {
+      const rgb = neon.rgb.map((v,i)=>Math.min(255,[3,6,12][i]+Math.round(v*strength)));
+      g.addColorStop(stop,"rgb("+rgb.join(",")+")");
+    }
+    neon.paint = g;
+    neon.width = W;
+    neon.dpr = DPR;
+  }
+  return neon.paint;
+}
+
 function drawBackground() {
-  ctx.fillStyle = "#03060c";
+  ctx.fillStyle = backgroundPaint();
   ctx.fillRect(0, 0, W, H);
 
   for (let i = 0; i < 3; i++) {
@@ -715,25 +760,48 @@ function drawBackground() {
 }
 
 
+// Each environment gets a contrasting hazard palette. Keep the cyan sparks
+// and player recognisable, even while the background transitions.
+const DEFAULT_HAZARDS = { main:"#ff3656", twist:"#ff8745", edge:"#ffd2dc" };
+const HAZARD_PALETTES = [
+  {main:"#ffe34a",twist:"#b9ff53",edge:"#fff5bc"}, // pink
+  {main:"#ffda48",twist:"#ff9e45",edge:"#fff2bc"}, // violet
+  {main:"#ffad36",twist:"#ffec65",edge:"#fff0c2"}, // blue
+  {main:"#ff4c9b",twist:"#dca0ff",edge:"#ffd4ec"}, // mint
+  {main:"#da8bff",twist:"#ff5eca",edge:"#f6d3ff"}, // lime
+  {main:"#ed82ff",twist:"#abb1ff",edge:"#f6d6ff"}, // amber
+  {main:"#ff446e",twist:"#ffe04a",edge:"#ffccdc"}, // cyan
+  {main:"#ceff53",twist:"#ffe65c",edge:"#f6ffbf"}  // coral
+];
+function hazardPalette() {
+  return HAZARD_PALETTES[neon.index] || DEFAULT_HAZARDS;
+}
+
 function drawPolygon(vertices, scale = 1) {
   ctx.beginPath();
   ctx.moveTo(vertices[0][0]*scale, vertices[0][1]*scale);
   for (let i = 1; i < vertices.length; i++) ctx.lineTo(vertices[i][0]*scale,vertices[i][1]*scale);
   ctx.closePath();
+  // Dark perimeter remains readable even against the brightest neon edge.
+  ctx.strokeStyle = "#0c0916";
+  ctx.lineWidth = 3;
+  ctx.lineJoin = "round";
+  ctx.stroke();
   ctx.fill();
 }
 
 function drawObstacle(o) {
+  const palette = hazardPalette();
   ctx.save();
   if (o.type === "wall") {
     const wall = wallGeometry(o);
-    ctx.shadowColor = "#ff204d";
+    ctx.shadowColor = palette.main;
     ctx.shadowBlur = 19;
-    ctx.fillStyle = "#ff3656";
+    ctx.fillStyle = palette.main;
     for (const poly of wall.polygons) drawPolygon(poly);
     // Highlight the actual edges of the gap, never fill the safe passage.
     ctx.shadowBlur = 7;
-    ctx.fillStyle = "#ffb0bd";
+    ctx.fillStyle = palette.edge;
     ctx.fillRect(wall.gapLeft-3,o.y-o.height/2+5,3,o.height-10);
     ctx.fillRect(wall.gapRight,o.y-o.height/2+5,3,o.height-10);
     ctx.restore();
@@ -743,9 +811,9 @@ function drawObstacle(o) {
   ctx.translate(obstacleX(o), o.y);
   if (o.type !== "triangle") ctx.rotate(o.rotation || 0);
   const twister = o.type === "twister";
-  ctx.shadowColor = twister ? "#ff8745" : "#ff174b";
+  ctx.shadowColor = twister ? palette.twist : palette.main;
   ctx.shadowBlur = o.type === "triangle" ? 18 : 24;
-  ctx.fillStyle = twister ? "#ff754a" : o.type === "spinner" ? "#ff294f" : "#ff3656";
+  ctx.fillStyle = twister ? palette.twist : palette.main;
   drawPolygon(HAZARD_SHAPES[o.type],o.size);
   if (o.type !== "triangle") {
     ctx.shadowBlur = 12;
@@ -841,6 +909,8 @@ function drawHUD() {
 
 function draw() {
   drawBackground();
+  // Put the decorative orb light behind hazards so silhouettes stay crisp.
+  if (state === "playing") drawAura();
 
   for (const o of obstacles) drawObstacle(o);
   for (const s of sparks) drawSpark(s);
@@ -855,7 +925,6 @@ function draw() {
   ctx.globalAlpha = 1;
 
   if (state === "playing") {
-    drawAura();
     drawPlayer();
     drawHUD();
   }
