@@ -9,11 +9,14 @@ function boot(saved = {}) {
   const html = fs.readFileSync(file, "utf8");
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const gradients = [];
+  const gradientStops = [];
   const arcs = [];
   const ctx = new Proxy({
     createRadialGradient(...args) {
       gradients.push(args);
-      return { addColorStop() {} };
+      const stops = [];
+      gradientStops.push(stops);
+      return { addColorStop(offset, color) { stops.push([offset,color]); } };
     },
     arc(...args) { arcs.push(args); }
   }, {
@@ -62,7 +65,7 @@ function boot(saved = {}) {
   function pointer(type,x,id=1,extra={}) {
     fire("game", type, { pointerId:id, isPrimary:true, pointerType:"touch", button:0, clientX:x, ...extra });
   }
-  return { run, fire, setup, advance, pointer, win, gradients, arcs, storage, els };
+  return { run, fire, setup, advance, pointer, win, gradients, gradientStops, arcs, storage, els };
 }
 
 module.exports = { boot };

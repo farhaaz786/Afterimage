@@ -12,7 +12,8 @@ Core concept: a dark neon arcade survival game where the player controls a glowi
 - [x] Advanced obstacle candidate implemented and 26 mocked gameplay tests passed (13 movement regressions + 13 advanced hazard checks).
 - [x] Founder playtested the initial advanced hazard build and requested faster, more variable difficulty with no fixed unlock times.
 - [x] Revised candidate: randomized first-wave eligibility, a faster wave-driven speed ramp, varied horizontal placement, and lighter recovery waves; 31 mocked tests passed.
-- [ ] Founder playtests revised advanced obstacles and explicitly approves release to main.
+- [x] Founder requested a much brighter surrounding light. Brighter cyan-white aura implemented on `feature/brighter-illumination`, preserving energy-driven sight radius and dark outer edge; 33 mocked tests passed.
+- [ ] Founder playtests revised advanced obstacles and brighter illumination, then explicitly approves release to main.
 - Release rule: review and merge only with founder approval; this approval applies to free movement, not later features.
 
 Checked items below indicate working prototype features or completed steps; unfinished features remain unchecked. Mocked/automated logic testing does not establish real-device quality. Every feature should be implemented, regression-tested and reviewed before release. Use separate branches, preserve all backups, and never merge into main or deploy without approval.
@@ -74,7 +75,7 @@ Checked items below indicate working prototype features or completed steps; unfi
 
 ## 4. Visuals and polish
 - [ ] Premium futuristic visual design
-- [ ] Improved lighting and shadows
+- [ ] Improved lighting and shadows — brighter energy-responsive aura implemented and automated checks passed; awaiting founder iPhone visual review
 - [ ] Particle effects (basic particles already present; expand/polish)
 - [ ] Smooth animations
 - [ ] Impact and death animations

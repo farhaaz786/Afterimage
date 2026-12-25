@@ -109,3 +109,28 @@ test("resize preserves relative horizontal position and new vertical height",()=
   assert.equal(g.run("playerX()"),430*.63);
   assert.equal(g.run("player.y"),932*.77);
 });
+
+
+test("brighter surrounding light retains original radius and dark outer edge",()=>{
+  const g=boot();g.setup();g.run("drawDarkness()");
+  assert.equal(g.gradients.length,2);
+  assert.equal(g.gradients[0][5],240);
+  assert.equal(g.gradients[1][5],216);
+  assert.deepEqual(g.gradientStops[0],[[0,"rgba(3,6,12,0)"],[.45,"rgba(3,6,12,0.02)"],[.75,"rgba(3,6,12,0.30)"],[1,"rgba(3,6,12,0.94)"]]);
+  const alpha = color => Number(color.split(",").pop().slice(0,-1));
+  assert.ok(alpha(g.gradientStops[1][0][1])>=.65);
+  assert.ok(alpha(g.gradientStops[1][1][1])>=.38);
+  assert.ok(alpha(g.gradientStops[1][2][1])>=.1);
+  assert.equal(alpha(g.gradientStops[1][3][1]),0);
+});
+test("strong aura fades smoothly with energy and returns after refill",()=>{
+  const g=boot();g.setup();
+  const alpha = color => Number(color.split(",").pop().slice(0,-1));
+  for(const e of [100,50,20,0,100])g.run("energy="+e+";drawDarkness()");
+  const radii=[0,2,4,6,8].map(i=>g.gradients[i][5]);
+  assert.deepEqual(radii,[240,167.5,124,95,240]);
+  const intensity=[1,3,5,7,9].map(i=>alpha(g.gradientStops[i][0][1]));
+  assert.ok(intensity[0]>intensity[1]&&intensity[1]>intensity[2]&&intensity[2]>intensity[3]);
+  assert.equal(intensity[0],intensity[4]);
+  assert.ok(intensity.every(a=>a>0&&a<=1));
+});

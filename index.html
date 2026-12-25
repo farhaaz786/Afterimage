@@ -764,7 +764,7 @@ function drawPlayer() {
   ctx.save();
 
   ctx.shadowColor = "#66eaff";
-  ctx.shadowBlur = 35;
+  ctx.shadowBlur = 48;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.arc(x, y, 11, 0, Math.PI * 2);
@@ -793,8 +793,8 @@ function drawDarkness() {
   );
 
   darkness.addColorStop(0, "rgba(3,6,12,0)");
-  darkness.addColorStop(0.45, "rgba(3,6,12,0.08)");
-  darkness.addColorStop(0.75, "rgba(3,6,12,0.48)");
+  darkness.addColorStop(0.45, "rgba(3,6,12,0.02)");
+  darkness.addColorStop(0.75, "rgba(3,6,12,0.30)");
   darkness.addColorStop(1, "rgba(3,6,12,0.94)");
 
   ctx.save();
@@ -802,16 +802,18 @@ function drawDarkness() {
   ctx.fillRect(0, 0, W, H);
   ctx.restore();
 
-  // Large soft cyan aura
+  // Brighter cyan-white aura, dimming as energy fades. The sight radius
+  // and outer darkness remain unchanged; reuse the existing two gradients.
+  const glowStrength = 0.65 + energyLevel * 0.35;
   const glow = ctx.createRadialGradient(
     x, y, 5,
-    x, y, lightRadius * 0.75
+    x, y, lightRadius * 0.90
   );
 
-  glow.addColorStop(0, "rgba(90,230,255,0.25)");
-  glow.addColorStop(0.35, "rgba(70,210,255,0.13)");
-  glow.addColorStop(0.7, "rgba(50,160,255,0.04)");
-  glow.addColorStop(1, "rgba(50,160,255,0)");
+  glow.addColorStop(0, `rgba(170,248,255,${0.68 * glowStrength})`);
+  glow.addColorStop(0.35, `rgba(90,225,255,${0.39 * glowStrength})`);
+  glow.addColorStop(0.7, `rgba(50,165,255,${0.12 * glowStrength})`);
+  glow.addColorStop(1, "rgba(50,165,255,0)");
 
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
