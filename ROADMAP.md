@@ -8,8 +8,8 @@ Core concept: a dark neon arcade survival game where the player controls a glowi
 - [x] Permanent development instructions recorded in AGENTS.md.
 - [x] Free-movement candidate implemented on `feature/free-movement` and 13 automated logic tests passed.
 - [x] Founder confirms the free-movement build works in an iPhone playtest (25 December 2026).
-- [ ] Obtain explicit founder approval to merge the reviewed feature branch into main.
-- [ ] Review and merge only with founder approval. Do not deploy automatically.
+- [x] Founder explicitly approved merging the free-movement update into main and publishing it to the original GitHub Pages game (25 December 2026).
+- Release rule: review and merge only with founder approval; this approval applies to free movement, not later features.
 
 Checked items below indicate working prototype features or completed steps; unfinished features remain unchecked. Mocked/automated logic testing does not establish real-device quality. Every feature should be implemented, regression-tested and reviewed before release. Use separate branches, preserve all backups, and never merge into main or deploy without approval.
 
@@ -171,4 +171,4 @@ Checked items below indicate working prototype features or completed steps; unfi
 - Test organic engagement and retention before committing significant marketing or infrastructure expenditure.
 
 ## Next milestone
-The founder confirmed the free-movement playtest works. Obtain explicit approval before merging into main; proceed in separate tested stages: advanced hazards and near-miss accuracy; power-ups; coins and permanent upgrades; polish and progression; ad-ready monetisation; iOS packaging and beta. Live ads, Apple purchases, online accounts, publication and social marketing depend on external accounts, credentials, devices, third-party review or founder approvals.
+The founder confirmed the free-movement playtest works and approved the release to main. After that release, proceed in separate tested stages: advanced hazards and near-miss accuracy; power-ups; coins and permanent upgrades; polish and progression; ad-ready monetisation; iOS packaging and beta. Live ads, Apple purchases, online accounts, publication and social marketing depend on external accounts, credentials, devices, third-party review or founder approvals.
