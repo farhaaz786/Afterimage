@@ -59,7 +59,7 @@ test("coins touching a hazard are removed and cannot pay out",()=>{
 });
 test("distance increases separately from score and records at run end",()=>{
  const g=boot();g.setup();g.run("update(2);gameOver()");
- assert.ok(g.run("metres>20&&metres<30"));assert.equal(g.run("profile.longest"),Math.floor(g.run("metres")));
+ assert.ok(g.run("Math.abs(metres-BASE_FALL_SPEED*2/20)<1e-6"));assert.equal(g.run("profile.longest"),Math.floor(g.run("metres")));
  assert.ok(g.run("profile.high")>=19);
 });
 test("temporary ad callbacks award nothing",()=>{
