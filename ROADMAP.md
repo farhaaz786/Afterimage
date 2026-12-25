@@ -13,8 +13,9 @@ Core concept: a dark neon arcade survival game where the player controls a glowi
 - [x] Founder playtested the initial advanced hazard build and requested faster, more variable difficulty with no fixed unlock times.
 - [x] Revised candidate: randomized first-wave eligibility, a faster wave-driven speed ramp, varied horizontal placement, and lighter recovery waves; 31 mocked tests passed.
 - [x] Founder requested a much brighter surrounding light. Brighter cyan-white aura implemented on `feature/brighter-illumination`, preserving energy-driven sight radius and dark outer edge; 33 mocked tests passed.
-- [ ] Founder playtests revised advanced obstacles and brighter illumination, then explicitly approves release to main.
-- Release rule: review and merge only with founder approval; this approval applies to free movement, not later features.
+- [x] Founder explicitly approved release of the variable-difficulty, brighter-illumination version to main (25 December 2026), requesting removal of the experimental 400-point background colours.
+- [ ] Further real-device playtesting and fine-tuning of individual hazards and illumination; automated checks are not a substitute for a device quality review.
+- Release rule: review and merge only with founder approval; this approval applies only to free movement, variable obstacle difficulty and brighter illumination, not future features.
 
 Checked items below indicate working prototype features or completed steps; unfinished features remain unchecked. Mocked/automated logic testing does not establish real-device quality. Every feature should be implemented, regression-tested and reviewed before release. Use separate branches, preserve all backups, and never merge into main or deploy without approval.
 
@@ -27,18 +28,18 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [x] Collectible energy sparks
 - [x] Increasing difficulty
 - [x] Score and high score
-- [x] Diagonal rotating spinners (current live version unlocks at 30s; revised candidate has no timed unlocks)
+- [x] Diagonal rotating spinners (approved version has no timed unlocks)
 - [x] Backup working version on GitHub
 - [x] Remove the three fixed lanes — implemented, automated logic tests passed and founder-confirmed iPhone playtest
 - [x] Smooth unrestricted horizontal finger movement within the existing playable corridor — implemented and founder-confirmed on iPhone
-- [ ] Multiple simultaneous diagonal spinners — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
-- [ ] Spinners travelling in opposite directions — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
-- [ ] Shard walls with narrow gaps — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
-- [ ] Rotating geometric obstacles — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
-- [ ] Mixed obstacle patterns eligible from the beginning, more common as difficulty progresses — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting revised founder iPhone playtest
-- [ ] Variable wave rhythm with easier recovery stretches, harder combinations, faster overall progression, and varied horizontal/vertical spacing; no fixed unlock times — implemented and automated checks passed; awaiting founder playtest
+- [ ] Multiple simultaneous diagonal spinners — implemented and automated checks passed on `feature/advanced-obstacles`; founder approved release; further iPhone review pending
+- [ ] Spinners travelling in opposite directions — implemented and automated checks passed on `feature/advanced-obstacles`; founder approved release; further iPhone review pending
+- [ ] Shard walls with narrow gaps — implemented and automated checks passed on `feature/advanced-obstacles`; founder approved release; further iPhone review pending
+- [ ] Rotating geometric obstacles — implemented and automated checks passed on `feature/advanced-obstacles`; founder approved release; further iPhone review pending
+- [ ] Mixed obstacle patterns eligible from the beginning, more common as difficulty progresses — implemented and automated checks passed on `feature/advanced-obstacles`; founder approved release; further iPhone review pending
+- [ ] Variable wave rhythm with easier recovery stretches, harder combinations, faster overall progression, and varied horizontal/vertical spacing; no fixed unlock times — implemented and automated checks passed; founder approved release; further iPhone review pending
 - [ ] Near-miss scoring and bonus points — basic CLOSE CALL +25 exists; improve detection, closer-dodge tiers, streaks, combos and feedback
-- [ ] Fair and accurate collision detection for different hazard shapes — implemented and automated checks passed on `feature/advanced-obstacles`; awaiting founder iPhone playtest
+- [ ] Fair and accurate collision detection for different hazard shapes — implemented and automated checks passed on `feature/advanced-obstacles`; founder approved release; further iPhone review pending
 - [ ] Balance difficulty and ensure every obstacle pattern has a viable route — paired spinner centre route, wall gaps and wave spacing tested at common iPhone widths; player feedback and full difficulty balancing pending
 
 ## 2. Power-ups
@@ -75,7 +76,7 @@ Checked items below indicate working prototype features or completed steps; unfi
 
 ## 4. Visuals and polish
 - [ ] Premium futuristic visual design
-- [ ] Improved lighting and shadows — brighter energy-responsive aura implemented and automated checks passed; awaiting founder iPhone visual review
+- [ ] Improved lighting and shadows — brighter energy-responsive aura implemented and automated checks passed; founder approved release; further visual review pending
 - [ ] Particle effects (basic particles already present; expand/polish)
 - [ ] Smooth animations
 - [ ] Impact and death animations
