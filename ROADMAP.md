@@ -261,3 +261,8 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] One prominent live points score centred; personal best top right, no competing distance counter in gameplay or run results. Distance still recorded for progression and statistics.
 - [x] Verified 672 premium-polish, 238 progression, 491 daily, 186 toolbar and 231 campaign traversal assertions, plus 80 sandbox HUD/record assertions and 23 isolated 100-point demo assertions. Physical iPhone playtest pending.
 - [ ] Founder approval before main-branch release.
+
+## NOVA STREAK — Hyperdrive points (private candidate)
+- [x] Boost adds its advertised value to the live score (350 base, 500 maximum), with smooth progress, same hidden distance and coin flow. 2× Score applies while active; paused or cancelled boosts cannot earn untraversed points. No boost in campaign.
+- [x] Tests: 695 premium polish, 240 progression, 491 daily, 186 toolbar, 231 campaign traversal, 103 each in the sandbox and 100-point test pages. Simulated browser checks passed; iPhone retest pending.
+- [ ] Founder approval before merging to main.
