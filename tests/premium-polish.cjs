@@ -160,7 +160,7 @@ r('let calls=[],heard=[];ctx.fillText=(value,x,y)=>calls.push([String(value),x,y
 for(const v of [376,396,431,454,456,466,476,536]){
  r('score='+v+';updateLiveRecord(.08)');
  eq(hud(),"BEST "+Math.max(v,431));
- eq(r('calls.find(c=>c[1]===22&&c[2]===42)[0]'),String(v));
+ eq(r('calls.find(c=>c[1]===W/2&&c[2]===42)[0]'),String(v));
  ck(r('calls.some(c=>c[0]==="BEST SCORE"&&c[1]===W-22&&c[2]===57)'));
  eq(b.ids.runBestValue.textContent,String(Math.max(431,v)));
  if(v>431)eq(b.ids.milestoneDetail.textContent,"Your best score updates live");
@@ -185,6 +185,21 @@ newTab.run('startGame();score=1200;updateLiveRecord(.5)');oldTab.fireWindow('sto
 oldTab.run('score=1100;updateLiveRecord(.1)');eq(oldTab.run('heard.filter(k=>k==="record").length'),1);
 oldTab.run('score=1201;updateLiveRecord(.1)');eq(oldTab.run('heard.filter(k=>k==="record").length'),2);
 oldTab.run('gameOver();startLevel(0);score=100000');oldTab.fireWindow('pagehide');eq(shared.get("afterimageWeaveBest"),"1201");
+// One visible live score in the middle, never metres: reproduce the founder's 470m/630 points.
+b=boot("2026-12-26T23:40:00Z",null,new Map([["afterimageWeaveBest","600"]]));r=b.run;
+r('let calls=[];ctx.fillText=(value,x,y,max)=>calls.push([String(value),x,y,max??null,ctx.font]);startGame();metres=470;score=630;updateLiveRecord(.04)');
+eq(hud(),"BEST 630");eq(r('calls.find(c=>c[1]===W/2&&c[2]===42)[0]'),"630");
+eq(r('calls.filter(c=>c[0]==="SCORE").length'),1);
+ck(r('calls.some(c=>c[0]==="SCORE"&&c[1]===W/2&&c[2]===57)'));
+ck(r('calls.some(c=>c[0]==="630"&&c[1]===W/2&&c[4]==="bold 28px Arial")'));
+ck(!r('calls.some(c=>c[0]==="470 m"||c[0]==="470"||c[1]===22||c[1]===23)'));
+r('gameOver();retryRun();metres=130;score=120;updateLiveRecord(.04)');eq(hud(),"BEST 630");eq(r('calls.find(c=>c[1]===W/2&&c[2]===42)[0]'),"120");
+r('metres=470;score=650;updateLiveRecord(.04)');eq(hud(),"BEST 650");eq(r('calls.find(c=>c[1]===W/2&&c[2]===42)[0]'),"650");
+r('gameOver()');ck(!r('overlay.innerHTML.includes("470 m ·")'));eq(r('profile.longest'),470);eq(r('best'),650);
+r('startLevel(0);score=80;metres=50;magnet=8;shield=4;doubleScore=12');eq(hud(),"LEVEL 1");
+eq(r('calls.find(c=>c[1]===W/2&&c[2]===42)[0]'),"80");ck(!r('calls.some(c=>c[0]==="50 m")'));ck(r('calls.some(c=>c[0]==="M 8s"&&c[2]===119)'));ck(r('calls.some(c=>c[0]==="SHIELD 4s"&&c[2]===135)'));ck(r('calls.some(c=>c[0]==="2× SCORE 12s"&&c[2]===151)'));
+eq(r('coinPath({x:12,y:300},1)'),{x:r('W/2'),y:77});
+ck(html.includes('#runWallet{position:fixed;left:50%;top:64px;'));
 // Nova Streak branding is visible in every major surface; legacy save IDs remain compatible.
 b=boot("2026-12-26T09:00:00Z",{coins:735,owned:[0,1],skin:1,ownedTrails:[0,1,2],trail:2,clearedLevels:12,stock:{magnet:3}},null);r=b.run;
 ck(html.includes("<title>NOVA STREAK</title>"));ck(html.includes('aria-label="Loading NOVA STREAK"'));ck(!/\bAFTERIMAGE\b|\bAfterimage\b/.test(html));
