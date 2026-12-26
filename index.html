@@ -221,11 +221,12 @@ const catalog = [
  ["Nova Fox",1800,"#ff854b","fox"],["Pixel Bot",2200,"#87f9ce","bot"],["Luna Cat",2800,"#ff8ede","cat"],
  ["Crystal",1400,"#b9f7ff","crystal"],["Astro",2000,"#f5faff","astro"],
  ["Phantom",2600,"#b693ff","ghost"],["Solar Drake",3400,"#ffb143","drake"],
- ["Cyber Manta",4200,"#65b9ff","manta"],["Nebula Crown",5000,"#e9a1ff","crown"]
+ ["Cyber Manta",4200,"#65b9ff","manta"],["Nebula Crown",5000,"#e9a1ff","crown"],
+ ["Starship Rocket",7500,"#ffc664","rocket"]
 ];
 const powerCatalog={
- boost:{name:"Hyperdrive",symbol:"↑",color:"#91ffa4",price:70,desc:"Fly 350 m and clear nearby threats."},
- magnet:{name:"Coin Magnet",symbol:"M",color:"#ff9dea",price:15,desc:"Pull nearby coins toward you for 8 seconds."}
+ boost:{name:"Hyperdrive",symbol:"↑",color:"#91ffa4",price:350,desc:"Fly 350 m and clear nearby threats."},
+ magnet:{name:"Coin Magnet",symbol:"M",color:"#ff9dea",price:200,desc:"Pull nearby coins toward you for 8 seconds."}
 };
 const MAX_STOCK=9;
 // Authored, learnable finite routes. Every item is an actual wave to dodge.
@@ -457,6 +458,20 @@ function drawWarp(){
 function drawAvatar(c,x,y,i,scale=1){
  const [, ,color,shape]=catalog[i];
  c.save();c.translate(x,y);c.scale(scale,scale);
+ if(shape==="rocket"){
+  // The original 22px orb-sized silhouette and shared 11px collision radius.
+  const poly=(pts,fill)=>{c.fillStyle=fill;c.beginPath();c.moveTo(...pts[0]);for(const pt of pts.slice(1))c.lineTo(...pt);c.closePath();c.fill()};
+  c.shadowColor=color;c.shadowBlur=16;
+  poly([[0,-11],[5,-4],[5,3],[8,7],[3,6],[-3,6],[-8,7],[-5,3],[-5,-4]],"#edfaff");
+  c.shadowBlur=0;
+  poly([[0,-11],[5,-4],[-5,-4]],"#ff596b");
+  poly([[-5,0],[-8,7],[-3,5]],"#ff596b");poly([[5,0],[8,7],[3,5]],"#ff596b");
+  poly([[-3,5],[3,5],[0,11]],"#ffbd42");poly([[-1.5,6],[1.5,6],[0,9.5]],"#fff3ad");
+  c.fillStyle="#10304a";c.beginPath();c.arc(0,-1,2.8,0,Math.PI*2);c.fill();
+  c.fillStyle="#68eaff";c.beginPath();c.arc(-.6,-1.4,1.7,0,Math.PI*2);c.fill();
+  c.restore();return;
+ }
+
  if(i===0){
   c.shadowColor=color;c.shadowBlur=22;c.fillStyle="white";c.beginPath();c.arc(0,0,11,0,Math.PI*2);c.fill();
   c.shadowBlur=5;c.fillStyle=color;c.beginPath();c.arc(0,0,5,0,Math.PI*2);c.fill();c.restore();return;

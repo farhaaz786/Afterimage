@@ -9,14 +9,17 @@ Core concept: a full-visibility neon arcade survival game with unrestricted hori
 - [x] Removed visibility mask, energy drain and energy deaths. Sparks give points only. Added optional alternating near-miss bonuses up to ×5 and separate prototype records. 33 mocked checks passed.
 - [ ] Founder iPhone review of visibility, bonus clarity and overall enjoyment. The full-visibility direction supersedes the earlier darkness and illumination mechanics.
 
-## Private 25-level campaign and finish-gate candidate
+## Founder-approved 25-level campaign and finish-gate release
 - [x] Increased campaign to 25 sequentially unlocked original routes, 14–38 waves each, retaining all previous profile data and level IDs. Each route has an internal speed/spacing ramp and narrower gates toward later waves; level start speed/interval and rewards rise across the campaign.
 - [x] Four additional hazard formations: three-blade banks, alternating cascades, paired spinner-to-sweep-gate gauntlets, and triple alternating gates. Endless selects denser formations from the start and increases pressure with progress, with the previous 485 px/s maximum and bounded recovery streaks.
 - [x] Thirty seeded 20-second spawn simulations (collision and reward checks disabled solely for counting) averaged 35.5 vs 25.3 hazards at entry and 45.8 vs 32.1 starting at wave 50, approximately 40–43% more.
 - [x] Visible checkered finish gate follows the final hazard; all waves must clear and the gate must cross the player before a first-clear reward is saved. A 1.4-second ring/particle celebration precedes the results and next-level button. Boosts cannot skip the route or consume stock after all waves are cleared.
 - [x] 75 automated tests passed, including actual movement/collision traversal of all 25 levels on four simulated iPhone viewports (100 traversals), save migration, new formations, finish gating, animation state, single reward and campaign completion.
 - [x] Browser QA confirmed the finish line, celebration and next-level panel using a private finish-only demo with isolated saves.
-- [ ] Founder iPhone playtest and approval before merging and deploying. Real-player balance is still subject to feedback.
+- [x] Founder explicitly approved the campaign and finish-gate release for the public link, subject to the rocket cosmetic and power-up price adjustments below. Real-player balance is still subject to feedback.
+- [x] Added Starship Rocket as the 16th and most expensive cosmetic (7,500 coins), preserving the existing 11 px collision radius and earlier cosmetic IDs.
+- [x] Founder-selected power-up prices: 200 coins for the eight-second magnet; 350 coins for the 350 m Hyperdrive boost. Previously purchased stock and free random pickups remain unchanged.
+- [x] 77 automated tests passed, including all prior campaign tests, exact price validation, rocket purchase and persistence, and preservation of saved inventory.
 
 ## Founder-approved original-colours and Endless progression release
 - [x] Restored original character colours, glow, hazard colours, particle effects, menus and boost animations from the levels and economy candidate. No background or hazard recolouring at score or distance milestones.
@@ -29,7 +32,7 @@ Core concept: a full-visibility neon arcade survival game with unrestricted hori
 - [x] Three new hazard patterns: moving gap gates, formations of two rotating mines with a safe route, and oscillating zigzag blades. All ten Endless wave types are eligible immediately with varied recovery.
 - [x] Four-to-six coin trails with greater spacing and independently timed random coins. Twenty seeded 30-second spawn-count simulations (no collisions/rewards) averaged 47.3 coin opportunities vs 249.9 previously; actual collection and pricing require player feedback.
 - [x] Existing cosmetic prices raised (250–2,800 coins); six new original cosmetics for 1,400–5,000 coins. Previously purchased cosmetics, selected skin, wallet and challenge claims are preserved.
-- [x] Power-up inventory: 70 coins per 350 m Hyperdrive, 15 per eight-second magnet, nine maximum of each. Optional pickups remain free. Stored items are activated deliberately during runs and saved locally.
+- [x] Power-up inventory: historically 70 coins per 350 m Hyperdrive, 15 per eight-second magnet (superseded by the founder-approved new prices), nine maximum of each. Optional pickups remain free. Stored items are activated deliberately during runs and saved locally.
 - [x] Twelve authored levels increasing from 8 to 24 waves, each with unique fixed pattern progression and repeatable hazard layouts, separate Endless best, persistent unlocks and 40–250 coins on first clear. Replays do not repeat the first-clear reward. Hyperdrive cannot bypass mandatory level waves.
 - [x] 67 automated tests passed; includes all previous regression coverage adjusted for intentional pace and economy changes, plus 48 complete level traversal simulations (12 levels x four iPhone screen sizes) using actual movement and collision checks, power-up purchase/consume, save compatibility, and first-clear reward tests.
 - [x] Desktop browser validated the demo character and power-up purchases, Hyperdrive activation, and locked level selection in the normal build.

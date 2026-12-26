@@ -42,17 +42,17 @@ test("legacy wallet, claimed challenges and owned/equipped designs survive highe
  assert.equal(g.run("profile.coins"),120);assert.equal(g.run("profile.skin"),8);
  assert.equal(g.run("profile.owned.includes(8)"),true);
  assert.equal(g.run("equip(1)"),true);assert.equal(g.run("profile.coins"),120);
- assert.equal(g.run("catalog[8][1]"),2800);assert.equal(g.run("catalog.length"),15);
+ assert.equal(g.run("catalog[8][1]"),2800);assert.equal(g.run("catalog.length"),16);
  assert.equal(g.run("claim(0)"),false);
 });
 test("power-up purchases use earned coins, survive reload, and cap at nine each",()=>{
  const g=boot();assert.equal(g.run("buyPower('boost')"),false);
  assert.equal(g.run("buyPower('toString')"),false);
- g.run("profile.coins=500;buyPower('boost');buyPower('magnet');showPanel('powers')");
- assert.equal(g.run("profile.coins"),415);assert.equal(g.run("profile.stock.boost+profile.stock.magnet"),2);
+ g.run("profile.coins=2500;buyPower('boost');buyPower('magnet');showPanel('powers')");
+ assert.equal(g.run("profile.coins"),1950);assert.equal(g.run("profile.stock.boost+profile.stock.magnet"),2);
  const r=boot(g.storage);assert.equal(r.run("profile.stock.boost"),1);
  r.run("for(let i=0;i<20;i++)buyPower('magnet')");
- assert.equal(r.run("profile.stock.magnet"),9);assert.equal(r.run("profile.coins"),295);
+ assert.equal(r.run("profile.stock.magnet"),9);assert.equal(r.run("profile.coins"),350);
  assert.equal(r.run("buyPower('magnet')"),false);
 });
 test("inventory only consumes an item on successful activation and refuses overlaps",()=>{

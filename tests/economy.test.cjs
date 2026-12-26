@@ -37,7 +37,7 @@ test("magnet draws offset coins for eight seconds",()=>{
  const g=boot();g.setup();g.run('collectDrop({kind:"magnet"});loot=[{kind:"coin",x:.73,y:player.y-120}];update(.6)');
  assert.equal(g.run("runCoins"),1);g.run("update(7.5)");assert.equal(g.run("magnet"),0);
 });
-test("all fifteen designs retain original collision radius",()=>{
+test("all sixteen designs retain original collision radius",()=>{
  const g=boot();g.setup();g.run("for(let i=0;i<catalog.length;i++){profile.skin=i;draw()}");
  assert.equal(g.run("player.radius"),11);
 });
@@ -66,4 +66,31 @@ test("distance increases separately from score and records at run end",()=>{
 test("temporary ad callbacks award nothing",()=>{
  const g=boot();g.run("for(const f of Object.values(rewardCallbacks))f()");
  assert.equal(g.run("profile.coins"),0);
+});
+
+
+test("Starship Rocket is the last and most expensive cosmetic; purchase and equip persist",()=>{
+ const g=boot();
+ assert.equal(g.run("catalog.at(-1)[0]"),"Starship Rocket");
+ assert.equal(g.run("catalog.at(-1)[1]"),7500);
+ assert.ok(g.run("catalog.slice(0,-1).every(c=>c[1]<catalog.at(-1)[1])"));
+ g.run("profile.coins=7499");assert.equal(g.run("equip(15)"),false);
+ assert.equal(g.run("profile.coins"),7499);
+ g.run("profile.coins=7500");assert.equal(g.run("equip(15)"),true);
+ assert.equal(g.run("profile.coins"),0);
+ const r=boot(g.storage);assert.equal(r.run("profile.skin"),15);
+ r.setup();r.run("drawPlayer()");assert.equal(r.run("player.radius"),11);
+ assert.equal(r.run("equip(15)"),true);assert.equal(r.run("profile.coins"),0);
+});
+test("new boost and magnet prices are exact, without changing already-owned stock",()=>{
+ const g=boot({"afterimage.progress.v1":JSON.stringify({coins:199,stock:{boost:2,magnet:3}})});
+ assert.equal(g.run("powerCatalog.magnet.price"),200);
+ assert.equal(g.run("powerCatalog.boost.price"),350);
+ assert.equal(g.run("profile.stock.boost"),2);assert.equal(g.run("profile.stock.magnet"),3);
+ assert.equal(g.run("buyPower('magnet')"),false);
+ g.run("profile.coins=349");assert.equal(g.run("buyPower('boost')"),false);
+ g.run("profile.coins=550");
+ assert.equal(g.run("buyPower('magnet')"),true);assert.equal(g.run("profile.coins"),350);
+ assert.equal(g.run("buyPower('boost')"),true);assert.equal(g.run("profile.coins"),0);
+ assert.equal(g.run("profile.stock.boost"),3);assert.equal(g.run("profile.stock.magnet"),4);
 });
