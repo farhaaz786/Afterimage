@@ -17,11 +17,13 @@ function boot(now,previous,existing,reduce=false,href=null){
  const storage=existing||new Map(previous?[['afterimage.progress.v1',JSON.stringify(previous)]]:[]);
  let time=Date.parse(now);
  class TestDate extends Date{static now(){return time;}}
- const sandbox={URL,Date:TestDate,document:{getElementById:id=>ids[id]??null,addEventListener(){}},window:{location:href?new URL(href):undefined,matchMedia:()=>({matches:reduce}),innerWidth:390,innerHeight:844,devicePixelRatio:2,addEventListener(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},requestAnimationFrame(){},setInterval(){},console};
+ const windowEvents={},documentEvents={};
+ const listen=(events)=>(k,f)=>(events[k]??=[]).push(f);
+ const sandbox={URL,Date:TestDate,document:{getElementById:id=>ids[id]??null,hidden:false,addEventListener:listen(documentEvents)},window:{location:href?new URL(href):undefined,matchMedia:()=>({matches:reduce}),innerWidth:390,innerHeight:844,devicePixelRatio:2,addEventListener:listen(windowEvents)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},requestAnimationFrame(){},setInterval(){},console};
  const ctx=vm.createContext(sandbox);
  const run=s=>vm.runInContext(s,ctx);
  run(script);
- return {run,storage,ids,setTime:s=>{time=Date.parse(s)}};
+ return {run,storage,ids,setTime:s=>{time=Date.parse(s)},fireWindow:(k,e={})=>{for(const f of windowEvents[k]??[])f(e)},visibility:hidden=>{sandbox.document.hidden=hidden;for(const f of documentEvents.visibilitychange??[])f()}};
 }
 
 let b=boot('2026-12-26T09:00:00Z'),r=b.run;
@@ -134,7 +136,7 @@ ck(assets.recordCelebration!==assets.rankCelebration);
  // independently of CSS/DOM painting, including near-miss jumps and 2x scoring.
 b=boot("2026-12-26T09:00:00Z",null,new Map([["afterimageWeaveBest","10"]]));r=b.run;
 r('let calls=[],heard=[];ctx.fillText=(value,x,y)=>calls.push([String(value),x,y]);playCue=k=>heard.push(k);startGame()');
-function hud(){r('calls=[];drawHUD()');return r('calls.filter(c=>c[2]===42&&c[1]===W-22).map(c=>c[0])')[0]}
+function hud(){r('calls=[];drawHUD()');const value=r('calls.filter(c=>c[2]===42&&c[1]===W-22).map(c=>c[0])')[0];return /^\d+$/.test(value)?'BEST '+value:value}
 eq(hud(),"BEST 10");
 for(let attempt=1;attempt<=5;attempt++){
  const target=r('best')+3;
@@ -151,6 +153,38 @@ r('score=best+51');eq(hud(),"BEST "+r('Math.floor(score)'));r('updateLiveRecord(
 r('pauseGame();resumeGame()');eq(hud(),"BEST "+r('best'));
 r('gameOver();showHome();startGame();spawnTimer=Infinity;sparkTimer=Infinity;score=best-1;update(.3)');eq(hud(),"BEST "+r('Math.floor(score)'));
 r('gameOver();startLevel(0);score=999999;updateLiveRecord(.04)');eq(hud(),"LEVEL 1");ck(r('best<999999'));
+// Regression: the recorded 431 record, a bonus jump and subsequent frames must
+// show identical current score and best, without a second stale score in the toast.
+b=boot("2026-12-26T23:28:00Z",null,new Map([["afterimageWeaveBest","431"]]));r=b.run;
+r('let calls=[],heard=[];ctx.fillText=(value,x,y)=>calls.push([String(value),x,y]);playCue=k=>heard.push(k);startGame()');
+for(const v of [376,396,431,454,456,466,476,536]){
+ r('score='+v+';updateLiveRecord(.08)');
+ eq(hud(),"BEST "+Math.max(v,431));
+ eq(r('calls.find(c=>c[1]===22&&c[2]===42)[0]'),String(v));
+ ck(r('calls.some(c=>c[0]==="BEST SCORE"&&c[1]===W-22&&c[2]===57)'));
+ eq(b.ids.runBestValue.textContent,String(Math.max(431,v)));
+ if(v>431)eq(b.ids.milestoneDetail.textContent,"Your best score updates live");
+}
+eq(r('heard'),["record"]);
+r('score=537.9');b.fireWindow('pagehide');eq(b.storage.get("afterimageWeaveBest"),"537");
+let reloaded=boot("2026-12-26T23:29:00Z",null,b.storage);eq(reloaded.run('best'),537);
+r('score=545.99');b.visibility(true);eq(b.storage.get("afterimageWeaveBest"),"545");eq(r('state'),"paused");b.visibility(false);r('resumeGame()');
+r('gameOver();retryRun();score=120;updateLiveRecord(.7)');eq(hud(),"BEST 545");
+r('score=560;updateLiveRecord(.04);score=579;updateLiveRecord(.49)');eq(r('best'),579);
+r('score=580;updateLiveRecord(.03)');eq(b.storage.get("afterimageWeaveBest"),"580");
+r('score=590;showHome();startGame()');eq(hud(),"BEST 590");eq(b.storage.get("afterimageWeaveBest"),"590");
+// A second open tab must never erase the larger record or falsely announce a new one.
+const shared=new Map([["afterimageWeaveBest","600"]]);
+const oldTab=boot("2026-12-26T23:29:00Z",null,shared),newTab=boot("2026-12-26T23:29:00Z",null,shared);
+oldTab.run('let heard=[];playCue=k=>heard.push(k);startGame();score=601;updateLiveRecord(.04)');
+newTab.run('startGame();score=1000;updateLiveRecord(.04);gameOver()');
+eq(shared.get("afterimageWeaveBest"),"1000");
+oldTab.run('score=700;updateLiveRecord(.7);gameOver()');eq(shared.get("afterimageWeaveBest"),"1000");eq(oldTab.run('best'),1000);ck(!oldTab.run('overlay.innerHTML.includes("NEW PERSONAL BEST")'));
+oldTab.run('retryRun();score=950;updateLiveRecord(.6)');eq(oldTab.run('runRecordBase'),1000);eq(oldTab.run('best'),1000);
+newTab.run('startGame();score=1200;updateLiveRecord(.5)');oldTab.fireWindow('storage',{key:"afterimageWeaveBest"});eq(oldTab.run('best'),1200);eq(oldTab.ids.runBestValue.textContent,"1200");eq(oldTab.run('runRecordBase'),1200);
+oldTab.run('score=1100;updateLiveRecord(.1)');eq(oldTab.run('heard.filter(k=>k==="record").length'),1);
+oldTab.run('score=1201;updateLiveRecord(.1)');eq(oldTab.run('heard.filter(k=>k==="record").length'),2);
+oldTab.run('gameOver();startLevel(0);score=100000');oldTab.fireWindow('pagehide');eq(shared.get("afterimageWeaveBest"),"1201");
 // Nova Streak branding is visible in every major surface; legacy save IDs remain compatible.
 b=boot("2026-12-26T09:00:00Z",{coins:735,owned:[0,1],skin:1,ownedTrails:[0,1,2],trail:2,clearedLevels:12,stock:{magnet:3}},null);r=b.run;
 ck(html.includes("<title>NOVA STREAK</title>"));ck(html.includes('aria-label="Loading NOVA STREAK"'));ck(!/\bAFTERIMAGE\b|\bAfterimage\b/.test(html));
