@@ -27,7 +27,7 @@ function boot(now,previous,existing){
 let b=boot('2026-12-26T09:00:00Z',{coins:20000,total:400,longest:700,chain:3,jets:2,high:1500,owned:[0,1,15],skin:15,ownedTrails:[0,1],trail:1,stock:{boost:3,magnet:3,shield:3,doubleCoins:3,doubleScore:3},clearedLevels:10,claimed:[0]});
 let r=b.run;
 for(const [query,value] of [['profile.coins',20000],['profile.total',400],['profile.longest',700],['profile.high',1500],['profile.skin',15],['profile.trail',1],['profile.stock.boost',3],['profile.clearedLevels',10],['profile.normal[0].tier',1],['profile.stats.levelClears',10],['profile.stats.normalClaims',1],['profile.xp',1090]])eq(r(query),value);
-eq(r('catalog.length'),20);eq(r('catalog[15][0]'),'Starship Rocket');eq(r('Object.values(profile.upgrades)'),[0,0,0,0,0]);
+eq(r('catalog.length'),23);eq(r('catalog[15][0]'),'Starship Rocket');eq(r('Object.values(profile.upgrades)'),[0,0,0,0,0]);
 ck(r('profile.owned.includes(18)'));ck(!r('profile.owned.includes(19)'));ck(!r('equip(19)'));eq(r('profile.coins'),20000);
 ck(r('equip(18)'));eq(r('profile.coins'),20000);
 for(const [i,x] of [[1,0],[2,100],[5,520],[10,1620],[50,28420]]){
@@ -63,7 +63,7 @@ r('resetGame(null);collectDrop({kind:"shield"})');eq(r('shield'),15);eq(b2.ids.u
 r('resetGame(null);collectDrop({kind:"doubleCoins"});collectDrop({kind:"doubleScore"})');eq(r('doubleCoins'),45);eq(r('doubleScore'),45);
 r('tickMultipliers(22.5);renderPowerTimers()');eq(b2.ids.useDoubleCoins.style['--remaining'],'50%');eq(b2.ids.useDoubleScore.style['--remaining'],'50%');
 r('pauseGame();update(10);resumeGame()');eq(r('doubleCoins'),22.5);ck(!r('buyUpgrade("boost",0)'));
-r('resetGame(0);levelRun.next=3;levelRun.cleared=1;collectDrop({kind:"boost"})');eq(r('levelRun.next'),1);r('tickJet(10)');eq(r('levelRun.cleared'),1);
+r('resetGame(0);levelRun.next=3;levelRun.cleared=1');ck(!r('collectDrop({kind:"boost"})'));ck(!r('usePower("boost")'));eq(r('levelRun.next'),3);eq(r('jet'),null);eq(r('profile.stock.boost'),2);eq(r('levelRun.cleared'),1);
 r('resetGame(null);let oldXP=profile.xp,oldDistance=profile.stats.totalDistance,oldRuns=profile.stats.runs;bankCoin({x:.5,y:player.y});metres=120;gameOver()');eq(r('profile.xp-oldXP'),13);eq(r('profile.stats.totalDistance-oldDistance'),120);eq(r('profile.stats.runs-oldRuns'),1);
 r('gameOver()');eq(r('profile.stats.runs-oldRuns'),1);
 r('showHome();startLevel(0);levelRun.cleared=levels[0].route.length;levelRun.finishCrossed=true;let oldClears=profile.stats.levelClears;completeLevel()');eq(r('profile.stats.levelClears-oldClears'),1);ck(!r('completeLevel()'));
