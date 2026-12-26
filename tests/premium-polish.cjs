@@ -102,4 +102,32 @@ function tap(go){b.ids.overlay.handlers.click({target:{closest:()=>({disabled:fa
 for(const go of ["shop","trails","powers","tasks","profile","achievements","rewards","levels","guide","settings","setting-music","setting-sound","setting-haptics","setting-reducedMotion"]){tap(go);eq(r('menuSounds.length'),0,go);eq(r('menuHaptics.length'),0,go);}
 b.ids.overlay.handlers.input({target:{dataset:{volume:"soundVolume"},value:"50"}});eq(r('settings.soundVolume'),50);eq(r('menuSounds.length'),0);
 tap("back");r('startGame();bankCoin({x:player.xRatio,y:player.y});gameOver(true)');eq(r('menuSounds'),["coin","impact"]);eq(r('menuHaptics'),["impact"]);
+// Live personal best follows actual score, saves safely and celebrates once per endless run.
+b=boot("2026-12-26T09:00:00Z",null,new Map([["afterimageWeaveBest","100"]]));r=b.run;
+r('let milestonesHeard=[];playCue=kind=>milestonesHeard.push(kind);startGame()');
+eq(r('runRecordBase'),100);eq(b.ids.runBestValue.textContent,"100");ck(!b.ids.runBest.classes.has("hidden"));
+for(const value of [99.9,100,100.9]){r('score='+value+';updateLiveRecord(.1)');eq(r('best'),100);eq(r('milestonesHeard'),[]);}
+r('score=101;updateLiveRecord(.1)');eq(r('best'),101);eq(b.ids.runBestValue.textContent,"101");ck(b.ids.runBest.classes.has("recordActive"));eq(b.ids.milestoneTitle.textContent,"NEW PERSONAL BEST");eq(r('milestonesHeard'),["record"]);eq(b.storage.get("afterimageWeaveBest"),"101");
+r('score=110;updateLiveRecord(.1);score=120;updateLiveRecord(.1)');eq(r('best'),120);eq(b.ids.runBestValue.textContent,"120");eq(r('milestonesHeard'),["record"]);eq(b.storage.get("afterimageWeaveBest"),"101");
+r('pauseGame()');eq(b.storage.get("afterimageWeaveBest"),"120");ck(b.ids.runBest.classes.has("hidden"));ck(b.ids.milestoneToast.classes.has("hidden"));
+r('let remainingNotice=activeMilestone.life;tickPolish(5)');eq(r('activeMilestone.life'),r('remainingNotice'));
+r('resumeGame();tickPolish(2.2);score=135;updateLiveRecord(2)');eq(b.ids.runBestValue.textContent,"135");eq(b.storage.get("afterimageWeaveBest"),"135");eq(r('milestonesHeard'),["record"]);
+r('gameOver(true)');ck(r('overlay.innerHTML.includes("NEW PERSONAL BEST")'));eq(r('milestonesHeard'),["record","impact"]);eq(r('profile.high'),135);
+r('startGame();score=134;updateLiveRecord(.1);gameOver()');ck(!r('overlay.innerHTML.includes("NEW PERSONAL BEST")'));
+r('startGame();score=140;updateLiveRecord(.1)');eq(r('runRecordBase'),135);eq(r('milestonesHeard.filter(k=>k==="record").length'),2);
+r('gameOver();startLevel(0);score=15000;updateLiveRecord(2)');eq(r('best'),140);ck(b.ids.runBest.classes.has("hidden"));r('gameOver()');eq(b.storage.get("afterimageWeaveBest"),"140");
+b=boot("2026-12-26T09:00:00Z");r=b.run;r('let heard=[];playCue=k=>heard.push(k);startGame();score=8;updateLiveRecord(.1)');eq(r('best'),8);eq(r('heard'),[]);ck(!b.ids.runBest.classes.has("recordActive"));r('gameOver()');ck(r('overlay.innerHTML.includes("NEW PERSONAL BEST")'));
+b=boot("2026-12-26T09:00:00Z",null,new Map([["afterimageWeaveBest","10"]]));r=b.run;
+r('let heard=[];playCue=k=>heard.push(k);profile.xp=99;startGame();score=11;updateLiveRecord(.1);grantXP(1);saveProfile()');
+eq(r('playerRank(profile.xp).level'),2);eq(r('heard'),["record"]);eq(r('milestoneQueue.map(x=>x.kind)'),["rank"]);
+r('tickPolish(2.2)');eq(r('heard'),["record","rank"]);eq(b.ids.milestoneTitle.textContent,"PLAYER LEVEL UP");eq(b.ids.milestoneDetail.textContent,"Level 2 · Cadet");
+r('grantXP(5);tickPolish(2.2)');eq(r('heard'),["record","rank"]);ck(b.ids.milestoneToast.classes.has("hidden"));
+r('score=25;updateLiveRecord(2);profile.xp=xpThreshold(3)-1;metres=10;gameOver()');
+eq(r('playerRank(profile.xp).level'),3);ck(r('noticeQueue.some(n=>n.kind==="rank"&&n.level===3)'));ck(r('overlay.innerHTML.includes("LEVEL UP!")'));
+r('showHome();profile.xp=xpThreshold(4)-1;grantXP(1)');ck(r('noticeQueue.some(n=>n.kind==="rank"&&n.level===4)'));
+r('startGame();profile.xp=xpThreshold(5)-1;score=26;updateLiveRecord(.1);grantXP(1);gameOver()');ck(r('noticeQueue.some(n=>n.kind==="rank"&&n.level===5)'));
+r('startGame();profile.xp=xpThreshold(50);grantXP(9999)');eq(r('playerRank(profile.xp).level'),50);ck(!r('milestoneQueue.some(n=>n.kind==="rank")'));
+b=boot("2026-12-26T09:00:00Z",null,new Map([["afterimageWeaveBest","5"]]),true);r=b.run;r('startGame();score=6;updateLiveRecord(.1)');ck(!b.ids.milestoneToast.classes.has("milestoneIn"));ck(!b.ids.milestoneToast.classes.has("hidden"));
+for(const k of ["recordCelebration","rankCelebration"])ck(typeof assets[k]==="string"&&assets[k].startsWith("data:audio/mpeg;base64,")&&assets[k].length>1000);
+ck(assets.recordCelebration!==assets.rankCelebration);
 console.log(count+' premium polish assertions passed.');
