@@ -200,6 +200,21 @@ r('startLevel(0);score=80;metres=50;magnet=8;shield=4;doubleScore=12');eq(hud(),
 eq(r('calls.find(c=>c[1]===W/2&&c[2]===42)[0]'),"80");ck(!r('calls.some(c=>c[0]==="50 m")'));ck(r('calls.some(c=>c[0]==="M 8s"&&c[2]===119)'));ck(r('calls.some(c=>c[0]==="SHIELD 4s"&&c[2]===135)'));ck(r('calls.some(c=>c[0]==="2× SCORE 12s"&&c[2]===151)'));
 eq(r('coinPath({x:12,y:300},1)'),{x:r('W/2'),y:77});
 ck(html.includes('#runWallet{position:fixed;left:50%;top:64px;'));
+// Hyperdrive feeds the same live points counter and BEST, not only hidden distance.
+b=boot("2026-12-26T23:46:00Z",{stock:{boost:3,doubleScore:3}},new Map([["afterimageWeaveBest","100"],["afterimage.progress.v1",JSON.stringify({stock:{boost:3,doubleScore:3}})]]));r=b.run;
+r('let calls=[];ctx.fillText=(v,x,y)=>calls.push([String(v),x,y]);startGame();score=80;metres=60;usePower("boost")');
+eq(r('jet.distance'),350);eq(r('profile.stock.boost'),2);
+r('update(.6)');ck(r('score>80&&score<430'));const half=r('score');eq(hud(),"BEST "+Math.max(100,half));
+r('pauseGame();update(5)');eq(r('score'),half);r('resumeGame();update(jet.duration-jet.time)');
+eq(r('score'),430);eq(r('metres'),410);eq(r('best'),430);eq(hud(),"BEST 430");eq(r('calls.find(c=>c[1]===W/2&&c[2]===42)[0]'),"430");
+ck(r('popups.some(p=>p.text==="+350 POINTS")'));eq(r('jet'),null);
+r('gameOver();retryRun()');eq(hud(),"BEST 430");
+r('usePower("doubleScore");usePower("boost");update(jet.duration)');eq(r('score'),700);eq(hud(),"BEST 700");ck(r('popups.some(p=>p.text==="+700 POINTS")'));
+r('gameOver();retryRun();collectDrop({kind:"boost"});doubleScore=jet.duration/2;update(jet.duration)');
+eq(r('score'),525);eq(hud(),"BEST 700");
+r('gameOver();retryRun();collectDrop({kind:"boost"});update(jet.duration)');eq(r('score'),350);eq(r('metres'),350);
+r('gameOver();showHome();startLevel(0)');ck(!r('collectDrop({kind:"boost"})'));eq(r('score'),0);
+ck(r('upgradedDescription("boost").includes("350 points")'));
 // Nova Streak branding is visible in every major surface; legacy save IDs remain compatible.
 b=boot("2026-12-26T09:00:00Z",{coins:735,owned:[0,1],skin:1,ownedTrails:[0,1,2],trail:2,clearedLevels:12,stock:{magnet:3}},null);r=b.run;
 ck(html.includes("<title>NOVA STREAK</title>"));ck(html.includes('aria-label="Loading NOVA STREAK"'));ck(!/\bAFTERIMAGE\b|\bAfterimage\b/.test(html));
