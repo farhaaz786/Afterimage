@@ -766,7 +766,8 @@ const catalog = [
  ["Cyber Manta",4200,"#65b9ff","manta"],["Nebula Crown",5000,"#e9a1ff","crown"],
  ["Starship Rocket",7500,"#ffc664","rocket"],
  ["Ghostblade",null,"#a9faff","ghostblade"],["Apex Prism",null,"#fd9cff","prism"],["Vanguard",null,"#84ffd1","vanguard"],["Ascendant",null,"#ffe49a","ascendant"],
- ["Basketball",1600,"#ff963f","basketball"],["Football",2200,"#e8f5ff","football"],["UFO",6200,"#80fbd7","ufo"]
+ ["Basketball",1600,"#ff963f","basketball"],["Football",2200,"#e8f5ff","football"],["UFO",6200,"#80fbd7","ufo"],
+ ["Tennis Ball",1500,"#d7f85a","tennis"],["Baseball",1900,"#fff4e6","baseball"]
 ];
 // Cosmetic-only trails, selected independently of the character.
 const trailCatalog=[
@@ -780,7 +781,9 @@ const trailCatalog=[
  ["Aurora Veil",5000,["#70f5ba","#61dbff","#a47bff"]],
  ["Prismatic Nova",9000,["#f4e8ff","#ff7cce","#a28bff","#65dfff","#9cffaa","#ffd776"]],
  ["Ice Comet",1800,["#e7fcff","#69cfff"]],["Rose Voltage",3200,["#ffb7df","#ff69aa","#bd91ff"]],
- ["Cosmic Gold",6500,["#fff3c3","#ffd46c","#f59b45"]],["Nova Crown",12000,["#f4fcff","#87edff","#9a9dff","#ffd976","#fff5e0"]]
+ ["Cosmic Gold",6500,["#fff3c3","#ffd46c","#f59b45"]],["Nova Crown",12000,["#f4fcff","#87edff","#9a9dff","#ffd976","#fff5e0"]],
+ ["Fire Trail",15000,["#fff0ab","#ffbe52","#ff792f","#e34c39","#8e2936"],"fire"],
+ ["Snow Trail",18000,["#f7ffff","#d9f7ff","#a2dcff","#7aabe9","#5f83b4"],"snow"]
 ];
 const powerCatalog={
  boost:{name:"Hyperdrive",short:"Boost",tag:"+350 pts",symbol:"↑",color:"#91ffa4",price:350,desc:"Endless only: earn 350 points as you boost along a flowing coin trail."},
@@ -1422,7 +1425,7 @@ function drawAvatar(c,x,y,i,scale=1){
   if(shape==="ascendant"){poly([[0,-11],[4,-5],[10,-6],[7,1],[10,6],[3,5],[0,11],[-3,5],[-10,6],[-7,1],[-10,-6],[-4,-5]],color);c.shadowBlur=0;poly([[0,-7],[5,0],[0,7],[-5,0]],"#fff9dc");c.fillStyle="#784f2b";c.beginPath();c.arc(0,0,2,0,Math.PI*2);c.fill();}
   c.restore();return;
  }
- if(shape==="basketball"||shape==="football"||shape==="ufo"){
+ if(["basketball","football","ufo","tennis","baseball"].includes(shape)){
   // Original, orb-sized cosmetic silhouettes with shared collision radius.
   const circle=(px,py,r,fill)=>{c.fillStyle=fill;c.beginPath();c.arc(px,py,r,0,Math.PI*2);c.fill()};
   const poly=(pts,fill)=>{c.fillStyle=fill;c.beginPath();c.moveTo(...pts[0]);for(const pt of pts.slice(1))c.lineTo(...pt);c.closePath();c.fill()};
@@ -1439,6 +1442,27 @@ function drawAvatar(c,x,y,i,scale=1){
    const pts=pentagon(0,0,4.1,-Math.PI/2);poly(pts,"#152335");
    for(let j=0;j<5;j++){const a=-Math.PI/2+j*Math.PI*2/5,px=10*Math.cos(a),py=10*Math.sin(a);
     poly(pentagon(px,py,3.6,a+Math.PI),"#152335");c.strokeStyle="#8293a2";c.lineWidth=.6;c.beginPath();c.moveTo(...pts[j]);c.lineTo(px,py);c.stroke();}
+   c.restore();
+  }else if(shape==="tennis"){
+   circle(0,0,11,"#eaff9a");c.shadowBlur=0;circle(0,0,10,"#c0df36");
+   c.save();c.beginPath();c.arc(0,0,10,0,Math.PI*2);c.clip();
+   c.rotate(-.35);c.strokeStyle="#f9ffdd";c.lineWidth=1.7;
+   c.beginPath();c.moveTo(-9,-11);c.bezierCurveTo(3,-5,3,5,-9,11);
+   c.moveTo(9,-11);c.bezierCurveTo(-3,-5,-3,5,9,11);c.stroke();
+   c.fillStyle="#eeffa5";c.globalAlpha=.48;
+   for(let j=0;j<10;j++){const a=j*2.4,r=3+(j%3)*2.1;circle(Math.cos(a)*r,Math.sin(a)*r,.38,"#eeffa5")}
+   c.restore();
+  }else if(shape==="baseball"){
+   circle(0,0,11,"#dce9f5");c.shadowBlur=0;circle(0,0,10,"#fff8ee");
+   c.save();c.beginPath();c.arc(0,0,10,0,Math.PI*2);c.clip();c.rotate(-.34);
+   c.strokeStyle="#d24b46";c.lineWidth=.8;
+   for(const side of [-1,1]){
+    c.beginPath();c.moveTo(side*6.8,-10);c.quadraticCurveTo(side*.8,0,side*6.8,10);c.stroke();
+    for(let j=0;j<7;j++){
+     const yy=-8+j*2.6,xx=side*(3.8+3*(yy/10)**2);
+     c.beginPath();c.moveTo(xx-side*1.5,yy-.9);c.lineTo(xx+side*1.2,yy+.8);c.stroke();
+    }
+   }
    c.restore();
   }else{
    c.fillStyle="#d8fff8";c.beginPath();c.ellipse(0,1.5,11,5,0,0,Math.PI*2);c.fill();
@@ -1580,7 +1604,7 @@ function renderLockerPreview(time=0){
  const skin=page==="shop"?selection:profile.skin,trail=page==="trails"?trailSelection:profile.trail;
  const a=settings.reducedMotion?0:time*1.45,x=w/2+Math.sin(a)*66,y=37;
  const points=Array.from({length:22},(_,i)=>({x:w/2+Math.sin(a-i*.095)*66,y:y+i*3.8,age:i/21*TRAIL_LIFE}));
- strokeTrail(c,points,trailCatalog[trail][2],1.35);drawAvatar(c,x,y,skin,1.9);
+ strokeTrail(c,points,trailCatalog[trail][2],1.35,trailCatalog[trail][3]);drawAvatar(c,x,y,skin,1.9);
 }
 function volumeMarkup(key,label){
  return '<div class="volumeRow"><label for="'+key+'">'+label+'<output id="'+key+'Value">'+settings[key]+'%</output></label><input id="'+key+'" type="range" min="0" max="100" step="5" data-volume="'+key+'" value="'+settings[key]+'" aria-label="'+label+'"></div>';
@@ -2498,7 +2522,7 @@ function drawSpark(s) {
   ctx.restore();
 }
 
-function strokeTrail(c,points,colors,scale=1){
+function strokeTrail(c,points,colors,scale=1,style=null){
  if(!colors.length||points.length<2)return;
  c.save();c.lineCap="round";c.lineJoin="round";
  for(let i=1;i<points.length;i++){
@@ -2509,17 +2533,42 @@ function strokeTrail(c,points,colors,scale=1){
   c.globalAlpha=fade*.88;c.strokeStyle=color;c.lineWidth=(1+2.2*fade)*scale;
   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
  }
+ // Premium tails use existing trail history, not unbounded particle objects.
+ // Embers and snowflakes fade with age and stay close to the character's path.
+ if(style==="fire"||style==="snow"){
+  const stride=settings.reducedMotion?6:3;
+  for(let i=2;i<points.length;i+=stride){
+   const b=points[i],fade=Math.max(0,1-b.age/TRAIL_LIFE);
+   if(fade<.05)continue;
+   const drift=(i%2?1:-1)*(3+4*(1-fade))*scale;
+   const px=b.x+drift,py=b.y+2*scale;
+   c.globalAlpha=fade*(settings.reducedMotion?.48:.8);
+   if(style==="fire"){
+    const r=(1+2.8*fade)*scale;
+    c.fillStyle=i%3===0?"#ffdc81":"#ff8844";
+    c.beginPath();c.moveTo(px,py-r*1.5);
+    c.quadraticCurveTo(px+r*1.3,py+r*.15,px,py+r*2.5);
+    c.quadraticCurveTo(px-r*1.5,py+r*.4,px,py-r*1.5);c.fill();
+    c.fillStyle="#fff0b4";c.beginPath();c.arc(px,py,.65*r,0,Math.PI*2);c.fill();
+   }else{
+    const r=(1.6+2.5*fade)*scale;
+    c.strokeStyle="#f0faff";c.lineWidth=.8*scale;c.beginPath();
+    for(let k=0;k<3;k++){const a=k*Math.PI/3+b.age*1.4,dx=Math.cos(a)*r,dy=Math.sin(a)*r;c.moveTo(px-dx,py-dy);c.lineTo(px+dx,py+dy);}
+    c.stroke();
+   }
+  }
+ }
  c.restore();
 }
 function drawNeonTrail(){
- const colors=trailCatalog[profile.trail][2];if(!colors.length)return;
+ const item=trailCatalog[profile.trail],colors=item[2];if(!colors.length)return;
  const length=Math.min(H*.23,150);
  const points=[{x:playerX(),y:player.y,age:0},...trailHistory.slice().reverse().map(p=>({x:p.x*W,y:player.y+p.age/TRAIL_LIFE*length,age:p.age}))];
- strokeTrail(ctx,points,colors);
+ strokeTrail(ctx,points,colors,1,item[3]);
 }
 function drawTrailPreview(c,item){
  const points=Array.from({length:23},(_,i)=>({x:50+12*Math.sin(i/22*5),y:15+i*2.6,age:i/22*TRAIL_LIFE}));
- strokeTrail(c,points,item[2],1.55);
+ strokeTrail(c,points,item[2],1.55,item[3]);
  c.save();c.shadowColor=item[2][0]||"#70eaff";c.shadowBlur=9;c.fillStyle="#effcff";c.beginPath();c.arc(50,15,6,0,Math.PI*2);c.fill();c.restore();
 }
 function drawPlayer() {
