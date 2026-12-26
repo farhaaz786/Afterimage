@@ -2,9 +2,10 @@ const test=require("node:test"),assert=require("node:assert/strict");
 const {boot}=require("./helpers/game-fixture.cjs");
 test("curved trail and separate coin stay inside finger bounds",()=>{
  const g=boot();g.setup();g.run("addTrail();draw()");
- assert.ok(g.run("loot.length>=7&&loot.length<=10&&loot.every(d=>d.x>=.2&&d.x<=.8)"));
- assert.ok(g.run("Math.abs(loot[0].x-loot[loot.length-2].x)>.05"));
- assert.ok(g.run("loot.at(-2).y-loot.at(-1).y>50"));
+ assert.ok(g.run("loot.length>=4&&loot.length<=6&&loot.every(d=>d.x>=.2&&d.x<=.8)"));
+ assert.ok(g.run("Math.abs(loot[0].x-loot.at(-1).x)>.05"));
+ assert.ok(g.run("loot.at(-2).y-loot.at(-1).y===49"));
+ const count=g.run("loot.length");g.run("addSingleCoin()");assert.equal(g.run("loot.length"),count+1);
 });
 test("contact banks a coin once and reload keeps it",()=>{
  const g=boot();g.setup();g.run('loot=[{kind:"coin",x:.5,y:player.y}];update(.03);update(.03)');
@@ -12,7 +13,7 @@ test("contact banks a coin once and reload keeps it",()=>{
 });
 test("shop guards prices, unlocks, ownership and repeat equips",()=>{
  const g=boot();assert.equal(g.run("equip(1)"),false);
- g.run("profile.coins=575;equip(1);equip(0);equip(1);equip(6);showPanel('shop');showPanel('tasks')");
+ g.run("profile.coins=2050;equip(1);equip(0);equip(1);equip(6);showPanel('shop');showPanel('tasks')");
  assert.equal(g.run("profile.coins"),0);
  const fresh=boot(g.storage);assert.equal(fresh.run("profile.skin"),6);
  assert.equal(fresh.run("profile.owned.includes(1)"),true);
@@ -36,7 +37,7 @@ test("magnet draws offset coins for eight seconds",()=>{
  const g=boot();g.setup();g.run('collectDrop({kind:"magnet"});loot=[{kind:"coin",x:.73,y:player.y-120}];update(.6)');
  assert.equal(g.run("runCoins"),1);g.run("update(7.5)");assert.equal(g.run("magnet"),0);
 });
-test("all nine designs retain original collision radius",()=>{
+test("all fifteen designs retain original collision radius",()=>{
  const g=boot();g.setup();g.run("for(let i=0;i<catalog.length;i++){profile.skin=i;draw()}");
  assert.equal(g.run("player.radius"),11);
 });

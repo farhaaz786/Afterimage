@@ -87,7 +87,7 @@ test("single spinners fall diagonally and bounce from the first wave",()=>{
 test("personal best is saved and restored",()=>{
   const g=boot();g.setup();g.run("score=123.7;gameOver()");
   assert.equal(g.storage.afterimageWeaveBest,"123");
-  const fresh=boot(g.storage);assert.equal(fresh.els.menuBest.textContent,"BEST: 123");
+  const fresh=boot(g.storage);assert.equal(fresh.els.menuBest.textContent,"ENDLESS BEST: 123");
 });
 test("resize preserves relative horizontal position and new vertical height",()=>{
   const g=boot();g.setup(.63);

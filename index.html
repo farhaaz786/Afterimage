@@ -96,6 +96,16 @@ button:disabled{opacity:.63;box-shadow:none;cursor:default}
 .task{text-align:left;border-top:1px solid #233045;padding:12px 0;font-size:14px}.task>div{flex:1}
 .task button:not(:disabled){background:#76f5d0;color:#041b23}
 progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
+.modeButtons{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modeButtons button{padding:18px 5px;letter-spacing:1px}.modeButtons button.secondary{background:#10263a;color:#caf4ff;box-shadow:none}
+.shopTabs{display:flex;gap:8px;margin:0 0 14px}.shopTabs button{flex:1;padding:12px 5px;border-color:#29465b;background:#0c1a2c;color:#b4d6e5;box-shadow:none}.shopTabs .current{border-color:#70eaff;color:#70eaff}
+.shopAction{margin:0 0 12px}.tile{min-height:94px;font-size:12px;line-height:1.25}.tile canvas{width:62px;height:52px}.levelList{display:grid;gap:8px;text-align:left}
+.levelRow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;text-align:left;letter-spacing:0;padding:13px 12px;border-radius:12px;background:#0b182a;color:#d7f7ff;border:1px solid #243b53;box-shadow:none;width:100%}.levelRow:not(:disabled){border-color:#3b7085}.levelRow:disabled{opacity:.5}.levelRow .levelNo{font-size:19px;color:#81eaff}.levelRow .levelStatus{font-size:12px;color:#8fdcce}.levelRow strong{font-size:14px}.levelRow small{color:#9cabbe;font-size:12px;line-height:1.35}
+.powerCard{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:12px;text-align:left;padding:16px;background:#101e30;border:1px solid #2c465b;border-radius:14px;margin:12px 0}.powerCard .symbol{font-size:30px;font-weight:bold;text-align:center;color:var(--ink)}.powerCard h3{font-size:17px;margin:0 0 5px}.powerCard p{color:#abc2d1;font-size:13px;margin:0;line-height:1.5}.powerCard button{grid-column:1/-1;padding:12px 8px;color:#091320;background:#8feaff;box-shadow:none;font-size:14px}.powerCard .stock{font-size:12px;color:#ffd96b}
+#runTools{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:2;pointer-events:none}
+#runTools button{pointer-events:auto;color:#d9faff;background:#081827d9;border:1px solid #416278;padding:9px 12px;min-width:110px;min-height:44px;box-shadow:none;font-size:12px;letter-spacing:0;touch-action:manipulation}#runTools button:not(:disabled){border-color:#7beed5}#runTools button:disabled{opacity:.4;pointer-events:none}
+.mini{color:#9db5c7;font-size:13px;line-height:1.5;margin:10px 0 16px}
+.resultActions{display:grid;gap:10px}.resultActions button{padding:14px 8px}.resultActions button.secondary{background:#0d2031;color:#bfefff;box-shadow:none}
+@media(max-height:660px){.subtitle{margin-bottom:14px}.description{margin-bottom:14px}.wallet{margin:13px auto 10px}}
 
 </style>
 </head>
@@ -111,17 +121,24 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
       Drag left or right to avoid obstacles.<br>
       Follow gold trails and weave for bonus points.<br>Green ↑ boosts 350 m · Pink M attracts coins.
     </div>
-    <button id="startButton">START RUN</button>
-    <div class="best" id="menuBest">BEST: 0</div><div id="homeNav"></div>
+    <div class="modeButtons"><button id="startButton">ENDLESS</button><button class="secondary" data-go="levels">LEVELS</button></div>
+    <div class="best" id="menuBest">ENDLESS BEST: 0</div><div id="homeNav"></div>
   </div>
 </div>
 
+<div id="runTools" class="hidden" aria-label="Power-up inventory">
+  <button id="useBoost" aria-label="Activate stored Hyperdrive">↑ Boost · 0</button>
+  <button id="useMagnet" aria-label="Activate stored coin magnet">M Magnet · 0</button>
+</div>
 <script>
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const overlay = document.getElementById("overlay");
 const startButton = document.getElementById("startButton");
 const menuBest = document.getElementById("menuBest");
+const runTools = document.getElementById("runTools");
+const useBoostBtn = document.getElementById("useBoost");
+const useMagnetBtn = document.getElementById("useMagnet");
 
 let W = 0;
 let H = 0;
@@ -145,9 +162,9 @@ const PLAY_LEFT = 0.2;
 const PLAY_RIGHT = 0.8;
 const KEY_SPEED = 1.0; // Screen widths per second.
 const MAX_MOVE_SPEED = 900; // CSS pixels per second; limit sudden jumps.
-const BASE_FALL_SPEED = 330;
-const MAX_FALL_SPEED = 590;
-const SPINNER_SPEED = 155;
+const BASE_FALL_SPEED = 275;
+const MAX_FALL_SPEED = 485;
+const SPINNER_SPEED = 125;
 const clampPlayerX = x => Math.max(PLAY_LEFT, Math.min(PLAY_RIGHT, x));
 const playerX = () => W * player.xRatio;
 
@@ -194,16 +211,43 @@ try {
   best = Number(localStorage.getItem("afterimageWeaveBest")) || 0;
 } catch (e) {}
 
-menuBest.textContent = "BEST: " + best;
+menuBest.textContent = "ENDLESS BEST: " + best;
 
 // Local progression. Future paid purchases and online rewards need server validation.
 const catalog = [
- ["Ion",0,"#6cecff","orb"],["Ember",75,"#ff803d","orb"],
- ["Toxic",120,"#adff39","orb"],["Plasma",180,"#427dff","orb"],
- ["Void",250,"#bd7bff","void"],["Eclipse",350,"#ffca5a","eclipse"],
- ["Nova Fox",500,"#ff854b","fox"],["Pixel Bot",750,"#87f9ce","bot"],
- ["Luna Cat",1000,"#ff8ede","cat"]
+ ["Ion",0,"#6cecff","orb"],["Ember",250,"#ff803d","orb"],
+ ["Toxic",400,"#adff39","orb"],["Plasma",650,"#427dff","orb"],
+ ["Void",900,"#bd7bff","void"],["Eclipse",1300,"#ffca5a","eclipse"],
+ ["Nova Fox",1800,"#ff854b","fox"],["Pixel Bot",2200,"#87f9ce","bot"],["Luna Cat",2800,"#ff8ede","cat"],
+ ["Crystal",1400,"#b9f7ff","crystal"],["Astro",2000,"#f5faff","astro"],
+ ["Phantom",2600,"#b693ff","ghost"],["Solar Drake",3400,"#ffb143","drake"],
+ ["Cyber Manta",4200,"#65b9ff","manta"],["Nebula Crown",5000,"#e9a1ff","crown"]
 ];
+const powerCatalog={
+ boost:{name:"Hyperdrive",symbol:"↑",color:"#91ffa4",price:70,desc:"Fly 350 m and clear nearby threats."},
+ magnet:{name:"Coin Magnet",symbol:"M",color:"#ff9dea",price:15,desc:"Pull nearby coins toward you for 8 seconds."}
+};
+const MAX_STOCK=9;
+// Authored, learnable finite routes. Every item is an actual wave to dodge.
+const T="triangle", S="spinner", R="twister", Wl="wall", P="pair", M="mixed", B="switchback", G="sweepgate", N="minefield", Z="zigzag";
+const levels=[
+ {name:"First Light",speed:245,interval:1.06,reward:40,route:[T,S,T,R,Wl,T,S,Wl]},
+ {name:"Cross Current",speed:252,interval:1.02,reward:50,route:[S,T,P,R,S,Wl,P,T,Wl]},
+ {name:"Crystal Run",speed:260,interval:.99,reward:60,route:[N,T,R,N,Wl,S,N,P,Wl,N]},
+ {name:"Moving Gates",speed:268,interval:.96,reward:70,route:[Wl,G,T,Wl,G,R,G,P,Wl,G]},
+ {name:"Signal Chase",speed:278,interval:.93,reward:80,route:[Z,T,S,N,Z,Wl,R,G,Z,P,Wl,Z]},
+ {name:"Switchback",speed:290,interval:.90,reward:95,route:[B,T,Wl,N,B,S,G,R,B,P,Wl,B,Z,G]},
+ {name:"Dual Orbit",speed:300,interval:.88,reward:110,route:[P,Z,M,N,G,P,R,B,S,M,G,P,N,B,G]},
+ {name:"Fracture",speed:312,interval:.85,reward:125,route:[N,G,B,M,Z,N,P,Wl,G,M,B,N,Wl,Z,G,M]},
+ {name:"Neon Drift",speed:324,interval:.83,reward:140,route:[Z,G,M,Wl,N,B,Z,P,G,N,M,S,B,G,N,M,B,Z]},
+ {name:"Prism Storm",speed:338,interval:.81,reward:160,route:[B,M,N,G,Z,P,B,G,M,N,R,Z,B,Wl,M,N,G,B,Z,P]},
+ {name:"Event Horizon",speed:352,interval:.79,reward:190,route:[G,B,Z,M,N,G,P,B,N,M,Z,Wl,B,G,M,P,N,B,G,Z,M,N]},
+ {name:"Afterimage",speed:368,interval:.76,reward:250,route:[M,B,G,N,Z,P,G,M,B,N,Z,M,G,P,B,Z,N,B,M,G,Z,N,P,B]}
+];
+let levelRun=null;
+let levelRng=null;
+const levelUnlocked=i=>Number.isInteger(i)&&!!levels[i]&&i<=profile.clearedLevels;
+const numberLabel=n=>Number(n).toLocaleString("en-GB");
 const missions = [
  ["Collect 30 coins","total",30,25],["Travel 500 m in one run","longest",500,50],
  ["Reach a ×3 weave","chain",3,75],["Complete a 350 m boost","jets",1,40],
@@ -212,7 +256,7 @@ const missions = [
 const walletKey="afterimage.progress.v1";
 let savedOK=true;
 function readProfile(){
- const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,owned:[0],skin:0,claimed:[]};
+ const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,owned:[0],skin:0,claimed:[],stock:{boost:0,magnet:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
  try{
   const v=JSON.parse(localStorage.getItem(walletKey)||"null");
   if(!v)return p;
@@ -221,6 +265,9 @@ function readProfile(){
   for(const [k,list] of [["owned",catalog],["claimed",missions]])
    if(Array.isArray(v[k]))p[k]=[...new Set([...p[k],...v[k].filter(i=>Number.isInteger(i)&&list[i])])];
   if(p.owned.includes(v.skin))p.skin=v.skin;
+  if(Number.isSafeInteger(v.clearedLevels)&&v.clearedLevels>=0)p.clearedLevels=Math.min(levels.length,v.clearedLevels);
+  if(Array.isArray(v.levelBest))for(let i=0;i<levels.length;i++)if(Number.isSafeInteger(v.levelBest[i])&&v.levelBest[i]>=0)p.levelBest[i]=v.levelBest[i];
+  for(const kind of Object.keys(powerCatalog))if(Number.isSafeInteger(v.stock?.[kind])&&v.stock[kind]>=0)p.stock[kind]=Math.min(MAX_STOCK,v.stock[kind]);
  }catch(e){savedOK=false}
  return p;
 }
@@ -238,6 +285,23 @@ function equip(i){
  }
  profile.skin=i;saveProfile();return true;
 }
+function buyPower(kind){
+ if(!Object.hasOwn(powerCatalog,kind))return false;
+ const cost=powerCatalog[kind].price;
+ if(profile.coins<cost||profile.stock[kind]>=MAX_STOCK)return false;
+ profile.coins-=cost;profile.stock[kind]++;saveProfile();return true;
+}
+function updateRunTools(){
+ if(runTools)runTools.classList[state==="playing"?"remove":"add"]("hidden");
+ if(useBoostBtn){useBoostBtn.textContent="↑ Boost · "+profile.stock.boost;useBoostBtn.disabled=state!=="playing"||!!jet||profile.stock.boost===0}
+ if(useMagnetBtn){useMagnetBtn.textContent="M Magnet · "+profile.stock.magnet;useMagnetBtn.disabled=state!=="playing"||!!jet||magnet>0||profile.stock.magnet===0}
+}
+function usePower(kind){
+ if(state!=="playing"||!Object.hasOwn(powerCatalog,kind)||profile.stock[kind]<=0||jet||(kind==="magnet"&&magnet>0))return false;
+ profile.stock[kind]--;saveProfile();collectDrop({kind});updateRunTools();return true;
+}
+if(useBoostBtn)useBoostBtn.addEventListener("click",()=>usePower("boost"));
+if(useMagnetBtn)useMagnetBtn.addEventListener("click",()=>usePower("magnet"));
 function claim(i){
  if(!Number.isInteger(i)||!missions[i]||profile.claimed.includes(i))return false;
  const [,key,goal,amount]=missions[i];
@@ -246,9 +310,9 @@ function claim(i){
 }
 // Inert adapter callbacks, for future verified ad-provider integration.
 const rewardCallbacks={onRewardedAdComplete(){},onRewardedAdFailed(){},onReviveReward(){},onDoubleCoinsReward(){},onPowerUpTrialReward(){}};
-let loot=[],metres=0,runCoins=0,jet=null,magnet=0,nextTrail=0,rareAt=0,burst=0;
+let loot=[],metres=0,runCoins=0,jet=null,magnet=0,nextTrail=0,nextSingle=0,rareAt=0,burst=0;
 function resetLoot(){
- loot=[];metres=runCoins=magnet=burst=0;jet=null;nextTrail=.15;rareAt=12+Math.random()*10;
+ loot=[];metres=runCoins=magnet=burst=0;jet=null;nextTrail=.55;nextSingle=2.8+Math.random()*2;rareAt=12+Math.random()*10;
 }
 function recordRun(){
  profile.longest=Math.max(profile.longest,Math.floor(metres));
@@ -256,25 +320,32 @@ function recordRun(){
  profile.high=Math.max(profile.high,Math.floor(score));saveProfile();
 }
 function addTrail(){
- const start=.25+Math.random()*.5;
- const end=start>.5?.24+Math.random()*.19:.57+Math.random()*.19;
- const n=6+Math.floor(Math.random()*4);
+ // Short, separated trails encourage planned movement, not a continuous stream.
+ const start=.23+Math.random()*.54;
+ const end=start>.5?.24+Math.random()*.18:.58+Math.random()*.18;
+ const n=4+Math.floor(Math.random()*3);
  for(let i=0;i<n;i++){
   const t=i/(n-1);
-  loot.push({kind:"coin",x:start+(end-start)*t*t*(3-2*t),y:-18-i*34});
+  loot.push({kind:"coin",x:start+(end-start)*t*t*(3-2*t),y:-18-i*49});
  }
- loot.push({kind:"coin",x:.22+Math.random()*.56,y:-18-n*34-34});
- nextTrail=(n*34+125)/fallSpeed+Math.random()*.55;
+ nextTrail=(n*49+130)/fallSpeed+2.2+Math.random()*1.6;
+}
+function addSingleCoin(){
+ loot.push({kind:"coin",x:.23+Math.random()*.54,y:-20});
+ nextSingle=3.3+Math.random()*2.2;
 }
 function collectDrop(d){
  if(d.kind==="coin"){
   runCoins++;profile.total++;profile.coins++;saveProfile();
   addParticles(d.x*W,d.y,"#ffda52",4);
  }else if(d.kind==="magnet"){
-  magnet=8;popups.push({text:"MAGNET  8s",x:W/2,y:player.y-55,life:1});
+  magnet=8;popups.push({text:"MAGNET  8s",x:W/2,y:player.y-55,life:1});updateRunTools();
  }else if(d.kind==="boost"&&!jet){
   jet={start:metres,time:0};
-  obstacles=[];sparks=[];loot=[];popups=[];particles=[];
+  // Boost is a breather in levels, not a way to purchase a completed route.
+  // Any hazards it removes must be faced again after landing.
+  if(levelRun){levelRun.next=levelRun.cleared;spawnedWaves=levelRun.cleared;}
+  obstacles=[];sparks=[];loot=[];popups=[];particles=[];updateRunTools();
  }
 }
 function tickJet(dt){
@@ -284,7 +355,7 @@ function tickJet(dt){
  const t=jet.time/duration;
  metres=jet.start+350*t*t*(3-2*t);
  if(t>=1){
-  metres=jet.start+350;jet=null;spawnTimer=.9;sparkTimer=1;nextTrail=.15;burst=.7;
+  metres=jet.start+350;jet=null;spawnTimer=.9;sparkTimer=1;nextTrail=1.6;nextSingle=2.5;burst=.7;updateRunTools();
   profile.jets++;recordRun();
   addParticles(playerX(),player.y,"#9dfaff",24);
   popups.push({text:"+350 m",x:W/2,y:player.y-55,life:1});
@@ -292,9 +363,12 @@ function tickJet(dt){
 }
 function tickLoot(dt,speed){
  metres+=speed*dt/20;
+ const wasMagnet=magnet>0;
  magnet=Math.max(0,magnet-dt);burst=Math.max(0,burst-dt);
- nextTrail-=dt;rareAt-=dt;
+ if(wasMagnet&&magnet===0)updateRunTools();
+ nextTrail-=dt;nextSingle-=dt;rareAt-=dt;
  if(nextTrail<=0)addTrail();
+ if(nextSingle<=0)addSingleCoin();
  if(rareAt<=0){
   const kind=Math.random()<.55?"boost":"magnet";
   const candidates=Array.from({length:5},()=>.28+.44*Math.random());
@@ -372,6 +446,21 @@ function drawAvatar(c,x,y,i,scale=1){
  if(shape==="orb"||shape==="void"||shape==="eclipse"){
   c.fillStyle=shape==="orb"?"white":"#090514";
   c.beginPath();c.arc(shape==="eclipse"?2.4:0,0,shape==="orb"?4.4:7.7,0,Math.PI*2);c.fill();
+ }else if(["crystal","astro","ghost","drake","manta","crown"].includes(shape)){
+  const poly=(points,fill)=>{c.fillStyle=fill;c.beginPath();c.moveTo(...points[0]);for(const pt of points.slice(1))c.lineTo(...pt);c.closePath();c.fill()};
+  if(shape==="crystal"){
+   poly([[0,-13],[10,-1],[0,12],[-10,-1]],color);poly([[0,-13],[0,12],[-10,-1]],"#eaffff");poly([[0,-13],[10,-1],[0,-1]],"#8dceff");
+  }else if(shape==="astro"){
+   c.fillStyle="#d8f6ff";c.beginPath();c.arc(0,0,10,0,Math.PI*2);c.fill();c.fillStyle="#152742";c.beginPath();c.ellipse(0,-1,8,6,0,0,Math.PI*2);c.fill();c.fillStyle="#71efff";c.fillRect(-4,-4,5,2);
+  }else if(shape==="ghost"){
+   poly([[-10,8],[-10,-3],[-7,-9],[0,-12],[7,-9],[10,-3],[10,8],[5,5],[0,10],[-5,5]],color);c.fillStyle="#18132a";c.beginPath();c.ellipse(-4,-2,2,3.5,0,0,Math.PI*2);c.ellipse(4,-2,2,3.5,0,0,Math.PI*2);c.fill();
+  }else if(shape==="drake"){
+   poly([[0,-12],[5,-7],[12,-10],[9,4],[4,2],[0,11],[-4,2],[-9,4],[-12,-10],[-5,-7]],color);poly([[0,-9],[5,2],[0,8],[-5,2]],"#ffedd0");c.fillStyle="#30182b";c.fillRect(-4,-3,2,3);c.fillRect(2,-3,2,3);
+  }else if(shape==="manta"){
+   poly([[0,-9],[13,-5],[9,4],[4,4],[0,12],[-4,4],[-9,4],[-13,-5]],color);poly([[0,-8],[5,1],[0,9],[-5,1]],"#c8fdff");c.fillStyle="#102441";c.fillRect(-4,0,2,2);c.fillRect(2,0,2,2);
+  }else{
+   poly([[-11,-8],[-5,-3],[0,-13],[5,-3],[11,-8],[8,7],[-8,7]],color);c.fillStyle="#fff3fa";c.fillRect(-2,0,4,4);c.fillStyle="#672baf";c.fillRect(-8,5,16,2);
+  }
  }else{
   if(shape==="bot"){
    c.fillStyle=color;c.fillRect(-10,-6,20,13);c.fillRect(-1,-13,2,4);
@@ -389,19 +478,35 @@ function drawAvatar(c,x,y,i,scale=1){
 function readyCount(){return missions.filter((m,i)=>profile[m[1]]>=m[2]&&!profile.claimed.includes(i)).length}
 function navMarkup(){
  const n=readyCount();
- return '<div class="wallet">◉ '+profile.coins+' coins</div><div class="nav"><button data-go="shop">Shop</button><button data-go="tasks">Challenges'+(n?' · '+n:'')+'</button></div>'+
+ return '<div class="wallet">◉ '+numberLabel(profile.coins)+' coins</div><div class="nav"><button data-go="shop">Shop</button><button data-go="tasks">Challenges'+(n?' · '+n:'')+'</button></div>'+
  (savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>');
 }
 let page="",selection=profile.skin;
+function shopTabs(mode){
+ return '<div class="shopTabs"><button class="'+(mode==="shop"?'current':'')+'" data-go="shop">Characters</button><button class="'+(mode==="powers"?'current':'')+'" data-go="powers">Power-ups</button></div>';
+}
 function showPanel(tab){
  page=tab;
- const shop=tab==="shop";
- let content='<div class="panel"><div class="top"><button data-go="back">‹ Back</button><strong>◉ '+profile.coins+'</strong></div><h2>'+(shop?"Locker":"Challenges")+'</h2>';
- if(shop){
+ const title={shop:"Locker",powers:"Power-ups",tasks:"Challenges",levels:"Levels"}[tab];
+ if(!title)return;
+ let content='<div class="panel"><div class="top"><button data-go="back">‹ Back</button><strong>◉ '+numberLabel(profile.coins)+'</strong></div><h2>'+title+'</h2>';
+ if(tab==="shop"){
   const [name,cost]=catalog[selection],owned=profile.owned.includes(selection);
-  content+='<div class="tiles">'+catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':'◉ '+price)+'</small></button>').join("")+'</div>';
   const disabled=profile.skin===selection||(!owned&&profile.coins<cost);
-  content+='<button class="wide" data-go="buy" '+(disabled?'disabled':'')+'>'+(owned?(profile.skin===selection?"Equipped":"Equip "+name):disabled?"Need "+(cost-profile.coins)+" more coins":"Buy & equip · "+cost+" coins")+'</button>';
+  content+=shopTabs(tab)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+(owned?(profile.skin===selection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
+  content+='<div class="tiles">'+catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':'◉ '+numberLabel(price))+'</small></button>').join("")+'</div>';
+ }else if(tab==="powers"){
+  content+=shopTabs(tab)+'<p class="mini">Buy with earned coins, then tap the stored item during any run. Random pickups are still free.</p>';
+  for(const [kind,item] of Object.entries(powerCatalog)){
+   const stock=profile.stock[kind],full=stock>=MAX_STOCK,poor=profile.coins<item.price;
+   content+='<div class="powerCard" style="--ink:'+item.color+'"><div class="symbol">'+item.symbol+'</div><div><h3>'+item.name+'</h3><p>'+item.desc+'</p><div class="stock">'+stock+' / '+MAX_STOCK+' stored</div></div><button data-go="power-'+kind+'" '+(full||poor?'disabled':'')+'>'+(full?'Inventory full':poor?'Need '+(item.price-profile.coins)+' more coins':'Buy · '+item.price+' coins')+'</button></div>';
+  }
+ }else if(tab==="levels"){
+  content+='<p class="mini">'+profile.clearedLevels+' / '+levels.length+' completed · Clear every wave to unlock the next level. A first clear earns the listed coins.</p><div class="levelList">';
+  content+=levels.map((l,i)=>{
+   const done=i<profile.clearedLevels,open=levelUnlocked(i);
+   return '<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+l.name+'</strong><small>'+l.route.length+' waves · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
+  }).join("")+'</div><p class="mini">Hyperdrive clears the screen, but any unfinished waves return after landing.</p>';
  }else{
   content+=missions.map(([label,key,goal,prize],i)=>{
    const done=profile.claimed.includes(i),v=Math.min(goal,profile[key]);
@@ -410,31 +515,37 @@ function showPanel(tab){
  }
  overlay.innerHTML=content+(savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>')+'</div>';
  overlay.scrollTop=0;
- if(shop)catalog.forEach((_,i)=>{const icon=document.getElementById("look"+i);if(icon)drawAvatar(icon.getContext("2d"),50,44,i,2.35)});
+ if(tab==="shop")catalog.forEach((_,i)=>{const icon=document.getElementById("look"+i);if(icon)drawAvatar(icon.getContext("2d"),50,44,i,2.35)});
 }
 function showHome(){
- page="";state="menu";obstacles=[];loot=[];sparks=[];particles=[];popups=[];
+ page="";state="menu";levelRun=null;obstacles=[];loot=[];sparks=[];particles=[];popups=[];updateRunTools();
  overlay.innerHTML=homeTemplate;
  document.getElementById("startButton").addEventListener("click",startGame);
- document.getElementById("menuBest").textContent="BEST: "+best;
+ document.getElementById("menuBest").textContent="ENDLESS BEST: "+best;
  const nav=document.getElementById("homeNav");if(nav)nav.innerHTML=navMarkup();
  overlay.scrollTop=0;
 }
 overlay.addEventListener("click",e=>{
  const btn=e.target.closest("button[data-go]");if(!btn||btn.disabled||state==="playing")return;
  const action=btn.dataset.go;
- if(action==="back"){showHome();return}
- if(action==="shop"||action==="tasks"){selection=profile.skin;showPanel(action);return}
+ if(action==="back"||action==="home"){showHome();return}
+ if(action==="shop"||action==="tasks"||action==="powers"||action==="levels"){if(action==="shop")selection=profile.skin;showPanel(action);return}
+ if(action.startsWith("level-")&&page==="levels"){startLevel(Number(action.slice(6)));return}
+ if(action==="next-level"&&state==="complete"&&levelRun){startLevel(levelRun.index+1);return}
  if(action.startsWith("pick")&&page==="shop"){
   const i=Number(action.slice(4));if(catalog[i]){selection=i;showPanel("shop")}
  }
  if(action==="buy"&&page==="shop"){equip(selection);showPanel("shop")}
+ if(action.startsWith("power-")&&page==="powers"){buyPower(action.slice(6));showPanel("powers")}
  if(action.startsWith("claim")&&page==="tasks"){claim(Number(action.slice(5)));showPanel("tasks")}
 });
 const homeTemplate=overlay.innerHTML;
 const homeNav=document.getElementById("homeNav");if(homeNav)homeNav.innerHTML=navMarkup();
 
-function resetGame() {
+function resetGame(levelIndex=null) {
+  if(levelIndex!==null&&!levelUnlocked(levelIndex))return false;
+  levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0};
+  levelRng=null;
   resetLoot();page="";
   resetNeon();
   player = {
@@ -451,23 +562,23 @@ function resetGame() {
   pressureStreak = 0;
   gentleStreak = 0;
   recoveryWaves = 0;
-  fallSpeed = BASE_FALL_SPEED;
+  fallSpeed = levelRun?levels[levelRun.index].speed:BASE_FALL_SPEED;
   sparks = [];
   particles = [];
   popups = [];
   score = 0;
   weave = bestWeave = lastSide = 0;
-  spawnTimer = 0.32;
+  spawnTimer = 0.42;
   sparkTimer = 1.5;
   elapsed = 0;
   lastTime = 0;
   state = "playing";
-  overlay.classList.add("hidden");
+  overlay.classList.add("hidden");updateRunTools();return true;
 }
 
-function startGame() {
-  resetGame();
-}
+function startGame() { return resetGame(null); }
+function startLevel(i){if(state==="playing")return false;return resetGame(i)}
+function retryRun(){return resetGame(levelRun?levelRun.index:null)}
 
 startButton.addEventListener("click", startGame);
 
@@ -529,9 +640,9 @@ function movementKey(key) {
 }
 
 window.addEventListener("keydown", e => {
-  if (e.key === " " && state !== "playing" && !page && e.target?.tagName !== "BUTTON") {
+  if (e.key === " " && state !== "playing" && (!page||page==="result") && e.target?.tagName !== "BUTTON") {
     e.preventDefault();
-    if (!e.repeat) startGame();
+    if (!e.repeat) {if(page==="result")retryRun();else startGame();}
     return;
   }
   const direction = movementKey(e.key);
@@ -576,10 +687,17 @@ function updatePlayerMovement(dt) {
 const HAZARD_SHAPES = {
   triangle: [[0,-1],[1,1],[-1,1]],
   spinner: [[0,-1.35],[.35,-.35],[1.35,0],[.35,.35],[0,1.35],[-.35,.35],[-1.35,0],[-.35,-.35]],
-  twister: [[0,-1.4],[.72,-.50],[.55,.65],[0,1.4],[-.72,.50],[-.55,-.65]]
+  twister: [[0,-1.4],[.72,-.50],[.55,.65],[0,1.4],[-.72,.50],[-.55,-.65]],
+  mine: [[0,-1.15],[.43,-.60],[.99,-.58],[.67,0],[.99,.58],[.43,.60],[0,1.15],[-.43,.60],[-.99,.58],[-.67,0],[-.99,-.58],[-.43,-.60]],
+  zigzag: [[0,-1.3],[.9,-.1],[.5,.9],[0,.55],[-.5,.9],[-.9,-.1]]
 };
-const HAZARD_RADIUS = { triangle: Math.SQRT2, spinner: 1.35, twister: 1.4 };
-const randomHazardX = () => PLAY_LEFT + Math.random() * (PLAY_RIGHT - PLAY_LEFT);
+const HAZARD_RADIUS = { triangle: Math.SQRT2, spinner: 1.35, twister: 1.4,mine:1.15,zigzag:1.3 };
+function hazardRandom(){
+ if(levelRng===null)return Math.random();
+ levelRng=(Math.imul(levelRng,1664525)+1013904223)>>>0;
+ return levelRng/4294967296;
+}
+const randomHazardX = () => PLAY_LEFT + hazardRandom() * (PLAY_RIGHT - PLAY_LEFT);
 
 function spawnTriangle(y = -35) {
   obstacles.push({ xRatio: randomHazardX(), y, size: 17, passed: false, type: "triangle", rotation: 0 });
@@ -587,21 +705,21 @@ function spawnTriangle(y = -35) {
 
 function spawnSpinner(y = -35, pairSide = null, inward = true) {
   const o = { y, size: 17, passed: false, type: "spinner",
-    rotation: Math.random() * Math.PI * 2, pairSide };
+    rotation: hazardRandom() * Math.PI * 2, pairSide };
   if (pairSide) {
     const [left, right] = spinnerBounds(o);
     o.x = pairSide === "left" ? (inward ? left : right) : (inward ? right : left);
     o.vx = (pairSide === "left" ? 1 : -1) * (inward ? SPINNER_SPEED : -SPINNER_SPEED);
   } else {
     o.x = W * randomHazardX();
-    o.vx = Math.random() < 0.5 ? SPINNER_SPEED : -SPINNER_SPEED;
+    o.vx = hazardRandom() < 0.5 ? SPINNER_SPEED : -SPINNER_SPEED;
   }
   obstacles.push(o);
 }
 
 function spawnPair() {
   // Mirrored motion with an always-open center route for this wave.
-  const inward = Math.random() < 0.5;
+  const inward = hazardRandom() < 0.5;
   spawnSpinner(-35, "left", inward);
   spawnSpinner(-35, "right", inward);
 }
@@ -609,10 +727,10 @@ function spawnPair() {
 function spawnTwister(y = -35) {
   const xRatio = randomHazardX();
   obstacles.push({ xRatio, y, size: 21, type: "twister", passed: false,
-    rotation: Math.random() * Math.PI * 2, rotationSpeed: Math.random() < 0.5 ? -4.2 : 4.2 });
+    rotation: hazardRandom() * Math.PI * 2, rotationSpeed: hazardRandom() < 0.5 ? -3.5 : 3.5 });
 }
 
-function spawnShardWall(y = -35, gapPosition = Math.random()) {
+function spawnShardWall(y = -35, gapPosition = hazardRandom()) {
   obstacles.push({ y, type: "wall", gapPosition, height: 24, passed: false });
 }
 
@@ -620,26 +738,40 @@ function spawnShardWall(y = -35, gapPosition = Math.random()) {
 // their centres are at least .52 s apart, leaving time to cross the corridor
 // without changing the avatar speed, hitbox or input smoothing.
 function spawnSwitchback() {
-  const left = .08 + Math.random() * .16;
-  const right = .76 + Math.random() * .16;
-  const leftFirst = Math.random() < .5;
+  const left = .08 + hazardRandom() * .16;
+  const right = .76 + hazardRandom() * .16;
+  const leftFirst = hazardRandom() < .5;
   const travel = (W * (PLAY_RIGHT-PLAY_LEFT) - wallGapWidth()) * (right-left);
   const transferTime = Math.max(.52, travel / MAX_MOVE_SPEED + .24);
-  const separation = Math.ceil(MAX_FALL_SPEED * transferTime) + Math.random() * 30;
+  const separation = Math.max(270,Math.ceil(MAX_FALL_SPEED * transferTime)) + hazardRandom() * 30;
   spawnShardWall(-35, leftFirst ? left : right);
   spawnShardWall(-35-separation, leftFirst ? right : left);
   return separation + 45;
 }
 
-const PATTERNS = ["triangle", "spinner", "twister", "wall", "pair", "mixed", "switchback"];
-const HARD_PATTERNS = new Set(["wall", "pair", "mixed", "switchback"]);
+function spawnSweepGate(){
+ const phase=hazardRandom()*Math.PI*2;
+ obstacles.push({y:-35,type:"wall",gapPosition:.5+.29*Math.sin(phase),height:24,passed:false,sweep:true,phase});
+}
+function spawnMinefield(){
+ // Three formations, each leaves a predictable open route.
+ const layouts=[[.26,.49],[.28,.72],[.51,.74]];
+ const layout=layouts[Math.floor(hazardRandom()*layouts.length)];
+ for(const xRatio of layout)obstacles.push({xRatio,y:-35,size:19,type:"mine",passed:false,groupDodge:true,rotation:hazardRandom()*Math.PI*2,rotationSpeed:1.5});
+}
+function spawnZigzag(){
+ const phase=hazardRandom()*Math.PI*2;
+ obstacles.push({xRatio:.5+.26*Math.sin(phase),y:-35,size:19,type:"zigzag",passed:false,rotation:0,phase});
+}
+const PATTERNS = ["triangle","spinner","twister","wall","pair","mixed","switchback","sweepgate","minefield","zigzag"];
+const HARD_PATTERNS = new Set(["wall","pair","mixed","switchback","sweepgate","minefield"]);
 
 // Hard waves are common immediately, but pressure and recovery vary with the
 // random wave sequence, not the clock. Every family remains eligible early.
 function patternWeights() {
   const progress = 1 - Math.exp(-spawnedWaves / 7);
-  const early = [9,14,12,22,16,15,12];
-  const late  = [5,12,12,23,16,17,15];
+  const early = [8,10,9,15,11,10,10,10,10,7];
+  const late  = [5,9,8,14,11,11,12,12,11,7];
   return PATTERNS.map((type,i) => {
     if (recoveryWaves > 0 && HARD_PATTERNS.has(type)) return 0;
     let weight = early[i] + (late[i] - early[i]) * progress;
@@ -680,11 +812,16 @@ function recordWave(pattern) {
 }
 
 function difficultyProfile(waves = spawnedWaves) {
-  const progress = 1 - Math.exp(-waves/7);
-  const longRun = 1 - Math.exp(-waves/38);
+  if(levelRun){
+    const l=levels[levelRun.index];
+    const ramp=Math.min(1,waves/l.route.length);
+    return {speed:Math.min(MAX_FALL_SPEED,l.speed+45*ramp),interval:l.interval-.09*ramp};
+  }
+  const progress = 1 - Math.exp(-waves/9);
+  const longRun = 1 - Math.exp(-waves/40);
   return {
-    speed: BASE_FALL_SPEED + 205*progress + 55*longRun,
-    interval: .78 - .30*progress
+    speed: BASE_FALL_SPEED + 160*progress + 50*longRun,
+    interval: .90 - .28*progress
   };
 }
 
@@ -695,6 +832,9 @@ function spawnPattern(pattern) {
   if (pattern === "twister") { spawnTwister(); return 0; }
   if (pattern === "wall") { spawnShardWall(); return 60; }
   if (pattern === "switchback") return spawnSwitchback();
+  if (pattern === "sweepgate") {spawnSweepGate();return 75;}
+  if (pattern === "minefield") {spawnMinefield();return 45;}
+  if (pattern === "zigzag") {spawnZigzag();return 15;}
   if (pattern === "mixed") {
     // Two fast hazards with enough room to change direction.
     spawnSpinner(-35);
@@ -706,6 +846,19 @@ function spawnPattern(pattern) {
 }
 
 function spawnObstacle() {
+  if(levelRun){
+    const l=levels[levelRun.index];
+    if(levelRun.next>=l.route.length)return 0;
+    const wave=levelRun.next++;
+    // Stable wave-specific layout; loot randomness cannot alter the route.
+    levelRng=(Math.imul(levelRun.index+1,2654435761)^Math.imul(wave+1,1597334677))>>>0;
+    const before=obstacles.length;
+    const spacing=spawnPattern(l.route[wave]);
+    levelRng=null;
+    for(let i=before;i<obstacles.length;i++)obstacles[i].levelWave=wave;
+    spawnedWaves=levelRun.next;
+    return spacing;
+  }
   const recovering = recoveryWaves > 0;
   const pattern = chooseHazardPattern();
   recordWave(pattern);
@@ -738,8 +891,15 @@ function advanceObstacle(o, speed, dt) {
     if (o.x <= left) { o.x = left; o.vx = Math.abs(o.vx); }
     if (o.x >= right) { o.x = right; o.vx = -Math.abs(o.vx); }
     o.rotation = ((o.rotation || 0) + dt / .35) % (2 * Math.PI);
-  } else if (o.type === "twister") {
+  } else if (o.type === "twister"||o.type==="mine") {
     o.rotation = ((o.rotation || 0) + o.rotationSpeed * dt) % (2 * Math.PI);
+  } else if(o.type==="wall"&&o.sweep){
+    o.phase=(o.phase+dt*1.55)%(Math.PI*2);
+    o.gapPosition=.5+.29*Math.sin(o.phase);
+  } else if(o.type==="zigzag"){
+    o.phase=(o.phase+dt*2.15)%(Math.PI*2);
+    o.xRatio=.5+.26*Math.sin(o.phase);
+    o.rotation=.25*Math.cos(o.phase);
   }
 }
 
@@ -752,7 +912,7 @@ function wallGapWidth() {
 function wallGeometry(o) {
   const left = W * PLAY_LEFT, right = W * PLAY_RIGHT;
   const span = right - left;
-  const gap = wallGapWidth();
+  const gap = Math.min(span,wallGapWidth()+(o.sweep?10:0));
   const center = left + gap / 2 + Math.max(0, span - gap) * o.gapPosition;
   const gapLeft = center - gap / 2, gapRight = center + gap / 2;
   const half = o.height / 2;
@@ -830,37 +990,46 @@ function addParticles(x, y, color, count) {
   }
 }
 
+function completeLevel(){
+ if(state!=="playing"||!levelRun||levelRun.cleared!==levels[levelRun.index].route.length)return false;
+ const i=levelRun.index,l=levels[i],first=i===profile.clearedLevels;
+ if(first){profile.clearedLevels++;profile.coins+=l.reward;}
+ profile.levelBest[i]=Math.max(profile.levelBest[i],Math.floor(score));recordRun();
+ state="complete";page="result";clearMovementInput();updateRunTools();
+ overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="description">'+l.route.length+' / '+l.route.length+' waves cleared<br><span style="font-size:36px;color:#70eaff;font-weight:bold">'+Math.floor(score)+'</span><br>'+runCoins+' collected coins'+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div><div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL 12 LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+navMarkup()+'</div>';
+ overlay.classList.remove("hidden");overlay.scrollTop=0;
+ document.getElementById("restartButton").addEventListener("click",retryRun);return true;
+}
 function gameOver() {
+  if(state!=="playing")return;
   recordRun();
-  state = "over";
-  clearMovementInput();
+  state = "over";page="result";
+  clearMovementInput();updateRunTools();
 
-  if (Math.floor(score) > best) {
+  if (!levelRun&&Math.floor(score) > best) {
     best = Math.floor(score);
-    try {
-      localStorage.setItem("afterimageWeaveBest", String(best));
-    } catch (e) {}
+    try {localStorage.setItem("afterimageWeaveBest", String(best));} catch (e) {}
   }
 
-  menuBest.textContent = "BEST: " + best;
-
+  menuBest.textContent = "ENDLESS BEST: " + best;
+  const l=levelRun?levels[levelRun.index]:null;
   overlay.innerHTML = `
     <div class="panel">
-      <h1 style="font-size:38px">RUN OVER</h1>
-      <div class="subtitle">BEST WEAVE ×${bestWeave}</div>
+      <h1 style="font-size:38px">${l?"LEVEL FAILED":"RUN OVER"}</h1>
+      <div class="subtitle">${l?l.name:"BEST WEAVE ×"+bestWeave}</div>
       <div class="description">
         SCORE<br>
         <span style="font-size:42px;color:#70eaff;font-weight:bold">${Math.floor(score)}</span>
         <br><br>
-        BEST: ${best}<br>${Math.floor(metres)} m · +${runCoins} coins
+        ${l?levelRun.cleared+" / "+l.route.length+" waves cleared":"BEST: "+best}<br>${Math.floor(metres)} m · +${runCoins} coins
       </div>
-      <button id="restartButton">TRY AGAIN</button>
+      <div class="resultActions"><button id="restartButton">TRY AGAIN</button>${l?'<button class="secondary" data-go="levels">LEVEL SELECT</button>':''}<button class="secondary" data-go="home">HOME</button></div>
       ${navMarkup()}
     </div>
   `;
 
-  overlay.classList.remove("hidden");
-  document.getElementById("restartButton").addEventListener("click", startGame);
+  overlay.classList.remove("hidden");overlay.scrollTop=0;
+  document.getElementById("restartButton").addEventListener("click", retryRun);
 }
 
 function update(dt) {
@@ -885,12 +1054,12 @@ function updateStep(dt) {
   const speed = fallSpeed;
 
   spawnTimer -= dt;
-  if (spawnTimer <= 0) {
+  if (spawnTimer <= 0 && (!levelRun||levelRun.next<levels[levelRun.index].route.length)) {
     const extraSpacing = spawnObstacle();
     // Extra-wide desktop windows need more transfer time; iPhone cadence
     // remains unchanged. Spacing uses the actual available wall-centre travel.
     const wideScreenTransfer = (W*(PLAY_RIGHT-PLAY_LEFT)-wallGapWidth()) / MAX_MOVE_SPEED + .20;
-    spawnTimer = Math.max(difficultyProfile().interval,wideScreenTransfer) + .06 + Math.random() * .16 + extraSpacing / speed;
+    spawnTimer = Math.max(difficultyProfile().interval,wideScreenTransfer) + (levelRun ? .12 : .06+Math.random()*.16) + extraSpacing / speed;
   }
 
   sparkTimer -= dt;
@@ -921,8 +1090,8 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     if (!o.passed && o.y > player.y + obstacleClearanceY(o)) {
       o.passed = true;
       // A paired wave is a single dodge. Reward the nearest qualifying blade.
-      if (o.pairSide) {
-        const partner = obstacles.find(other => other !== o && other.pairSide && Math.abs(other.y-o.y) < .01);
+      if (o.pairSide||o.groupDodge) {
+        const partner = obstacles.find(other => other !== o && (o.pairSide?other.pairSide:other.groupDodge) && Math.abs(other.y-o.y) < .01);
         if (partner && !partner.passed) {
           partner.passed = true;
           awardPass(Math.abs(partner.crossingOffset) < Math.abs(o.crossingOffset) ? partner : o);
@@ -932,6 +1101,10 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     if (o.y > H + 50) obstacles.splice(i, 1);
   }
 
+  if(levelRun){
+    while(levelRun.cleared<levelRun.next&&!obstacles.some(o=>o.levelWave===levelRun.cleared&&!o.passed))levelRun.cleared++;
+    if(levelRun.cleared===levels[levelRun.index].route.length){completeLevel();return}
+  }
   tickLoot(dt,speed);
   if(jet)return;
   for (let i = sparks.length - 1; i >= 0; i--) {
@@ -1093,13 +1266,17 @@ function drawObstacle(o) {
     ctx.fillStyle = palette.edge;
     ctx.fillRect(wall.gapLeft-3,o.y-o.height/2+5,3,o.height-10);
     ctx.fillRect(wall.gapRight,o.y-o.height/2+5,3,o.height-10);
+    if(o.sweep){
+      ctx.fillStyle=palette.edge;ctx.font="bold 12px Arial";ctx.textAlign="center";
+      ctx.fillText(Math.cos(o.phase)>=0?"›":"‹",wall.center,o.y-o.height/2-5);
+    }
     ctx.restore();
     return;
   }
 
   ctx.translate(obstacleX(o), o.y);
   if (o.type !== "triangle") ctx.rotate(o.rotation || 0);
-  const twister = o.type === "twister";
+  const twister = o.type === "twister"||o.type==="mine"||o.type==="zigzag";
   ctx.shadowColor = twister ? palette.twist : palette.main;
   ctx.shadowBlur = o.type === "triangle" ? 18 : 24;
   ctx.fillStyle = twister ? palette.twist : palette.main;
@@ -1190,14 +1367,20 @@ function drawHUD() {
   ctx.textAlign = "right";
   ctx.fillStyle = "#91aabd";
   ctx.font = "11px Arial";
-  ctx.fillText("BEST " + best, W - 22, 42);
+  ctx.fillText(levelRun?"LEVEL "+(levelRun.index+1):"BEST " + best, W - 22, 42);
+  if(levelRun){
+    const n=levels[levelRun.index].route.length;
+    ctx.fillText(levelRun.cleared+"/"+n+" WAVES",W-22,59);
+    ctx.fillStyle="#213747";ctx.fillRect(W*.20,91,W*.60,4);
+    ctx.fillStyle="#86eed6";ctx.fillRect(W*.20,91,W*.60*levelRun.cleared/n,4);
+  }
 
   if (weave) {
     ctx.fillStyle = "#70eaff";
     ctx.font = "bold 13px Arial";
-    ctx.fillText("WEAVE ×" + weave, W-22, 63);
+    ctx.fillText("WEAVE ×" + weave, W-22, levelRun?74:63);
     ctx.font = "11px Arial";
-    ctx.fillText(lastSide > 0 ? "NEXT  ← LEFT" : "NEXT  RIGHT →", W-22, 80);
+    ctx.fillText(lastSide > 0 ? "NEXT  ← LEFT" : "NEXT  RIGHT →", W-22, levelRun?87:80);
   }
   ctx.restore();
 }

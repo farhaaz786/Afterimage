@@ -4,23 +4,23 @@ const { boot } = require("./helpers/game-fixture.cjs");
 
 test("the harder opening has no time gates and starts spawning in the first half-second", () => {
   const g=boot();g.run("Math.random=()=>.5;resetGame()");
-  assert.equal(g.run("fallSpeed"),330);
+  assert.equal(g.run("fallSpeed"),275);
   g.advance(.25);assert.equal(g.run("spawnedWaves"),0);
-  g.advance(.1);assert.equal(g.run("spawnedWaves"),1);
+  g.advance(.2);assert.equal(g.run("spawnedWaves"),1);
   assert.ok(g.run("obstacles.length>0"));
   assert.ok(g.run("HARD_PATTERNS.has(recentPatterns[0])"));
-  assert.ok(g.run("difficultyProfile(7).speed>=465"));
+  assert.ok(g.run("difficultyProfile(7).speed>=365"));
 });
 
 test("demanding waves have most of the opening weight and still allow easier waves", () => {
   const g=boot();g.setup();
-  const base=g.run("patternWeights().slice(3).reduce((a,b)=>a+b,0)");
-  assert.equal(base,65);
+  const base=g.run("PATTERNS.reduce((sum,p,i)=>sum+(HARD_PATTERNS.has(p)?patternWeights()[i]:0),0)");
+  assert.equal(base,66);
   g.run("gentleStreak=2");
-  assert.ok(g.run("patternWeights().slice(3).reduce((a,b)=>a+b,0)")>base*2);
+  assert.ok(g.run("PATTERNS.reduce((sum,p,i)=>sum+(HARD_PATTERNS.has(p)?patternWeights()[i]:0),0)")>base*2);
   assert.ok(g.run("patternWeights().slice(0,3).every(w=>w>0)"));
   g.run("Math.random=()=>.99;recordWave('wall');recordWave('pair');recordWave('switchback')");
-  assert.ok(g.run("patternWeights().slice(3).every(w=>w===0)"));
+  assert.ok(g.run("PATTERNS.every((p,i)=>!HARD_PATTERNS.has(p)||patternWeights()[i]===0)"));
 });
 
 test("switchbacks alternate openings and retain traversable spacing at maximum speed", () => {
@@ -72,8 +72,8 @@ test("the opening consistently delivers high obstacle density with measured vert
         for(let i=1;i<rows.length;i++)minSeparation=Math.min(minSeparation,rows[i]-rows[i-1]);return r};
       hitsObstacle=()=>false;tickLoot=()=>{};for(let i=0;i<12*60;i++)update(1/60)`);
     hazards+=g.run("nHaz");hard+=g.run("nHard");
-    assert.ok(g.run("minSeparation>=230"),"seed "+seed);
+    assert.ok(g.run("minSeparation>=200"),"seed "+seed);
   }
-  assert.ok(hazards/20>=15,"opening hazard count "+hazards/20);
-  assert.ok(hard/20>=6,"opening hard wave count "+hard/20);
+  assert.ok(hazards/20>=13,"opening hazard count "+hazards/20);
+  assert.ok(hard/20>=5,"opening hard wave count "+hard/20);
 });

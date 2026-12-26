@@ -6,8 +6,8 @@ const { boot } = require("./helpers/game-fixture.cjs");
 test("every hazard is possible from the first wave, independent of elapsed time",()=>{
   const g=boot();g.setup();
   assert.ok(g.run("patternWeights().every(w=>w>0)"));
-  const patterns=["triangle","spinner","twister","wall","pair","mixed","switchback"];
-  const initial=[9,14,12,22,16,15,12];
+  const patterns=["triangle","spinner","twister","wall","pair","mixed","switchback","sweepgate","minefield","zigzag"];
+  const initial=[8,10,9,15,11,10,10,10,10,7];
   let prior=0;
   for(let i=0;i<patterns.length;i++){
     const mid=(prior+initial[i]/2)/100;prior+=initial[i];
@@ -22,8 +22,8 @@ test("a paired wave is simultaneous and moving in opposite directions from the s
   const g=boot();g.setup();g.run("Math.random=()=>.1;spawnPattern('pair')");
   assert.equal(g.run("obstacles.length"),2);
   assert.ok(g.run('obstacles.every(o => o.type==="spinner" && o.y===-35)'));
-  assert.equal(g.run("obstacles[0].vx"),155);
-  assert.equal(g.run("obstacles[1].vx"),-155);
+  assert.equal(g.run("obstacles[0].vx"),125);
+  assert.equal(g.run("obstacles[1].vx"),-125);
   const x1=g.run("obstacles[0].x"),x2=g.run("obstacles[1].x");
   g.run("for(const o of obstacles) advanceObstacle(o,280,1/60)");
   assert.ok(g.run("obstacles[0].x")>x1);
@@ -35,8 +35,8 @@ test("both spinner directions and the safe centre persist for every tested iPhon
   for(const width of [320,375,390,430]) {
     const g=boot();g.setup();g.win.innerWidth=width;g.fire("window","resize");
     g.run("Math.random=()=>.9;spawnPattern('pair')");
-    assert.equal(g.run("obstacles[0].vx"),-155);
-    assert.equal(g.run("obstacles[1].vx"),155);
+    assert.equal(g.run("obstacles[0].vx"),-125);
+    assert.equal(g.run("obstacles[1].vx"),125);
     // Exercise many bounces, while checking actual collision geometry at the
     // simultaneous hazard row. Test both endpoints of the safe centre window.
     assert.ok(g.run("(()=>{for(let i=0;i<480;i++){for(const o of obstacles) advanceObstacle(o,0,1/120); if(obstacles.some(o=>hitsObstacle(o,W/2-12,o.y,11)||hitsObstacle(o,W/2+12,o.y,11)))return false;} return true;})()"),"centre safe at width "+width);
@@ -92,7 +92,7 @@ test("mixed threats can be used immediately and are further staggered",()=>{
 
 test("wave timing adds clearance after a two-row switchback and records a hard wave",()=>{
   const g=boot();g.setup(.2);
-  g.run("Math.random=()=>.99;spawnTimer=0;update(1/120)");
+  g.run("Math.random=()=>.68;spawnTimer=0;update(1/120)");
   assert.equal(g.run("obstacles.length"),2);
   assert.ok(g.run("spawnTimer")>1.7);
   assert.equal(g.run("pressureStreak"),1);
@@ -125,26 +125,26 @@ test("restart resets wave rhythm and offscreen hazards are removed",()=>{
   assert.equal(g.run("recentPatterns.length"),0);
   assert.equal(g.run("recoveryWaves"),0);
   assert.equal(g.run("pressureStreak"),0);
-  assert.equal(g.run("fallSpeed"),330);
+  assert.equal(g.run("fallSpeed"),275);
   assert.equal(g.run("gentleStreak"),0);
 });
 
 test("difficulty ramps faster from the opening yet is bounded and spacing stays positive",()=>{
   const g=boot();g.setup();
-  assert.equal(g.run("difficultyProfile(0).speed"),330);
-  assert.ok(g.run("difficultyProfile(5).speed")>430);
-  assert.ok(g.run("difficultyProfile(10).speed")>490);
+  assert.equal(g.run("difficultyProfile(0).speed"),275);
+  assert.ok(g.run("difficultyProfile(5).speed")>345);
+  assert.ok(g.run("difficultyProfile(10).speed")>390);
   assert.ok(g.run("difficultyProfile(25).speed")>g.run("difficultyProfile(10).speed"));
-  assert.ok(g.run("difficultyProfile(1000).speed")<=590);
-  assert.ok(g.run("difficultyProfile(1000).interval")>=.48);
+  assert.ok(g.run("difficultyProfile(1000).speed")<=485);
+  assert.ok(g.run("difficultyProfile(1000).interval")>=.62);
   g.run("spawnedWaves=10;update(1/60)");
-  assert.ok(g.run("fallSpeed")>330 && g.run("fallSpeed")<g.run("difficultyProfile(10).speed"));
+  assert.ok(g.run("fallSpeed")>275 && g.run("fallSpeed")<g.run("difficultyProfile(10).speed"));
 });
 test("hard waves force a recovery wave instead of an endless difficulty spike",()=>{
   const g=boot();g.setup();
   g.run("Math.random=()=>.99;recordWave('mixed');recordWave('wall');recordWave('switchback')");
   assert.equal(g.run("recoveryWaves"),1);
-  assert.ok(g.run("patternWeights().slice(3).every(w=>w===0)"));
+  assert.ok(g.run("PATTERNS.every((p,i)=>!HARD_PATTERNS.has(p)||patternWeights()[i]===0)"));
   const spacing=g.run("spawnObstacle()");
   assert.ok(spacing>=28);
   assert.equal(g.run("recoveryWaves"),0);
@@ -154,8 +154,9 @@ test("hard waves force a recovery wave instead of an endless difficulty spike",(
 test("seeded varied runs include every obstacle early and preserve later easy waves",()=>{
   const g=boot();g.setup();
   const sequence=g.run("(()=>{let seed=2048;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};let seq=[];for(let i=0;i<100;i++){spawnObstacle();seq.push(recentPatterns[recentPatterns.length-1]);obstacles=[];}return seq.join(',');})()").split(",");
-  const hard=new Set(["pair","wall","mixed","switchback"]);
-  assert.equal(new Set(sequence.slice(0,24)).size,7);
+  const hard=new Set(["pair","wall","mixed","switchback","sweepgate","minefield"]);
+  assert.ok(new Set(sequence.slice(0,40)).size>=9);
+  assert.equal(new Set(sequence).size,10);
   assert.ok(sequence.slice(60).includes("triangle"));
   assert.ok(sequence.slice(60).some(p=>hard.has(p)));
   let streak=0;

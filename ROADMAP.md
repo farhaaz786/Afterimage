@@ -9,6 +9,19 @@ Core concept: a full-visibility neon arcade survival game with unrestricted hori
 - [x] Removed visibility mask, energy drain and energy deaths. Sparks give points only. Added optional alternating near-miss bonuses up to ×5 and separate prototype records. 33 mocked checks passed.
 - [ ] Founder iPhone review of visibility, bonus clarity and overall enjoyment. The full-visibility direction supersedes the earlier darkness and illumination mechanics.
 
+## Private levels and economy rebalance candidate
+- [x] Endless retains the existing score, neon, weave, and progression systems, with a 275 px/s initial hazard speed and 485 px/s maximum (previously 330 and 590), slower diagonal spinners, and calmer wave cadence.
+- [x] Three new hazard patterns: moving gap gates, formations of two rotating mines with a safe route, and oscillating zigzag blades. All ten Endless wave types are eligible immediately with varied recovery.
+- [x] Four-to-six coin trails with greater spacing and independently timed random coins. Twenty seeded 30-second spawn-count simulations (no collisions/rewards) averaged 47.3 coin opportunities vs 249.9 previously; actual collection and pricing require player feedback.
+- [x] Existing cosmetic prices raised (250–2,800 coins); six new original cosmetics for 1,400–5,000 coins. Previously purchased cosmetics, selected skin, wallet and challenge claims are preserved.
+- [x] Power-up inventory: 70 coins per 350 m Hyperdrive, 15 per eight-second magnet, nine maximum of each. Optional pickups remain free. Stored items are activated deliberately during runs and saved locally.
+- [x] Twelve authored levels increasing from 8 to 24 waves, each with unique fixed pattern progression and repeatable hazard layouts, separate Endless best, persistent unlocks and 40–250 coins on first clear. Replays do not repeat the first-clear reward. Hyperdrive cannot bypass mandatory level waves.
+- [x] 67 automated tests passed; includes all previous regression coverage adjusted for intentional pace and economy changes, plus 48 complete level traversal simulations (12 levels x four iPhone screen sizes) using actual movement and collision checks, power-up purchase/consume, save compatibility, and first-clear reward tests.
+- [x] Desktop browser validated the demo character and power-up purchases, Hyperdrive activation, and locked level selection in the normal build.
+- [ ] Founder iPhone review of slower pace, difficulty, collection rate, pricing, level durations and controls; automated tests are not real-player balance measurements.
+- [ ] Founder approval to merge this build and deploy to the original public link. The test-only demo has isolated saves, test coins and unlocked levels.
+- [ ] Permanent upgrade levels, daily challenges, real-money purchases, online validation and cloud saves remain future work.
+
 ## Approved higher-difficulty build
 - [x] Faster opening: initial hazard speed 330 instead of 230 CSS px/s; smooth wave-driven ramp to 590 rather than 440.
 - [x] Shorter intervals, faster diagonal spinners and rotation, more frequent walls and mixed waves, and narrower wall openings.
