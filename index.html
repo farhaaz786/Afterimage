@@ -166,6 +166,54 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .reduceMotion button:active{transform:none}
 @media(prefers-reduced-motion:reduce){#overlay,#overlay .panel{animation:none!important}button:active{transform:none}}
 @media(max-height:660px){#homeAvatar{width:74px;height:62px}.homeTag{margin-bottom:12px}.modeButtons button{min-height:54px;padding:10px 5px}.rankCard{padding:10px}}
+
+/* Premium presentation layer, independent of game-state and reward accounting. */
+#bootSplash{position:fixed;inset:0;z-index:30;background:#03060c;display:grid;place-items:center;text-align:center;pointer-events:none}
+.bootMark{width:82px;height:82px;margin:0 auto 25px;position:relative;display:grid;place-items:center;border:1px solid #234a5b;border-radius:50%;box-shadow:0 0 40px #38cee81a}
+.bootMark:before{content:"";position:absolute;inset:5px;border:2px solid transparent;border-top-color:#78dfef;border-right-color:#78dfef66;border-radius:50%;animation:bootOrbit .75s linear infinite}
+.bootMark:after{content:"";width:17px;height:17px;border-radius:50%;background:#e8fcff;box-shadow:0 0 22px #70eaff}
+.bootWord{font-weight:800;font-size:clamp(28px,8vw,42px);letter-spacing:.14em;color:#d9f8ff;text-shadow:0 0 18px #70eaff40}
+.bootTag{margin-top:10px;font-size:12px;color:#9eb8c5;letter-spacing:2px}
+#bootSplash.ready{animation:bootLeave .55s ease-out .10s both}
+@keyframes bootOrbit{to{transform:rotate(360deg)}}@keyframes bootLeave{to{opacity:0;visibility:hidden}}
+.lockerPreview{margin:0 0 12px;border:1px solid #28485c;border-radius:14px;overflow:hidden;background:#091623;text-align:left}
+.lockerPreview canvas{width:100%;height:auto;aspect-ratio:320/130}
+.previewName{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;background:#102337;border-top:1px solid #28485c}
+.previewName strong{color:#d6f3fc;font-size:15px}.previewName small{margin:0;color:#8bcbd8;font-size:12px}
+.volumeRow{padding:8px 2px 14px;border-bottom:1px solid #2a4053;text-align:left}
+.volumeRow label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#b5d2dd;margin-bottom:5px}
+.volumeRow output{font-variant-numeric:tabular-nums;color:#8ce4dc;font-weight:bold}
+.volumeRow input{width:100%;accent-color:#7ee3d5;height:32px;touch-action:manipulation}
+#presentationLayer{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+#unlockToast{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(91vw,370px);display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #437887;border-radius:16px;background:linear-gradient(125deg,#142b3d,#081723);box-shadow:0 8px 30px #0007,0 0 18px #73deea22;text-align:left}
+#unlockToast canvas{width:64px;height:60px;flex-shrink:0}
+#unlockToast .unlockLabel{font-size:11px;letter-spacing:1.8px;font-weight:bold;color:#85e9d2}
+#unlockToast strong{display:block;font-size:16px;color:#e1f5ff;margin:5px 0}
+#unlockToast small{margin-top:0;color:#abc9d7;font-size:12px}
+#unlockToast.celebrateIn{animation:unlockIn .32s cubic-bezier(.2,.8,.3,1) both}
+@keyframes unlockIn{from{opacity:0;transform:translate(-50%,13px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+#rewardFlight{position:absolute;inset:0}
+.rewardToken{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:#ffd96b;border:1px solid #fff0a0;box-shadow:0 0 8px #ffd96b77;animation:coinFly .6s var(--delay) cubic-bezier(.35,.12,.85,.62) both}
+@keyframes coinFly{0%{transform:translate(var(--sx),var(--sy)) scale(.7);opacity:0}20%{opacity:.95}100%{transform:translate(var(--tx),var(--ty)) scale(.35);opacity:0}}
+#rewardBadge{position:absolute;top:max(62px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);border-radius:18px;padding:8px 13px;color:#ffdf86;border:1px solid #78653a;background:#101c29;font-size:13px;font-weight:bold;opacity:0}
+#rewardBadge.visible{opacity:1}
+#walletAmount{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.bootMark:before,#bootSplash.ready,#unlockToast.celebrateIn,.rewardToken{animation:none!important}}
+
+/* Visible coin receipts: a real wallet readout, not an invisible particle target. */
+#runWallet{position:fixed;left:50%;top:48px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 9px;height:26px;max-width:50vw;white-space:nowrap;border:1px solid #71603a;border-radius:13px;background:#0b1623f5;color:#ffe08a;pointer-events:none;font-variant-numeric:tabular-nums;line-height:1}
+#runWallet .walletWord{font-size:9px;color:#c2b187;letter-spacing:.3px}
+#runWalletBalance{font-size:13px;font-weight:800;color:#ffe393}
+#runWalletEarned{font-size:10px;font-weight:bold;color:#a6c3d0}
+#runWallet.coinArrival{border-color:#ffe18b;box-shadow:0 0 12px #e9b73a55}
+#runWallet.coinArrival #runWalletEarned{color:#ffe18b}
+@media(max-width:350px){#runWallet{padding:5px 6px;gap:4px}#runWallet .walletWord{font-size:8px}#runWalletBalance{font-size:12px}}
+#overlay .top{position:sticky;top:0;z-index:4;background:#0a1623;padding:5px 6px;border-radius:12px}
+#walletAmount.walletArrival{color:#fff2ba;text-shadow:0 0 11px #f7c94a77}
+.rewardToken{width:15px;height:15px;background:#ffce54;border:2px solid #fff0a0;box-shadow:0 0 9px #ffd96b77;animation:coinFly .78s var(--delay) cubic-bezier(.24,.10,.62,.93) both}
+.rewardToken::after{content:"";position:absolute;left:5px;top:2px;width:2px;height:7px;border-radius:1px;background:#99621d}
+@keyframes coinFly{0%{transform:translate(var(--sx),var(--sy)) scale(.9);opacity:0}12%{opacity:.98}86%{opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(.55);opacity:0}}
+#rewardBadge{font-size:15px;padding:8px 15px;box-shadow:0 0 14px #b88a3030}
 </style>
 </head>
 <body>
@@ -189,7 +237,10 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
   <button id="useDoubleCoins" aria-label="Activate 2× Coins" style="--power-ink:#ffda55"><span class="powerIcon"><span class="powerGlyph" aria-hidden="true">2×</span><span class="powerCount">0</span></span><span class="powerLabel">2× Coins</span></button>
   <button id="useDoubleScore" aria-label="Activate 2× Score" style="--power-ink:#bb88ff"><span class="powerIcon"><span class="powerGlyph" aria-hidden="true">2×</span><span class="powerCount">0</span></span><span class="powerLabel">2× Score</span></button>
 </div>
+<div id="runWallet" class="hidden" aria-label="Wallet balance and coins collected this run"><span class="walletWord">WALLET</span><strong id="runWalletBalance">0</strong><span id="runWalletEarned">+0</span></div>
 <button id="pauseButton" class="hidden" aria-label="Pause game">Ⅱ</button>
+<noscript><style>#bootSplash{display:none}</style></noscript><div id="bootSplash" role="status" aria-label="Loading AFTERIMAGE"><div><div class="bootMark" aria-hidden="true"></div><div class="bootWord">AFTERIMAGE</div><div class="bootTag">LOADING</div></div></div>
+<div id="presentationLayer"><div id="rewardFlight" aria-hidden="true"></div><div id="rewardBadge" role="status"></div><div id="unlockToast" role="status" class="hidden"></div></div>
 <script src="audio-assets.js"></script>
 <script>
 const canvas = document.getElementById("game");
@@ -200,6 +251,7 @@ const menuBest = document.getElementById("menuBest");
 const runTools = document.getElementById("runTools");
 const runPowerButtons={boost:document.getElementById("useBoost"),magnet:document.getElementById("useMagnet"),shield:document.getElementById("useShield"),doubleCoins:document.getElementById("useDoubleCoins"),doubleScore:document.getElementById("useDoubleScore")};
 const pauseButton=document.getElementById("pauseButton");
+const runWallet=document.getElementById("runWallet"),runWalletBalance=document.getElementById("runWalletBalance"),runWalletEarned=document.getElementById("runWalletEarned");
 const powerViews=Object.fromEntries(Object.entries(runPowerButtons).map(([kind,btn])=>{
  const glyph=btn.querySelector(".powerGlyph");
  return [kind,{btn,glyph,symbol:glyph.textContent,label:btn.querySelector(".powerLabel").textContent,count:btn.querySelector(".powerCount"),active:false,progress:null,text:null}];
@@ -240,24 +292,37 @@ const playerX = () => W * player.xRatio;
 let state = "menu";
 // Audio, accessibility and tactile feedback are independent of gameplay.
 const SETTINGS_KEY="afterimage.settings.v1";
-const settingsDefaults={music:true,sound:true,haptics:true,reducedMotion:!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches};
+const settingsDefaults={music:true,sound:true,haptics:true,musicVolume:100,soundVolume:100,reducedMotion:!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches};
 function readSettings(){
  const result={...settingsDefaults};
- try{const saved=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");for(const key of Object.keys(result))if(typeof saved?.[key]==="boolean")result[key]=saved[key]}catch{}
+ try{const saved=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");for(const key of Object.keys(result)){
+ if(typeof result[key]==="boolean"&&typeof saved?.[key]==="boolean")result[key]=saved[key];
+ if(typeof result[key]==="number"&&typeof saved?.[key]==="number"&&Number.isFinite(saved[key]))result[key]=Math.round(Math.max(0,Math.min(100,saved[key])));
+ }}catch{}
  return result;
 }
 const settings=readSettings();
 overlay.classList.toggle("reduceMotion",settings.reducedMotion);
-let audioContext=null,musicSource=null,audioReady=false,audioLoading=false,activeFX=0,musicOffset=0,musicStarted=0;
+let audioContext=null,musicSource=null,musicGain=null,sfxBus=null,audioReady=false,audioLoading=false,activeFX=0,musicOffset=0,musicStarted=0;
 const audioBuffers={},lastCue={};
-const cueAsset={coin:"coin",spark:"success",near:"success",power:"success",reward:"success",finish:"boost",boost:"boost",impact:"impact",click:"click"};
-const cueGap={coin:.15,near:.16,spark:.16,power:.15,click:.12,reward:.2,finish:.2,boost:.2,impact:.15};
+const cueAsset={coin:"coin",spark:"success",near:"success",power:"success",reward:"success",finish:"boost",boost:"boostActivation",magnet:"magnetActivation",shield:"shieldActivation",rush:"rushActivation",doubleCoins:"success",doubleScore:"success",impact:"impact"};
+const powerCueKinds=new Set(["boost","magnet","shield","rush","doubleCoins","doubleScore"]);
+function syncAudioVolumes(){
+ if(musicGain)musicGain.gain.value=.30*(settings.music?settings.musicVolume/100:0);
+ if(sfxBus)sfxBus.gain.value=settings.sound?settings.soundVolume/100:0;
+}
+function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}catch{}}
+function setVolume(key,value){
+ if(!["musicVolume","soundVolume"].includes(key)||!Number.isFinite(value))return false;
+ settings[key]=Math.round(Math.max(0,Math.min(100,value)));saveSettings();syncAudioVolumes();return true;
+}
+const cueGap={coin:.15,near:.16,spark:.16,power:.15,reward:.2,finish:.2,boost:.2,impact:.15};
 function syncGameAudio(){
  if(!audioContext)return;
  const wants=settings.music&&state==="playing"&&!document.hidden&&audioContext.state==="running"&&audioBuffers.music;
- if(!wants&&musicSource){musicOffset=(musicOffset+Math.max(0,audioContext.currentTime-musicStarted))%musicSource.buffer.duration;try{musicSource.stop()}catch{}musicSource=null;}
+ if(!wants&&musicSource){musicOffset=(musicOffset+Math.max(0,audioContext.currentTime-musicStarted))%musicSource.buffer.duration;try{musicSource.stop()}catch{}musicSource=null;musicGain=null;}
  if(wants&&!musicSource){
-  try{const src=audioContext.createBufferSource(),gain=audioContext.createGain();src.buffer=audioBuffers.music;src.loop=true;gain.gain.value=.30;src.connect(gain);gain.connect(audioContext.destination);src.start(0,musicOffset%src.buffer.duration);musicStarted=audioContext.currentTime;musicSource=src;}catch{}
+  try{const src=audioContext.createBufferSource(),gain=audioContext.createGain();src.buffer=audioBuffers.music;src.loop=true;gain.gain.value=.30*settings.musicVolume/100;src.connect(gain);gain.connect(audioContext.destination);src.start(0,musicOffset%src.buffer.duration);musicStarted=audioContext.currentTime;musicSource=src;musicGain=gain;}catch{}
  }
 }
 function audioUnlock(){
@@ -277,14 +342,17 @@ function audioUnlock(){
 }
 function playCue(kind){
  const ac=audioContext,key=cueAsset[kind],buffer=audioBuffers[key];
- if(!settings.sound||!ac||ac.state!=="running"||document.hidden||!buffer||(activeFX>=5&&kind!=="impact"))return;
+ if(!settings.sound||settings.soundVolume===0||!ac||ac.state!=="running"||document.hidden||!buffer||(activeFX>=5&&kind!=="impact"&&!powerCueKinds.has(kind))||activeFX>=8)return;
  const now=ac.currentTime;
  if(now-(lastCue[kind]??-Infinity)<(cueGap[kind]??.15))return;
  try{const source=ac.createBufferSource(),gain=ac.createGain();source.buffer=buffer;
-  gain.gain.value=kind==="coin"?.16:kind==="click"?.12:kind==="impact"?.40:.27;
+  gain.gain.value=kind==="coin"?.16:kind==="impact"?.40:powerCueKinds.has(kind)?.30:.27;
   if(kind==="near")source.playbackRate.value=1.18;
   if(kind==="spark")source.playbackRate.value=1.08;
-  source.connect(gain);gain.connect(ac.destination);source.onended=()=>{activeFX=Math.max(0,activeFX-1)};source.start();activeFX++;lastCue[kind]=now;
+  if(kind==="doubleCoins")source.playbackRate.value=1.28;
+  if(kind==="doubleScore")source.playbackRate.value=.86;
+  if(!sfxBus){sfxBus=ac.createGain();sfxBus.connect(ac.destination);syncAudioVolumes();}
+  source.connect(gain);gain.connect(sfxBus);source.onended=()=>{activeFX=Math.max(0,activeFX-1)};source.start();activeFX++;lastCue[kind]=now;
  }catch{}
 }
 let lastHaptic=-Infinity;
@@ -298,16 +366,131 @@ function tactile(kind){
  }catch{}
 }
 function setSetting(key){
- if(!Object.hasOwn(settings,key))return false;
- settings[key]=!settings[key];try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}catch{}
+ if(!Object.hasOwn(settings,key)||typeof settings[key]!=="boolean")return false;
+ settings[key]=!settings[key];saveSettings();syncAudioVolumes();
  overlay.classList.toggle("reduceMotion",settings.reducedMotion);
- if(settings.reducedMotion){pulseRings=[];deathFx=null;particles=particles.slice(-70);overlay.classList.remove("impactReveal");}
+ if(settings.reducedMotion){pulseRings=[];powerFlashes=[];clearCoinFeedback();renderRunWallet();deathFx=null;particles=particles.slice(-70);overlay.classList.remove("impactReveal");finishRewardVisual();}
  audioUnlock();syncGameAudio();return true;
 }
 document.addEventListener?.("pointerup",audioUnlock);
 document.addEventListener?.("click",audioUnlock);
 document.addEventListener?.("visibilitychange",syncGameAudio);
-let pulseRings=[],deathFx=null;
+let pulseRings=[],deathFx=null,powerFlashes=[],coinFlights=[],powerVisualTime=0;
+let noticeQueue=[],noticeLife=0,rewardPending=null,rewardVisual=null,previewTime=0,previewFrame=0,bootShown=false;
+const COIN_FLIGHT_SECONDS=.65,MAX_COIN_FLIGHTS=8;
+let coinArrivalLife=0,rewardOrigin=null;
+function pendingCoinVisuals(){return coinFlights.reduce((sum,f)=>sum+f.amount,0);}
+function visualCoinBalance(){return Math.max(0,profile.coins-pendingCoinVisuals());}
+function visualRunCoinCount(){return Math.max(0,runCoins-pendingCoinVisuals());}
+function compactWallet(n){
+ const text=numberLabel(n);return text.length>8?n.toLocaleString("en-GB",{notation:"compact",maximumFractionDigits:1}):text;
+}
+function renderRunWallet(){
+ if(!runWallet||!runWalletBalance||!runWalletEarned)return;
+ const show=state==="playing";runWallet.classList.toggle("hidden",!show);
+ if(!show)return;
+ const balance=compactWallet(visualCoinBalance()),earned="+"+compactWallet(visualRunCoinCount());
+ if(runWalletBalance.textContent!==balance)runWalletBalance.textContent=balance;
+ if(runWalletEarned.textContent!==earned)runWalletEarned.textContent=earned;
+ runWallet.classList.toggle("coinArrival",coinArrivalLife>0);
+}
+function clearCoinFeedback(){coinFlights=[];coinArrivalLife=0;}
+function coinPath(f,q){
+ const k=q*(2-q),side=f.x<W/2?-1:1;
+ return {x:f.x+(W/2-f.x)*k+side*18*Math.sin(Math.PI*q),y:f.y+(61-f.y)*k};
+}
+function queueUnlock(kind,index,label){
+ if(noticeQueue.length<24)noticeQueue.push({kind,index,label});
+}
+function queueReward(amount){
+ if(!Number.isSafeInteger(amount)||amount<=0)return;
+ rewardPending={amount:(rewardPending?.amount||0)+amount,to:profile.coins};
+}
+function startPowerVisual(kind){
+ if(settings.reducedMotion)return;
+ powerFlashes=powerFlashes.filter(e=>e.kind!==kind);powerFlashes.push({kind,life:.65});
+}
+function launchCoinVisual(d,amount){
+ // The earned coins have ALREADY been banked. Only their display is delayed.
+ if(settings.reducedMotion){coinArrivalLife=.32;return;}
+ if(coinFlights.length>=MAX_COIN_FLIGHTS){coinFlights[coinFlights.length-1].amount+=amount;return;}
+ coinFlights.push({x:d.x*W,y:d.y,life:COIN_FLIGHT_SECONDS,amount});
+}
+function drawPowerEffects(){
+ if(!player||settings.reducedMotion)return;
+ const x=playerX(),y=player.y,t=powerVisualTime;
+ ctx.save();ctx.lineWidth=1.5;ctx.lineCap="round";
+ // Small, distinct silhouettes stay local to the character, not over hazards.
+ if(magnet>0){ctx.strokeStyle="#ff9dea";ctx.globalAlpha=.58;for(let i=0;i<3;i++){const a=t*1.2+i*Math.PI*2/3;ctx.beginPath();ctx.arc(x,y,26+i*5,a,a+.78);ctx.stroke();}}
+ if(shield>0){ctx.strokeStyle="#72d6ff";ctx.globalAlpha=.48;ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/2;const px=x+27*Math.cos(a),py=y+27*Math.sin(a);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.closePath();ctx.stroke();}
+ if(coinRush>0){ctx.strokeStyle="#ffd96b";ctx.globalAlpha=.48;for(let i=0;i<4;i++){const a=t*.8+i*Math.PI/2;ctx.beginPath();ctx.arc(x,y,34,a,a+.36);ctx.stroke();}}
+ if(doubleCoins>0){ctx.fillStyle="#ffd96b";ctx.globalAlpha=.75;for(let i=0;i<2;i++){const a=t*1.6+i*Math.PI;const px=x+31*Math.cos(a),py=y+31*Math.sin(a);ctx.beginPath();ctx.arc(px,py,2.3,0,Math.PI*2);ctx.fill();}}
+ if(doubleScore>0){ctx.strokeStyle="#b6a2ff";ctx.globalAlpha=.68;for(let i=0;i<2;i++){const py=y+22+i*7;ctx.beginPath();ctx.moveTo(x-5,py+4);ctx.lineTo(x,py);ctx.lineTo(x+5,py+4);ctx.stroke();}}
+ if(jet){ctx.globalAlpha=.68;ctx.strokeStyle="#8beeb3";for(let i=-1;i<=1;i+=2){ctx.beginPath();ctx.moveTo(x+i*6,y+9);ctx.lineTo(x+i*12,y+48);ctx.stroke();}}
+ for(const f of powerFlashes){
+  const q=1-f.life/.65,rad=16+q*42;ctx.globalAlpha=.55*(1-q);ctx.strokeStyle=powerCatalog[f.kind].color;ctx.lineWidth=2;
+  if(f.kind==="shield"){ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/2;const px=x+rad*Math.cos(a),py=y+rad*Math.sin(a);i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.stroke();}
+  else{const segments=f.kind==="magnet"?3:f.kind==="rush"?4:f.kind==="doubleCoins"?2:1;for(let i=0;i<segments;i++){const a=i*Math.PI*2/segments+q*.4;ctx.beginPath();ctx.arc(x,y,rad,a,a+Math.PI*1.4/segments);ctx.stroke();}}
+ }
+ ctx.restore();
+}
+function drawCoinFlights(){
+ if(settings.reducedMotion)return;
+ ctx.save();
+ for(const f of coinFlights){
+  const q=Math.max(0,Math.min(1,1-f.life/COIN_FLIGHT_SECONDS)),point=coinPath(f,q);
+  // A recognisable golden coin with a short, restrained tail, visible on a phone.
+  for(let i=2;i>=1;i--){if(q<i*.035)continue;const tail=coinPath(f,q-i*.035);ctx.globalAlpha=.18/i;ctx.fillStyle="#ffd064";ctx.beginPath();ctx.arc(tail.x,tail.y,2.6/i,0,Math.PI*2);ctx.fill();}
+  const radius=6.5-1.6*q;ctx.globalAlpha=.98;ctx.fillStyle="#ffcb4d";ctx.strokeStyle="#ffec9a";ctx.lineWidth=1.7;
+  ctx.beginPath();ctx.arc(point.x,point.y,radius,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#9e6c29";ctx.fillRect(point.x-1,point.y-radius*.5,2,radius);
+ }
+ ctx.restore();
+}
+function hideNotice(){const node=document.getElementById("unlockToast");if(node)node.classList.add("hidden");noticeLife=0;}
+function renderNotice(){
+ if(!noticeQueue.length||state==="playing"||state==="paused"||state==="celebrating"||noticeLife>0)return;
+ const node=document.getElementById("unlockToast");if(!node||typeof document.createElement!=="function")return;
+ const n=noticeQueue.shift(),isTrail=n.kind==="trail",name=isTrail?trailCatalog[n.index][0]:catalog[n.index][0];
+ node.innerHTML='<canvas id="unlockIcon" width="128" height="120"></canvas><div><div class="unlockLabel">'+n.label+'</div><strong>'+name+'</strong><small>'+(n.label==="ACHIEVEMENT UNLOCKED"?"New character in your locker":"Equipped and ready")+'</small></div>';
+ node.classList.remove("hidden");node.classList.remove("celebrateIn");if(!settings.reducedMotion)node.classList.add("celebrateIn");
+ const icon=document.getElementById("unlockIcon");if(icon){if(isTrail){const c=icon.getContext("2d");c.save();c.scale(1.25,1.25);drawTrailPreview(c,trailCatalog[n.index]);c.restore();}else drawAvatar(icon.getContext("2d"),64,60,n.index,3);}
+ noticeLife=2.8;playCue("reward");
+}
+function finishRewardVisual(){
+ const current=rewardVisual;rewardVisual=null;
+ const wallet=document.getElementById("walletAmount");if(current&&wallet){wallet.textContent=numberLabel(profile.coins);wallet.classList.remove("walletArrival");}
+ const tokens=document.getElementById("rewardFlight");if(tokens)tokens.innerHTML="";
+ const badge=document.getElementById("rewardBadge");if(badge){badge.classList.remove("visible");badge.textContent="";}
+}
+function presentReward(){
+ if(!rewardPending||state==="playing"||state==="paused"||state==="celebrating")return;
+ const wallet=document.getElementById("walletAmount"),tokens=document.getElementById("rewardFlight"),badge=document.getElementById("rewardBadge");
+ if(!wallet||!tokens||!badge||typeof wallet.getBoundingClientRect!=="function")return;
+ finishRewardVisual();const reward=rewardPending;rewardPending=null;
+ rewardVisual={from:Math.max(0,profile.coins-reward.amount),to:profile.coins,time:0,duration:settings.reducedMotion?1.2:1.85,wallet};
+ badge.textContent="+"+numberLabel(reward.amount)+" coins";badge.classList.add("visible");
+ if(settings.reducedMotion){wallet.textContent=numberLabel(profile.coins);rewardOrigin=null;return;}
+ const dest=wallet.getBoundingClientRect(),tx=dest.left+dest.width/2-7,ty=dest.top+dest.height/2-7;
+ const origin=rewardOrigin||{x:W/2,y:H*.56};rewardOrigin=null;
+ wallet.textContent=numberLabel(rewardVisual.from);
+ tokens.innerHTML=Array.from({length:10},(_,i)=>'<span class="rewardToken" style="--sx:'+(origin.x-36+i*8)+'px;--sy:'+(origin.y+Math.sin(i*1.5)*12)+'px;--tx:'+tx+'px;--ty:'+ty+'px;--delay:'+(i*.055)+'s"></span>').join("");
+}
+function tickMenuFeedback(dt){
+ if(state==="playing"||state==="paused"||state==="celebrating"){if(noticeLife)hideNotice();if(rewardVisual)finishRewardVisual();return;}
+ if(noticeLife>0){noticeLife-=dt;if(noticeLife<=0)hideNotice();}
+ else renderNotice();
+ if(rewardVisual){const v=rewardVisual;v.time+=dt;const q=Math.max(0,Math.min(1,(v.time-.70)/.58));if(v.wallet!==document.getElementById("walletAmount")||v.to!==profile.coins||v.time>=v.duration)finishRewardVisual();
+ else if(!settings.reducedMotion){v.wallet.textContent=numberLabel(Math.floor(v.from+(v.to-v.from)*q));v.wallet.classList.toggle("walletArrival",q>0);}}
+ if((page==="shop"||page==="trails")&&!settings.reducedMotion){previewTime+=dt;if(previewTime-previewFrame>=1/30){previewFrame=previewTime;renderLockerPreview(previewTime);}}
+}
+function finishBoot(){
+ if(bootShown)return;bootShown=true;
+ const node=document.getElementById("bootSplash");if(!node)return;
+ if(settings.reducedMotion){node.classList.add("hidden");return;}
+ node.classList.add("ready");
+ if(typeof setTimeout==="function")setTimeout(()=>node.classList.add("hidden"),750);
+}
 function pulse(x,y,color,radius=32){
  if(settings.reducedMotion)return;
  if(pulseRings.length>=16)pulseRings.shift();
@@ -317,6 +500,11 @@ function tickPolish(dt){
  if(state==="playing"){
   for(const ring of pulseRings)ring.life-=dt;
   pulseRings=pulseRings.filter(r=>r.life>0);
+  powerVisualTime+=dt;for(const f of powerFlashes)f.life-=dt;powerFlashes=powerFlashes.filter(f=>f.life>0);
+  coinArrivalLife=Math.max(0,coinArrivalLife-dt);
+  for(const f of coinFlights)f.life-=dt;
+  if(coinFlights.some(f=>f.life<=0))coinArrivalLife=.32;
+  coinFlights=coinFlights.filter(f=>f.life>0);renderRunWallet();
  }
  if(state==="over"&&deathFx){deathFx.life-=dt;tickFeedback(dt);if(deathFx.life<=0){deathFx=null;particles=[];popups=[];}}
 }
@@ -462,7 +650,7 @@ function claimLogin(day){
  const status=loginStatus();
  if(!status.available||day!==status.day||!Number.isSafeInteger(profile.coins+loginRewards[status.step-1]))return false;
  profile.coins+=loginRewards[status.step-1];profile.login.lastDay=day;profile.login.streak=status.streak;
- profile.login.claims=Math.min(Number.MAX_SAFE_INTEGER,profile.login.claims+1);saveProfile();playCue("reward");return true;
+ profile.login.claims=Math.min(Number.MAX_SAFE_INTEGER,profile.login.claims+1);saveProfile();queueReward(loginRewards[status.step-1]);playCue("reward");return true;
 }
 function addStat(key,amount=1){
  if(!statsKeys.includes(key)||!Number.isFinite(amount)||amount<=0)return;
@@ -616,7 +804,7 @@ function readProfile(){
 const profile=readProfile();
 function saveProfile(){
  const unlocked=unlockAchievements(profile);
- if(state==="playing")runUnlocks.push(...unlocked);
+ if(state==="playing")runUnlocks.push(...unlocked);for(const i of unlocked)queueUnlock("skin",i,"ACHIEVEMENT UNLOCKED");
  try{localStorage.setItem(walletKey,JSON.stringify(profile));savedOK=true}
  catch(e){savedOK=false}
 }
@@ -626,7 +814,7 @@ function equip(i){
   const cost=catalog[i][1];
   // Achievement characters are never purchasable, even with a large balance.
   if(!Number.isSafeInteger(cost)||cost<0||profile.coins<cost)return false;
-  profile.coins-=cost;profile.owned.push(i);
+  profile.coins-=cost;profile.owned.push(i);queueUnlock("skin",i,"PURCHASE COMPLETE");
  }
  profile.skin=i;saveProfile();return true;
 }
@@ -635,7 +823,7 @@ function equipTrail(i){
  if(!profile.ownedTrails.includes(i)){
   const cost=trailCatalog[i][1];
   if(profile.coins<cost)return false;
-  profile.coins-=cost;profile.ownedTrails.push(i);
+  profile.coins-=cost;profile.ownedTrails.push(i);queueUnlock("trail",i,"PURCHASE COMPLETE");
  }
  profile.trail=i;saveProfile();return true;
 }
@@ -664,7 +852,7 @@ function canActivate(kind){
  return shield<=0&&coinRush<=0;
 }
 function updateRunTools(){
- if(runTools){runTools.classList[state==="playing"?"remove":"add"]("hidden");}
+ if(runTools){runTools.classList[state==="playing"?"remove":"add"]("hidden");}renderRunWallet();
  if(pauseButton)pauseButton.classList[state==="playing"?"remove":"add"]("hidden");
  for(const [kind,view] of Object.entries(powerViews)){
   const stock=profile.stock[kind];
@@ -744,14 +932,14 @@ function claimNormal(i,tier){
  if(tier===0&&!profile.claimed.includes(i))profile.claimed.push(i);
  profile.coins+=def.reward;
  profile.normal[i]={tier:tier+1,progress:0};
- addStat("normalClaims");grantXP(20);saveProfile();playCue("reward");return true;
+ addStat("normalClaims");grantXP(20);saveProfile();queueReward(def.reward);playCue("reward");return true;
 }
 function claimDaily(i,day){
  syncDaily();
  if(day!==profile.daily.day||!Number.isInteger(i)||i<0||i>=3||profile.daily.claimed[i])return false;
  const def=dailyDefinitions(day)[i];
  if(profile.daily.progress[i]<def.goal||!Number.isSafeInteger(profile.coins+def.reward))return false;
- profile.daily.claimed[i]=true;profile.coins+=def.reward;addStat("dailyClaims");grantXP(15);saveProfile();playCue("reward");return true;
+ profile.daily.claimed[i]=true;profile.coins+=def.reward;addStat("dailyClaims");grantXP(15);saveProfile();queueReward(def.reward);playCue("reward");return true;
 }
 function challengeRunEnded(completedLevel=false){
  if(metres>=100)challengeEvent("runs",1,false);
@@ -813,7 +1001,7 @@ function rewindUnfinishedWaves(){
 }
 function bankCoin(d,save=true){
  const amount=doubleCoins>0?2:1;runCoins+=amount;profile.total+=amount;profile.coins+=amount;grantXP(amount);challengeEvent("coins",amount,false);if(save)saveProfile();
- addParticles(d.x*W,d.y,"#ffda52",4);playCue("coin");
+ addParticles(d.x*W,d.y,"#ffda52",4);launchCoinVisual(d,amount);renderRunWallet();playCue("coin");
 }
 function tickMagnet(dt){
  const active=magnet>0;magnet=Math.max(0,magnet-dt);
@@ -855,7 +1043,7 @@ function collectDrop(d){
   rewindUnfinishedWaves();coinRush=15;rushPhase=0;rushTimer=.18;
   for(let y=25;y<player.y-55;y+=48)rushRow(y);
  }
- addStat("powerUses");saveProfile();updateRunTools();pulse(playerX(),player.y,powerCatalog[d.kind].color,54);playCue(d.kind==="boost"?"boost":"power");tactile("power");return true;
+ addStat("powerUses");saveProfile();updateRunTools();pulse(playerX(),player.y,powerCatalog[d.kind].color,54);startPowerVisual(d.kind);playCue(d.kind);tactile("power");return true;
 }
 // Collect coins using actual player position. No pre-awarded or duplicate rewards.
 function advanceCoinFlow(dt,speed){
@@ -1060,7 +1248,7 @@ function rankMarkup(){
 }
 function navMarkup(){
  const n=readyCount(),login=loginStatus();
- return (state==="menu"?rankMarkup():"")+'<div class="wallet">◉ '+numberLabel(profile.coins)+' coins</div><div class="nav"><button data-go="shop">Shop</button><button data-go="tasks">Challenges'+(n?' · '+n:'')+'</button></div>'+
+ return (state==="menu"?rankMarkup():"")+'<div class="wallet">◉ <span id="walletAmount">'+numberLabel(profile.coins)+'</span> coins</div><div class="nav"><button data-go="shop">Shop</button><button data-go="tasks">Challenges'+(n?' · '+n:'')+'</button></div>'+
  '<div class="nav secondaryNav"><button data-go="profile">Profile</button><button data-go="rewards">Daily rewards'+(login.available?' · Ready':'')+'</button></div>'+
  '<div class="nav secondaryNav utilityNav"><button data-go="guide">How to play</button><button data-go="settings">Settings</button></div>'+
  (savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>');
@@ -1095,34 +1283,52 @@ function renderHomeAvatar(){
  const icon=document.getElementById("homeAvatar");if(!icon)return;
  const c=icon.getContext("2d");c.clearRect(0,0,196,164);drawAvatar(c,98,82,profile.skin,3.5);
 }
+function lockerPreviewMarkup(name,owned,equipped){
+ return '<div class="lockerPreview"><canvas id="lockerPreview" width="320" height="130" aria-label="Animated cosmetic preview"></canvas><div class="previewName"><strong>'+name+'</strong><small>'+(equipped?"Equipped":owned?"Owned":"Preview")+'</small></div></div>';
+}
+function renderLockerPreview(time=0){
+ const icon=document.getElementById("lockerPreview");if(!icon)return;
+ const c=icon.getContext("2d"),w=320,h=130;
+ c.clearRect(0,0,w,h);c.fillStyle="#091623";c.fillRect(0,0,w,h);
+ c.save();c.strokeStyle="#17374a";c.globalAlpha=.55;c.lineWidth=1;
+ for(let i=1;i<6;i++){c.beginPath();c.moveTo(i*w/6,0);c.lineTo(i*w/6,h);c.stroke();}
+ c.restore();
+ const skin=page==="shop"?selection:profile.skin,trail=page==="trails"?trailSelection:profile.trail;
+ const a=settings.reducedMotion?0:time*1.45,x=w/2+Math.sin(a)*66,y=37;
+ const points=Array.from({length:22},(_,i)=>({x:w/2+Math.sin(a-i*.095)*66,y:y+i*3.8,age:i/21*TRAIL_LIFE}));
+ strokeTrail(c,points,trailCatalog[trail][2],1.35);drawAvatar(c,x,y,skin,1.9);
+}
+function volumeMarkup(key,label){
+ return '<div class="volumeRow"><label for="'+key+'">'+label+'<output id="'+key+'Value">'+settings[key]+'%</output></label><input id="'+key+'" type="range" min="0" max="100" step="5" data-volume="'+key+'" value="'+settings[key]+'" aria-label="'+label+'"></div>';
+}
 function settingsMarkup(){
- const items=[["music","Music","Original ambient soundtrack during runs."],["sound","Sound effects","Coins, close calls, power-ups and finishes."],["haptics","Haptic feedback","Vibration on supported devices."],["reducedMotion","Reduced motion","Fewer particles, gentler boost and finish animations."]];
- return items.map(([key,label,hint])=>'<div class="settingRow"><div><strong>'+label+'</strong><p>'+hint+'</p></div><button data-go="setting-'+key+'" aria-label="'+label+'" aria-pressed="'+settings[key]+'">'+(settings[key]?"ON":"OFF")+'</button></div>').join("");
+ const items=[["music","Music","Neon Drift soundtrack during runs."],["sound","Sound effects","Coins, close calls, power-ups and finishes."],["haptics","Haptic feedback","Vibration on supported devices."],["reducedMotion","Reduced motion","Fewer particles, gentler boost and finish animations."]];
+ return items.map(([key,label,hint])=>'<div class="settingRow"><div><strong>'+label+'</strong><p>'+hint+'</p></div><button data-go="setting-'+key+'" aria-label="'+label+'" aria-pressed="'+settings[key]+'">'+(settings[key]?"ON":"OFF")+'</button></div>'+(key==="music"?volumeMarkup("musicVolume","Music volume"):key==="sound"?volumeMarkup("soundVolume","Sound effect volume"):"")).join("");
 }
 function guideMarkup(){
  return '<div class="guideItem"><strong>1. Move</strong><p>Drag anywhere across the play field to move left or right. You can travel from edge to edge. On a keyboard, use A/D or the arrow keys.</p></div><div class="guideItem"><strong>2. Weave</strong><p>Avoid hazards. Close calls earn extra points; alternating sides builds your weave multiplier.</p></div><div class="guideItem"><strong>3. Collect</strong><p>Follow gold coin trails and collect sparks for points. Rare power-ups appear during runs.</p></div><div class="guideItem"><strong>4. Use power-ups</strong><p>Tap a labelled power-up at the bottom to use a stored item. Buy more in the shop. Pause at any time.</p></div><div class="guideItem"><strong>5. Choose your mode</strong><p>Endless gradually gets harder. Levels have a finish line; clear all waves to unlock the next stage.</p></div>';
 }
 function showPanel(tab){
- page=tab;overlay.classList.remove("impactReveal");
+ if(rewardVisual)finishRewardVisual();page=tab;overlay.classList.remove("impactReveal");
  if(tab==="settings"||tab==="guide"){
   overlay.innerHTML='<div class="panel"><div class="top"><button data-go="'+(state==="paused"?"pause-back":"back")+'">‹ Back</button></div><h2>'+(tab==="settings"?"Settings":"How to play")+'</h2>'+(tab==="settings"?settingsMarkup():guideMarkup())+'</div>';
   overlay.scrollTop=0;return;
  }
  const title={shop:"Locker",trails:"Neon Trails",powers:"Power-ups",tasks:"Challenges",levels:"Levels",profile:"Your Profile",achievements:"Your Profile",rewards:"Daily Rewards"}[tab];
  if(!title)return;
- let content='<div class="panel"><div class="top"><button data-go="back">‹ Back</button><strong>◉ '+numberLabel(profile.coins)+'</strong></div><h2>'+title+'</h2>';
+ let content='<div class="panel"><div class="top"><button data-go="back">‹ Back</button><strong>◉ <span id="walletAmount">'+numberLabel(profile.coins)+'</span></strong></div><h2>'+title+'</h2>';
  if(tab==="shop"){
   const [name,cost]=catalog[selection],owned=profile.owned.includes(selection),exclusive=cost===null;
   const disabled=profile.skin===selection||(!owned&&(exclusive||profile.coins<cost));
   const verb=owned?(profile.skin===selection?"Equipped":"Equip "+name):exclusive?"Achievement locked":disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins";
-  content+=shopTabs(tab)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+verb+'</button>';
+  content+=shopTabs(tab)+lockerPreviewMarkup(name,owned,profile.skin===selection)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+verb+'</button>';
   if(exclusive&&!owned){const a=achievements.find(a=>a.skin===selection);content+='<p class="lockedHint">'+a.description+' · '+Math.min(a.goal,a.progress(profile))+' / '+a.goal+'</p>';}
   const tiles=catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected ':'')+(price===null&&!profile.owned.includes(i)?'locked':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':price===null?'Achievement':'◉ '+numberLabel(price))+'</small></button>');
   content+='<div class="tiles">'+tiles.slice(0,16).join("")+'</div><h3 class="sectionTitle">Achievement exclusives</h3><div class="tiles">'+tiles.slice(16).join("")+'</div><button class="wide" data-go="achievements">VIEW ACHIEVEMENTS</button>';
  }else if(tab==="trails"){
   const [name,cost]=trailCatalog[trailSelection],owned=profile.ownedTrails.includes(trailSelection);
   const disabled=profile.trail===trailSelection||(!owned&&profile.coins<cost);
-  content+=shopTabs(tab)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
+  content+=shopTabs(tab)+lockerPreviewMarkup(name,owned,profile.trail===trailSelection)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
   content+='<div class="tiles">'+trailCatalog.map(([label,price,colors],i)=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':'◉ '+numberLabel(price))+'</small></button>').join("")+'</div>';
  }else if(tab==="powers"){
   content+=shopTabs(tab)+'<p class="mini">Buy with earned coins, then tap the stored item during any run. Random pickups are free. Coin Rush can only be found during a run.</p>';
@@ -1151,23 +1357,27 @@ function showPanel(tab){
  if(tab==="shop")catalog.forEach((_,i)=>{const icon=document.getElementById("look"+i);if(icon)drawAvatar(icon.getContext("2d"),50,44,i,2.35)});
  if(tab==="trails")trailCatalog.forEach((item,i)=>{const icon=document.getElementById("trailLook"+i);if(icon)drawTrailPreview(icon.getContext("2d"),item)});
  if(tab==="achievements")achievements.forEach(a=>{const icon=document.getElementById("achievementLook"+a.skin);if(icon)drawAvatar(icon.getContext("2d"),50,44,a.skin,2.35)});
+ if(tab==="shop"||tab==="trails"){previewTime=0;previewFrame=0;renderLockerPreview(0);}
+ presentReward();renderNotice();
 }
 function showHome(){
- page="";state="menu";levelRun=null;celebration=null;obstacles=[];loot=[];sparks=[];particles=[];popups=[];pulseRings=[];deathFx=null;overlay.classList.remove("impactReveal");syncGameAudio();updateRunTools();
+ page="";state="menu";levelRun=null;celebration=null;obstacles=[];loot=[];sparks=[];particles=[];popups=[];pulseRings=[];powerFlashes=[];coinFlights=[];deathFx=null;overlay.classList.remove("impactReveal");syncGameAudio();updateRunTools();
  overlay.innerHTML=homeTemplate;
  document.getElementById("startButton").addEventListener("click",startGame);
  document.getElementById("menuBest").textContent="ENDLESS BEST: "+best;
  const nav=document.getElementById("homeNav");if(nav)nav.innerHTML=navMarkup();renderHomeAvatar();
- overlay.scrollTop=0;
+ overlay.scrollTop=0;presentReward();renderNotice();
 }
+overlay.addEventListener("input",e=>{const key=e.target?.dataset?.volume;if(page!=="settings"||!key)return;if(setVolume(key,Number(e.target.value))){const value=document.getElementById(key+"Value");if(value)value.textContent=settings[key]+"%";}});
 overlay.addEventListener("click",e=>{
  const btn=e.target.closest("button[data-go]");if(!btn||btn.disabled||state==="playing")return;
  const action=btn.dataset.go;
+ if(action.startsWith("claim-")&&typeof btn.getBoundingClientRect==="function"){const box=btn.getBoundingClientRect();rewardOrigin={x:box.left+box.width/2,y:box.top+box.height/2};}
  audioUnlock();
- if(action.startsWith("setting-")&&page==="settings"){setSetting(action.slice(8));playCue("click");showPanel("settings");return;}
- if(action==="settings"){playCue("click");showPanel("settings");return;}
+ if(action.startsWith("setting-")&&page==="settings"){setSetting(action.slice(8));showPanel("settings");return;}
+ if(action==="settings"){showPanel("settings");return;}
  if(action==="pause-back"&&state==="paused"){showPausePanel();return;}
- playCue("click");
+ // Menu navigation is silent. Reward and gameplay cues remain independent.
  if(state==="paused"){
   if(action==="resume")resumeGame();
   if(action==="end-run"){state="playing";gameOver();showHome()}
@@ -1215,7 +1425,7 @@ document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)refreshC
 function resetGame(levelIndex=null) {
   if(levelIndex!==null&&!levelUnlocked(levelIndex))return false;
   levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0,finishY:null,finishCrossed:false};
-  celebration=null;deathFx=null;pulseRings=[];musicOffset=0;overlay.classList.remove("impactReveal");
+  celebration=null;deathFx=null;pulseRings=[];powerFlashes=[];clearCoinFeedback();powerVisualTime=0;rewardPending=null;rewardOrigin=null;finishRewardVisual();hideNotice();musicOffset=0;overlay.classList.remove("impactReveal");
   levelRng=null;
   resetLoot();page="";runStartXP=profile.xp;runStartRank=playerRank(profile.xp).level;runFinalised=false;runUnlocks=[];
   player = {
@@ -1704,7 +1914,7 @@ function addParticles(x, y, color, count) {
 function completeLevel(){
  if(state!=="playing"||!levelRun||!levelRun.finishCrossed||levelRun.cleared!==levels[levelRun.index].route.length)return false;
  const i=levelRun.index,l=levels[i],first=i===profile.clearedLevels;
- if(first){profile.clearedLevels++;profile.coins+=l.reward;}
+ if(first){profile.clearedLevels++;profile.coins+=l.reward;queueReward(l.reward);}
  profile.levelBest[i]=Math.max(profile.levelBest[i],Math.floor(score));challengeRunEnded(true);progressionRunEnded(true,first);recordRun();
  state="celebrating";page="result";clearMovementInput();updateRunTools();syncGameAudio();playCue("finish");tactile("finish");
  celebration={time:0,index:i,first};
@@ -1716,7 +1926,7 @@ function showLevelResult(){
  state="complete";celebration=null;
  overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+runCoins+' collected coins'+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+navMarkup()+'</div>';
  overlay.classList.remove("hidden");overlay.scrollTop=0;
- document.getElementById("restartButton").addEventListener("click",retryRun);return true;
+ document.getElementById("restartButton").addEventListener("click",retryRun);presentReward();renderNotice();return true;
 }
 function gameOver(collision=false) {
   if(state!=="playing")return;
@@ -1725,7 +1935,7 @@ function gameOver(collision=false) {
   clearMovementInput();updateRunTools();syncGameAudio();
   const newBest=!levelRun&&Math.floor(score)>best;
   if(collision){playCue("impact");tactile("impact");if(!settings.reducedMotion){deathFx={x:playerX(),y:player.y,life:.65};overlay.classList.add("impactReveal");}}
-  pulseRings=[];if(!deathFx){particles=[];popups=[];}
+  pulseRings=[];powerFlashes=[];coinFlights=[];if(!deathFx){particles=[];popups=[];}
 
   if (!levelRun&&Math.floor(score) > best) {
     best = Math.floor(score);
@@ -1751,7 +1961,7 @@ function gameOver(collision=false) {
   `;
 
   overlay.classList.remove("hidden");overlay.scrollTop=0;
-  document.getElementById("restartButton").addEventListener("click", retryRun);
+  document.getElementById("restartButton").addEventListener("click", retryRun);presentReward();renderNotice();
 }
 
 function update(dt) {
@@ -2077,7 +2287,7 @@ function drawHUD() {
   ctx.fillText("SCORE", 23, 57);
   ctx.textAlign="center";ctx.fillStyle="#ffffff";ctx.font="bold 15px Arial";
   ctx.fillText(Math.floor(metres)+" m",W/2,40);
-  ctx.font="bold 13px Arial";ctx.fillStyle="#ffda64";ctx.fillText("◉ "+runCoins,W/2,61);
+  ctx.font="bold 13px Arial";ctx.fillStyle="#ffda64";
   if(magnet>0){ctx.fillStyle="#ff9dea";ctx.fillText("M "+Math.ceil(magnet)+"s",W/2,82)}
   if(shield>0||coinRush>0){
     ctx.fillStyle=shield>0?"#72d6ff":"#ffd34e";ctx.font="bold 13px Arial";
@@ -2156,7 +2366,7 @@ function draw() {
   if(state==="celebrating"){drawCelebration();return;}
   // Put the decorative orb light behind hazards so silhouettes stay crisp.
   const runVisible=state==="playing"||state==="paused";
-  if (runVisible) {drawAura();if(jet)drawWarp();drawNeonTrail()}
+  if (runVisible) {drawAura();if(jet)drawWarp();drawNeonTrail();drawPowerEffects()}
 
   if(runVisible){drawLoot();drawFinishGate();}
   for (const o of obstacles) drawObstacle(o);
@@ -2174,7 +2384,7 @@ function draw() {
 
   if (runVisible) {
     drawPlayer();
-    drawHUD();
+    drawHUD();drawCoinFlights();
     if(state==="playing")renderPowerTimers();
   }
 
@@ -2197,7 +2407,7 @@ function loop(timestamp) {
 
   update(dt);
   tickPolish(dt);
-  draw();
+  draw();tickMenuFeedback(dt);finishBoot();
 
   requestAnimationFrame(loop);
 }
