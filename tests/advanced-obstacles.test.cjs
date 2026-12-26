@@ -130,11 +130,11 @@ test("restart resets wave rhythm and offscreen hazards are removed",()=>{
   assert.equal(g.run("gentleStreak"),0);
 });
 
-test("difficulty ramps faster from the opening yet is bounded and spacing stays positive",()=>{
+test("difficulty ramps gradually from the opening and is bounded and spacing stays positive",()=>{
   const g=boot();g.setup();
   assert.equal(g.run("difficultyProfile(0).speed"),275);
-  assert.ok(g.run("difficultyProfile(5).speed")>330);
-  assert.ok(g.run("difficultyProfile(10).speed")>375);
+  assert.ok(g.run("difficultyProfile(5).speed")>320);
+  assert.ok(g.run("difficultyProfile(10).speed")>360);
   assert.ok(g.run("difficultyProfile(25).speed")>g.run("difficultyProfile(10).speed"));
   assert.ok(g.run("difficultyProfile(1000).speed")<=485);
   assert.ok(g.run("difficultyProfile(1000).interval")>=.48-1e-9);

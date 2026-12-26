@@ -2,22 +2,22 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { boot } = require("./helpers/game-fixture.cjs");
 
-test("the harder opening has no time gates and starts spawning in the first half-second", () => {
+test("the gentler opening has no time gates and starts spawning in the first half-second", () => {
   const g=boot();g.run("Math.random=()=>.5;resetGame()");
   assert.equal(g.run("fallSpeed"),275);
   g.advance(.25);assert.equal(g.run("spawnedWaves"),0);
   g.advance(.2);assert.equal(g.run("spawnedWaves"),1);
   assert.ok(g.run("obstacles.length>0"));
-  assert.ok(g.run("HARD_PATTERNS.has(recentPatterns[0])"));
-  assert.ok(g.run("difficultyProfile(7).speed>=350"));
+  assert.ok(!g.run("HARD_PATTERNS.has(recentPatterns[0])"));
+  assert.ok(g.run("difficultyProfile(7).speed>=340"));
 });
 
-test("demanding waves have most of the opening weight and still allow easier waves", () => {
+test("gentle waves dominate the opening but demanding waves remain eligible", () => {
   const g=boot();g.setup();
   const base=g.run("PATTERNS.reduce((sum,p,i)=>sum+(HARD_PATTERNS.has(p)?patternWeights()[i]:0),0)");
-  assert.ok(base>=85 && base<=95);
+  assert.ok(base>=20 && base<=25);
   g.run("gentleStreak=3");
-  assert.ok(g.run("PATTERNS.reduce((sum,p,i)=>sum+(HARD_PATTERNS.has(p)?patternWeights()[i]:0),0)")>base*2);
+  assert.ok(g.run("PATTERNS.reduce((sum,p,i)=>sum+(HARD_PATTERNS.has(p)?patternWeights()[i]:0),0)")>base*1.1);
   assert.ok(g.run("patternWeights().slice(0,3).every(w=>w>0)"));
   g.run("Math.random=()=>.99;recordWave('wall');recordWave('pair');recordWave('switchback');recordWave('wall')");
   assert.ok(g.run("PATTERNS.every((p,i)=>!HARD_PATTERNS.has(p)||patternWeights()[i]===0)"));

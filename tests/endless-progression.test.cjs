@@ -32,7 +32,7 @@ test("authored level difficulty ramps and Endless resets on restart",()=>{
  const original=g.run("JSON.stringify(levels)");
  g.run("spawnedWaves=150;resetGame()");
  assert.equal(g.run("difficultyProfile().speed"),275);
- assert.equal(g.run("difficultyProfile().interval"),.83);
+ assert.equal(g.run("difficultyProfile().interval"),.95);
  g.run("state='menu';startLevel(0)");
  assert.equal(g.run("JSON.stringify(levels)"),original);
  assert.equal(g.run("difficultyProfile(0).speed"),g.run("levels[0].speed"));
@@ -41,10 +41,10 @@ test("authored level difficulty ramps and Endless resets on restart",()=>{
 test("slightly gentler Endless has more opening breathing room and retains long-run pressure",()=>{
  const g=boot();g.setup();
  assert.equal(g.run("difficultyProfile(0).speed"),275);
- assert.ok(g.run("difficultyProfile(10).speed")<380);
- assert.ok(g.run("difficultyProfile(10).interval")>.71);
+ assert.ok(g.run("difficultyProfile(10).speed")<365);
+ assert.ok(g.run("difficultyProfile(10).interval")>.79);
  assert.ok(g.run("difficultyProfile(1000).speed")>470);
  assert.ok(g.run("difficultyProfile(1000).interval")<.56);
  const hardShare=g.run("(()=>{const w=patternWeights();return w.reduce((s,v,i)=>s+(HARD_PATTERNS.has(PATTERNS[i])?v:0),0)/w.reduce((a,b)=>a+b,0)})()");
- assert.ok(hardShare>.65&&hardShare<.75);
+ assert.ok(hardShare>.15&&hardShare<.25);
 });

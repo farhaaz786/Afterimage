@@ -986,19 +986,22 @@ function spawnTrigate(){
 }
 const PATTERNS = ["triangle","spinner","twister","wall","pair","mixed","switchback","sweepgate","minefield","zigzag","bladebank","cascade","gauntlet","trigate"];
 const HARD_PATTERNS = new Set(["wall","pair","mixed","switchback","sweepgate","minefield","bladebank","cascade","gauntlet","trigate"]);
-// Hard waves are common immediately, but pressure and recovery vary with the
-// random wave sequence, not the clock. Every family remains eligible early.
+// A gentle opening gives new players room to learn. Every family remains
+// eligible, with pressure rising smoothly by waves survived, not by a timer.
 function patternWeights() {
   const progress = 1 - Math.exp(-spawnedWaves / 42);
+  const openingProgress=1-Math.exp(-spawnedWaves/7);
+  const opening=[28,24,22,3,3,2,2,2,3,20,3,2,2,1];
   const early = [8,10,8,12,12,8,7,9,10,10,15,8,7,4];
   const late  = [2,4,4,12,13,11,13,12,14,7,24,21,17,15];
   return PATTERNS.map((type,i) => {
     if (recoveryWaves > 0 && HARD_PATTERNS.has(type)) return 0;
-    let weight = early[i] + (late[i] - early[i]) * progress;
+    const openingWeight=opening[i]+(early[i]-opening[i])*openingProgress;
+    let weight = openingWeight + (late[i] - openingWeight) * progress;
     if (recentPatterns[recentPatterns.length - 1] === type) weight *= .16;
     else if (recentPatterns.includes(type)) weight *= .65;
     if (recoveryWaves > 0 && type === "triangle") weight *= 1.6;
-    if (recoveryWaves === 0 && gentleStreak >= 3 && HARD_PATTERNS.has(type)) weight *= 2.4;
+    if (recoveryWaves === 0 && gentleStreak >= 3 && HARD_PATTERNS.has(type)) weight *= 1.2+1.2*openingProgress;
     return weight;
   });
 }
@@ -1041,11 +1044,11 @@ function difficultyProfile(waves = spawnedWaves) {
     const ramp=Math.min(1,waves/l.route.length);
     return {speed:Math.min(MAX_FALL_SPEED,l.speed+45*ramp),interval:l.interval-.14*ramp};
   }
-  const progress = 1 - Math.exp(-waves/11);
+  const progress = 1 - Math.exp(-waves/14);
   const longRun = 1 - Math.exp(-waves/44);
   return {
     speed: BASE_FALL_SPEED + 155*progress + 45*longRun,
-    interval: .83 - .18*progress - .10*Math.pow(1-Math.exp(-waves/55),2)
+    interval: .95 - .30*progress - .10*Math.pow(1-Math.exp(-waves/55),2)
   };
 }
 
