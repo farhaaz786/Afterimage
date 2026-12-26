@@ -28,7 +28,7 @@ let b=boot('2026-12-26T09:00:00Z'),r=b.run;
 eq(r('settings.music'),true);eq(r('settings.sound'),true);eq(r('settings.reducedMotion'),false);
 eq(r('setSetting("not-real")'),false);
 ck(r('setSetting("music")'));ck(r('setSetting("sound")'));ck(r('setSetting("haptics")'));ck(r('setSetting("reducedMotion")'));
-const saved=JSON.parse(b.storage.get("afterimage.settings.v1"));eq(saved,{music:false,sound:false,haptics:false,reducedMotion:true});
+const saved=JSON.parse(b.storage.get("afterimage.settings.v1"));eq(saved,{music:false,sound:false,haptics:false,musicVolume:100,soundVolume:100,reducedMotion:true});
 let restored=boot('2026-12-26T09:00:00Z',null,b.storage);r=restored.run;
 eq(r('settings'),saved);ck(r('overlay.classList.contains("reduceMotion")'));
 let reduced=boot('2026-12-26T09:00:00Z',null,null,true);ck(reduced.run('settings.reducedMotion'));
@@ -54,4 +54,32 @@ eq(r('state'),"over");eq(r('heard.filter(c=>c==="impact").length'),1);
 r('gameOver(true)');eq(r('heard.filter(c=>c==="impact").length'),1);
 r('startGame();heard=[];bankCoin({x:player.xRatio,y:player.y});');eq(r('heard'),["coin"]);
 
+
+// Existing settings migrate without losing toggles; volume channels remain independent.
+b=boot("2026-12-26T09:00:00Z",null,new Map([["afterimage.settings.v1",JSON.stringify({music:false,sound:true,haptics:false,reducedMotion:false})]]));r=b.run;
+eq(r('settings.music'),false);eq(r('settings.musicVolume'),100);eq(r('settings.soundVolume'),100);
+ck(r('setVolume("musicVolume",35)'));ck(r('setVolume("soundVolume",80)'));
+eq(r('settings.musicVolume'),35);eq(r('settings.soundVolume'),80);ck(!r('setVolume("music",40)'));ck(!r('setVolume("soundVolume",NaN)'));ck(!r('setSetting("musicVolume")'));
+r('setVolume("musicVolume",-5);setVolume("soundVolume",115)');eq(r('settings.musicVolume'),0);eq(r('settings.soundVolume'),100);
+r('setVolume("musicVolume",35);setVolume("soundVolume",80);setSetting("music")');r('musicGain={gain:{value:1}};sfxBus={gain:{value:1}};syncAudioVolumes()');eq(r('musicGain.gain.value'),.105);eq(r('sfxBus.gain.value'),.8);
+r('setSetting("sound")');eq(r('sfxBus.gain.value'),0);eq(r('musicGain.gain.value'),.105);
+let v=boot("2026-12-26T09:00:00Z",null,b.storage);eq(v.run('settings.soundVolume'),80);eq(v.run('settings.musicVolume'),35);
+r('showPanel("settings")');ck(r('overlay.innerHTML.includes("Music volume")&&overlay.innerHTML.includes("Sound effect volume")'));
+b=boot("2026-12-26T09:00:00Z");r=b.run;
+r('let sounds=[];playCue=kind=>sounds.push(kind);profile.coins=100000;saveProfile()');
+for(const kind of ["boost","magnet","shield","rush","doubleCoins","doubleScore"]){
+ r('resetGame(null);sounds=[];collectDrop("'+kind+'"==="rush"?{kind:"rush"}:{kind:"'+kind+'"})');
+ eq(r('sounds'),[kind],kind);ck(r('powerFlashes.some(f=>f.kind==="'+kind+'")'));r('drawPowerEffects();tickPolish(.7)');eq(r('powerFlashes.length'),0);
+}
+r('resetGame(null);for(let i=0;i<50;i++)bankCoin({x:.5,y:player.y},false)');eq(r('coinFlights.length'),10);eq(r('runCoins'),50);r('tickPolish(.4)');eq(r('coinFlights.length'),0);
+r('setSetting("reducedMotion");resetGame(null);collectDrop({kind:"magnet"});bankCoin({x:.5,y:player.y});');eq(r('powerFlashes.length'),0);eq(r('coinFlights.length'),0);
+r('showHome();let firstCost=catalog[1][1],firstBalance=profile.coins;noticeQueue=[];equip(1)');eq(r('profile.coins'),r('firstBalance-firstCost'));eq(r('noticeQueue.filter(n=>n.label==="PURCHASE COMPLETE").length'),1);
+r('equip(1)');eq(r('noticeQueue.filter(n=>n.label==="PURCHASE COMPLETE").length'),1);
+r('profile.stats.nearMisses=50;saveProfile();saveProfile()');eq(r('noticeQueue.filter(n=>n.index===16&&n.label==="ACHIEVEMENT UNLOCKED").length'),1);
+r('noticeQueue=[];let rewardBalance=profile.coins;claimLogin(currentChallengeDay())');eq(r('profile.coins-rewardBalance'),15);eq(r('rewardPending.amount'),15);ck(!r('claimLogin(currentChallengeDay())'));eq(r('profile.coins-rewardBalance'),15);eq(r('rewardPending.amount'),15);
+r('showPanel("shop")');ck(r('overlay.innerHTML.includes("lockerPreview")'));r('showPanel("trails")');ck(r('overlay.innerHTML.includes("lockerPreview")'));
+r('finishBoot()');ck(r('bootShown'));r('finishBoot()');ck(r('bootShown'));
+const assets=JSON.parse(fs.readFileSync("audio-assets.js","utf8").split("window.AFTERIMAGE_AUDIO=")[1].trim().replace(/;$/,""));
+for(const k of ["boostActivation","magnetActivation","shieldActivation","rushActivation"])ck(typeof assets[k]==="string"&&assets[k].startsWith("data:audio/mpeg;base64,")&&assets[k].length>1000);
+eq(new Set(["boostActivation","magnetActivation","shieldActivation","rushActivation"].map(k=>assets[k])).size,4);
 console.log(count+' premium polish assertions passed.');
