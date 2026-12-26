@@ -225,6 +225,14 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 @keyframes milestoneIn{from{opacity:0;transform:translate(-50%,-8px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 #unlockToast .rankMedal{width:64px;height:60px;flex-shrink:0;display:grid;place-items:center;font-size:26px;color:#9cffe0;border:1px solid #6ebcad;background:#0c2a2c;border-radius:14px}
 @media(prefers-reduced-motion:reduce){#milestoneToast.milestoneIn{animation:none!important}}
+/* Small, actionable post-run goals; no extra gameplay HUD buttons. */
+.nextRunGoal{margin:0 0 12px;padding:9px 12px;text-align:left;border:1px solid #365364;border-radius:11px;background:#0d1e2b;color:#d3e6ef;font-size:12px;line-height:1.5}
+.nextRunGoal strong{display:block;color:#ffe098;font-size:12px}
+.nextRunGoal small{display:block;color:#bed1dc;font-size:12px}
+.friendGoal{margin:8px 0 12px;padding:9px 12px;background:#122839;border:1px solid #467b8a;border-radius:11px;color:#d1f4ff;font-size:13px;line-height:1.5;text-align:center}
+.friendGoal button{padding:4px 8px;background:transparent;border:0;color:#a5d4e5;box-shadow:none;font-size:11px;text-decoration:underline}
+#shareFeedback{font-size:12px;color:#bfeadd;margin:6px 0}
+#shareLink{width:100%;padding:9px;border:1px solid #416278;border-radius:8px;background:#0d2233;color:#e2f7ff;font-size:12px}
 </style>
 </head>
 <body>
@@ -237,7 +245,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
     <h1 class="homeBrand">AFTERIMAGE</h1>
     <div class="homeTag">WEAVE THROUGH THE GAPS</div>
     <div class="modeButtons"><button id="startButton">ENDLESS<span>Beat your best</span></button><button class="secondary" data-go="levels">LEVELS<span>25 stages</span></button></div>
-    <div class="best" id="menuBest">ENDLESS BEST: 0</div><div id="homeNav"></div>
+    <div class="best" id="menuBest">ENDLESS BEST: 0</div><div id="friendChallenge" class="hidden"></div><div id="homeNav"></div>
   </div>
 </div>
 
@@ -305,6 +313,54 @@ const clampPlayerX = x => Math.max(PLAY_LEFT, Math.min(PLAY_RIGHT, x));
 const playerX = () => W * player.xRatio;
 
 let state = "menu";
+// Share links carry only a score target; they never grant coins or alter saved scores.
+const MAX_FRIEND_TARGET=999999999999;
+function parseFriendTarget(search){
+ const match=/(?:^|[?&])challenge=(\d{1,12})(?:&|$)/.exec(typeof search==="string"?search:"");
+ const n=match?Number(match[1]):0;
+ return Number.isSafeInteger(n)&&n>0&&n<=MAX_FRIEND_TARGET?n:0;
+}
+let friendTarget=parseFriendTarget(window.location?.search);
+function renderFriendTarget(){
+ const node=document.getElementById("friendChallenge");if(!node)return;
+ node.classList.toggle("hidden",!friendTarget);
+ if(friendTarget){node.innerHTML='<div class="friendGoal"><strong>Friend challenge</strong> · Beat '+numberLabel(friendTarget)+' points <button data-go="clear-challenge" aria-label="Dismiss friend challenge">Dismiss</button></div>';}
+}
+function clearFriendTarget(){
+ friendTarget=0;
+ try{const url=new URL(window.location.href);url.searchParams.delete("challenge");window.history?.replaceState(null,"",url.href);}catch{}
+ renderFriendTarget();
+}
+function friendChallengeURL(target,href=window.location?.href){
+ if(!Number.isSafeInteger(target)||target<1||target>MAX_FRIEND_TARGET||!href)return "";
+ try{const url=new URL("./",href);if(!["https:","http:"].includes(url.protocol))return "";url.searchParams.set("challenge",String(target));return url.href;}catch{return "";}
+}
+function friendResultMarkup(){
+ if(!friendTarget||levelRun)return "";
+ const gap=friendTarget+1-Math.floor(score);
+ return '<div class="friendGoal">'+(gap<=0?'Friend challenge beaten! · '+numberLabel(friendTarget)+' points':'Friend challenge · '+numberLabel(gap)+' more point'+(gap===1?"":"s")+' to beat '+numberLabel(friendTarget))+'</div>';
+}
+function shareControls(){
+ return !levelRun&&Math.floor(score)>0?'<button class="secondary" data-go="share-score">CHALLENGE A FRIEND</button><div id="shareFeedback" class="hidden" role="status"></div><input id="shareLink" class="hidden" aria-label="Friend challenge link" readonly>':'';
+}
+function shareFeedback(message,link=""){
+ if(state!=="over"||page!=="result")return;
+ const feedback=document.getElementById("shareFeedback"),field=document.getElementById("shareLink");
+ if(feedback){feedback.textContent=message;feedback.classList.remove("hidden");}
+ if(field){field.value=link;field.classList.toggle("hidden",!link);if(link)field.select?.();}
+}
+async function shareScore(){
+ if(state!=="over"||page!=="result"||levelRun)return false;
+ const target=Math.floor(score),url=friendChallengeURL(target);
+ if(!url)return false;
+ const text="I scored "+numberLabel(target)+" in AFTERIMAGE. Can you beat me?";
+ const nav=window.navigator;
+ if(nav?.share){
+  try{await nav.share({title:"AFTERIMAGE",text,url});return true;}catch(error){if(error?.name==="AbortError")return false;}
+ }
+ try{if(nav?.clipboard?.writeText){await nav.clipboard.writeText(text+" "+url);shareFeedback("Challenge link copied. Send it to a friend.");return true;}}catch{}
+ shareFeedback("Copy this link to challenge a friend.",url);return true;
+}
 // Audio, accessibility and tactile feedback are independent of gameplay.
 const SETTINGS_KEY="afterimage.settings.v1";
 const settingsDefaults={music:true,sound:true,haptics:true,musicVolume:100,soundVolume:100,reducedMotion:!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches};
@@ -616,6 +672,16 @@ function updateLiveRecord(dt=0,celebrate=true){
 }
 window.addEventListener?.("pagehide",flushPersonalBest);
 let weave = 0, bestWeave = 0, lastSide = 0;
+const WEAVE_COIN_BONUS=5,WEAVE_SCORE_BONUS=100,STARTER_DISTANCE=100,STARTER_COIN_BONUS=40;
+const weaveTitles=["","CLOSE CALL","DOUBLE WEAVE","PRECISION","HIGH VOLTAGE","AFTERIMAGE"];
+function rewardPerfectWeave(){
+ runStreaks++;addStat("weaveStreaks");
+ const amount=WEAVE_COIN_BONUS;
+ if(!Number.isSafeInteger(profile.coins+amount)||!Number.isSafeInteger(profile.total+amount))return 0;
+ // Earned through skill: a fixed bonus, not multiplied by a consumable coin booster.
+ profile.coins+=amount;profile.total+=amount;runCoins+=amount;challengeEvent("coins",amount,false);
+ launchCoinVisual({x:player.xRatio,y:player.y},amount);renderRunWallet();return amount;
+}
 function awardPass(o) {
   if (o.type === "wall") return;
   const offset = o.crossingOffset;
@@ -623,16 +689,19 @@ function awardPass(o) {
     weave = lastSide = 0;
     return;
   }
-  const side = Math.sign(offset);
-  weave = side === -lastSide ? Math.min(5, weave + 1) : 1;
-  lastSide = side;
-  bestWeave = Math.max(bestWeave, weave);
-  const bonus = 25 * weave * scoreFactor();
-  score += bonus;addStat("nearMisses");grantXP(4);challengeEvent("near",1,false);saveProfile();
-  const x = Math.max(82, Math.min(W-82,playerX()));
-  popups.push({text: weave === 1 ? "CLOSE CALL +"+bonus : "WEAVE ×" + weave + "  +" + bonus,
-    x, y:player.y - 42, life:.8});
-  addParticles(playerX(),player.y,"#70eaff",7);pulse(playerX(),player.y,"#70eaff",40);playCue("near");tactile("near");
+  const side=Math.sign(offset),previous=weave,protectedPass=shield>0||o.crossingProtected===true;
+  // Shielded close calls still award basic points and XP, but cannot build a risk streak.
+  weave=protectedPass?0:side===-lastSide?Math.min(5,weave+1):1;
+  lastSide=protectedPass?0:side;
+  bestWeave=Math.max(bestWeave,weave);
+  const perfect=weave===5&&previous<5;
+  const bonus=(25*Math.max(1,weave)+(perfect?WEAVE_SCORE_BONUS:0))*scoreFactor();
+  const extraCoins=perfect?rewardPerfectWeave():0;
+  score+=bonus;addStat("nearMisses");grantXP(4);challengeEvent("near",1,false);saveProfile();
+  const x=perfect?W/2:Math.max(82,Math.min(W-82,playerX()));
+  popups.push({text:(weaveTitles[Math.max(1,weave)]||"CLOSE CALL")+" +"+bonus+(extraCoins?" · +"+extraCoins+" COINS":""),
+    x,y:player.y-42,life:perfect?1.25:.8,color:perfect?"#ffe098":"#80efff"});
+  addParticles(playerX(),player.y,perfect?"#ffe098":"#70eaff",perfect?12:7);pulse(playerX(),player.y,perfect?"#ffe098":"#70eaff",40);playCue("near");tactile("near");
 }
 let spawnTimer = 0;
 let sparkTimer = 0;
@@ -705,7 +774,7 @@ function playerRank(xp){
  return {level,rank,base,target,progress:level===MAX_PLAYER_LEVEL?1:(xp-base)/(target-base)};
 }
 const loginRewards=[15,20,25,35,45,60,100];
-const statsKeys=["runs","endlessRuns","levelAttempts","levelClears","totalDistance","nearMisses","sparks","powerUses","normalClaims","dailyClaims"];
+const statsKeys=["runs","endlessRuns","levelAttempts","levelClears","totalDistance","nearMisses","sparks","powerUses","normalClaims","dailyClaims","weaveStreaks"];
 const achievements=[
  {skin:16,label:"Close Call Specialist",goal:50,description:"Make 50 close calls",progress:p=>p.stats.nearMisses},
  {skin:17,label:"Rising Star",goal:10,description:"Reach player level 10",progress:p=>playerRank(p.xp).level},
@@ -756,16 +825,35 @@ function grantXP(amount,deferRank=false){
  const {level,rank}=playerRank(profile.xp),event={kind:"rank",level,rank};
  if(state==="playing"&&!deferRank)queueRunMilestone(event);else queueRankNotice(event);
 }
-let runStartXP=0,runStartRank=1,runFinalised=false,runUnlocks=[];
+let runStartXP=0,runStartRank=1,runFinalised=false,runUnlocks=[],runStreaks=0,runStarterReward=0;
 function progressionRunEnded(completedLevel=false,first=false){
  if(runFinalised)return;runFinalised=true;
  addStat("runs");addStat(levelRun?"levelAttempts":"endlessRuns");addStat("totalDistance",metres);
  if(completedLevel)addStat("levelClears");
  grantXP(Math.floor(metres/10)+(first?60:completedLevel?15:0),true);
+ // One accessible starter goal per local player, without reducing cosmetic prices.
+ if(!levelRun&&metres>=STARTER_DISTANCE&&!profile.starter100Claimed&&Number.isSafeInteger(profile.coins+STARTER_COIN_BONUS)){
+  profile.starter100Claimed=true;runStarterReward=STARTER_COIN_BONUS;profile.coins+=runStarterReward;queueReward(runStarterReward);
+ }
 }
 function runProgressSummary(){
  const rank=playerRank(profile.xp),earned=Math.max(0,profile.xp-runStartXP);
- return '<div class="runProgress"><strong>+'+numberLabel(earned)+' XP</strong> · Level '+rank.level+' · '+rank.rank+(rank.level>runStartRank?'<br><strong>LEVEL UP!</strong>':'')+(runUnlocks.length?'<br>Unlocked: '+runUnlocks.map(i=>catalog[i][0]).join(" · "):'')+'</div>';
+ return '<div class="runProgress"><strong>+'+numberLabel(earned)+' XP</strong> · Level '+rank.level+' · '+rank.rank+(rank.level>runStartRank?'<br><strong>LEVEL UP!</strong>':'')+(runUnlocks.length?'<br>Unlocked: '+runUnlocks.map(i=>catalog[i][0]).join(" · "):'')+(runStreaks?'<br>AFTERIMAGE streaks: '+runStreaks:'')+(runStarterReward?'<br><strong>+'+runStarterReward+' coins · First 100 m reward</strong>':'')+'</div>';
+}
+function nextRunGoal(){
+ const rank=playerRank(profile.xp),nextXP=rank.level<MAX_PLAYER_LEVEL?numberLabel(rank.target-profile.xp)+" XP to level "+(rank.level+1):"Maximum player level";
+ const locked=catalog.filter((item,i)=>item[1]!==null&&!profile.owned.includes(i)).sort((a,b)=>a[1]-b[1]);
+ const skin=locked[0],skinGoal=skin?(profile.coins>=skin[1]?skin[0]+" is ready to unlock":numberLabel(skin[1]-profile.coins)+" coins to unlock "+skin[0]):"All purchasable characters unlocked";
+ if(!profile.starter100Claimed)return {primary:"Reach 100 m in Endless · +"+STARTER_COIN_BONUS+" coins",secondary:skinGoal+" · "+nextXP};
+ syncDaily();
+ const active=[...profile.normal.map((item,i)=>({def:normalDefinition(i,item.tier),progress:normalProgress(i)})),...dailyDefinitions(profile.daily.day).flatMap((def,i)=>profile.daily.claimed[i]?[]:[{def,progress:profile.daily.progress[i]}])];
+ const ready=active.filter(x=>x.progress>=x.def.goal),readyCoins=ready.reduce((n,x)=>n+x.def.reward,0);
+ const nearest=active.filter(x=>x.progress<x.def.goal).sort((a,b)=>(b.progress/b.def.goal)-(a.progress/a.def.goal))[0];
+ const primary=ready.length?"Claim "+numberLabel(readyCoins)+" coins in Challenges":nearest&&nearest.progress>0?nearest.def.label+" · "+numberLabel(nearest.progress)+"/"+numberLabel(nearest.def.goal)+" · +"+nearest.def.reward+" coins":skinGoal;
+ return {primary,secondary:primary===skinGoal?nextXP:skinGoal+" · "+nextXP};
+}
+function nextRunGoalMarkup(){
+ const goal=nextRunGoal();return '<div class="nextRunGoal"><strong>'+goal.primary+'</strong><small>'+goal.secondary+'</small></div>';
 }
 // Authored, learnable finite routes. Every item is an actual wave to dodge.
 // Each route is three authored sections, from opening pressure to a finale.
@@ -879,10 +967,11 @@ function restoreChallenges(p,v){
 const walletKey="afterimage.progress.v1";
 let savedOK=true;
 function readProfile(){
- const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,owned:[0],skin:0,ownedTrails:[0],trail:0,claimed:[],stock:{boost:0,magnet:0,shield:0,rush:0,doubleCoins:0,doubleScore:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
+ const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,starter100Claimed:false,owned:[0],skin:0,ownedTrails:[0],trail:0,claimed:[],stock:{boost:0,magnet:0,shield:0,rush:0,doubleCoins:0,doubleScore:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
  try{
   const v=JSON.parse(localStorage.getItem(walletKey)||"null");
   if(!v){restoreChallenges(p,null);restoreProgression(p,null);return p;}
+  p.starter100Claimed=v.starter100Claimed===true;
   for(const k of ["coins","total","longest","chain","jets","high"])
    if(Number.isSafeInteger(v[k])&&v[k]>=0)p[k]=v[k];
   for(const [k,list] of [["owned",catalog],["claimed",missions]])
@@ -1092,6 +1181,7 @@ function addSingleCoin(){
  nextSingle=levelRun?3.3+Math.random()*2.2:.85+Math.random()*.65;
 }
 function rewindUnfinishedWaves(){
+ weave=lastSide=0;
  if(levelRun){levelRun.next=levelRun.cleared;spawnedWaves=levelRun.cleared;levelRun.finishY=null;}
  obstacles=[];sparks=[];loot=[];popups=[];particles=[];
 }
@@ -1353,7 +1443,7 @@ function profileTabs(tab){
  return '<div class="profileTabs"><button class="'+(tab==="profile"?"current":"")+'" data-go="profile">Statistics</button><button class="'+(tab==="achievements"?"current":"")+'" data-go="achievements">Achievements</button></div>';
 }
 function statsMarkup(){
- const a=profile.stats,rows=[["Total XP",profile.xp],["Runs finished",a.runs],["Endless runs",a.endlessRuns],["Campaign attempts",a.levelAttempts],["Campaign levels cleared",profile.clearedLevels+" / "+levels.length],["Level finishes",a.levelClears],["Total distance",numberLabel(a.totalDistance)+" m"],["Longest run",numberLabel(profile.longest)+" m"],["Coins collected",profile.total],["Close calls",a.nearMisses],["Sparks collected",a.sparks],["Power-ups used",a.powerUses],["Boosts completed",profile.jets],["Best weave","×"+profile.chain],["Best score · any mode",profile.high],["Best Endless score",best],["Normal challenges claimed",a.normalClaims],["Daily challenges claimed",a.dailyClaims],["Daily rewards claimed",profile.login.claims],["Characters owned",profile.owned.length+" / "+catalog.length]];
+ const a=profile.stats,rows=[["Total XP",profile.xp],["Runs finished",a.runs],["Endless runs",a.endlessRuns],["Campaign attempts",a.levelAttempts],["Campaign levels cleared",profile.clearedLevels+" / "+levels.length],["Level finishes",a.levelClears],["Total distance",numberLabel(a.totalDistance)+" m"],["Longest run",numberLabel(profile.longest)+" m"],["Coins collected",profile.total],["Close calls",a.nearMisses],["AFTERIMAGE streaks",a.weaveStreaks],["Sparks collected",a.sparks],["Power-ups used",a.powerUses],["Boosts completed",profile.jets],["Best weave","×"+profile.chain],["Best score · any mode",profile.high],["Best Endless score",best],["Normal challenges claimed",a.normalClaims],["Daily challenges claimed",a.dailyClaims],["Daily rewards claimed",profile.login.claims],["Characters owned",profile.owned.length+" / "+catalog.length]];
  return rankMarkup()+'<div class="statGrid">'+rows.map(([label,v])=>'<div class="statTile"><strong>'+ (typeof v==="number"?numberLabel(v):v)+'</strong><span>'+label+'</span></div>').join("")+'</div><p class="mini">New lifetime totals such as runs, distance and close calls are tracked from this update. Existing records and collected coins are preserved.</p>';
 }
 function achievementsMarkup(){
@@ -1402,7 +1492,7 @@ function settingsMarkup(){
  return items.map(([key,label,hint])=>'<div class="settingRow"><div><strong>'+label+'</strong><p>'+hint+'</p></div><button data-go="setting-'+key+'" aria-label="'+label+'" aria-pressed="'+settings[key]+'">'+(settings[key]?"ON":"OFF")+'</button></div>'+(key==="music"?volumeMarkup("musicVolume","Music volume"):key==="sound"?volumeMarkup("soundVolume","Sound effect volume"):"")).join("");
 }
 function guideMarkup(){
- return '<div class="guideItem"><strong>1. Move</strong><p>Drag anywhere across the play field to move left or right. You can travel from edge to edge. On a keyboard, use A/D or the arrow keys.</p></div><div class="guideItem"><strong>2. Weave</strong><p>Avoid hazards. Close calls earn extra points; alternating sides builds your weave multiplier.</p></div><div class="guideItem"><strong>3. Collect</strong><p>Follow gold coin trails and collect sparks for points. Rare power-ups appear during runs.</p></div><div class="guideItem"><strong>4. Use power-ups</strong><p>Tap a labelled power-up at the bottom to use a stored item. Buy more in the shop. Pause at any time.</p></div><div class="guideItem"><strong>5. Choose your mode</strong><p>Endless gradually gets harder. Levels have a finish line; clear all waves to unlock the next stage.</p></div>';
+ return '<div class="guideItem"><strong>1. Move</strong><p>Drag anywhere across the play field to move left or right. You can travel from edge to edge. On a keyboard, use A/D or the arrow keys.</p></div><div class="guideItem"><strong>2. Weave</strong><p>Avoid hazards. Alternate close calls to build your weave streak. Five unshielded close calls in a row earn 100 bonus points and 5 extra coins.</p></div><div class="guideItem"><strong>3. Collect</strong><p>Follow gold coin trails and collect sparks for points. Rare power-ups appear during runs.</p></div><div class="guideItem"><strong>4. Use power-ups</strong><p>Tap a labelled power-up at the bottom to use a stored item. Buy more in the shop. Pause at any time.</p></div><div class="guideItem"><strong>5. Choose your mode</strong><p>Endless gradually gets harder. Levels have a finish line; clear all waves to unlock the next stage.</p></div>';
 }
 function showPanel(tab){
  if(rewardVisual)finishRewardVisual();page=tab;overlay.classList.remove("impactReveal");
@@ -1461,7 +1551,7 @@ function showHome(){
  overlay.innerHTML=homeTemplate;
  document.getElementById("startButton").addEventListener("click",startGame);
  document.getElementById("menuBest").textContent="ENDLESS BEST: "+best;
- const nav=document.getElementById("homeNav");if(nav)nav.innerHTML=navMarkup();renderHomeAvatar();
+ const nav=document.getElementById("homeNav");if(nav)nav.innerHTML=navMarkup();renderHomeAvatar();renderFriendTarget();
  overlay.scrollTop=0;presentReward();renderNotice();
 }
 overlay.addEventListener("input",e=>{const key=e.target?.dataset?.volume;if(page!=="settings"||!key)return;if(setVolume(key,Number(e.target.value))){const value=document.getElementById(key+"Value");if(value)value.textContent=settings[key]+"%";}});
@@ -1479,6 +1569,8 @@ overlay.addEventListener("click",e=>{
   if(action==="end-run"){state="playing";gameOver();showHome()}
   return;
  }
+ if(action==="clear-challenge"){clearFriendTarget();return}
+ if(action==="share-score"){void shareScore();return}
  if(action==="back"||action==="home"){showHome();return}
  if(["shop","trails","tasks","powers","levels","profile","achievements","rewards","guide"].includes(action)){if(action==="shop")selection=profile.skin;if(action==="trails")trailSelection=profile.trail;showPanel(action);return}
  if(action.startsWith("level-")&&page==="levels"){startLevel(Number(action.slice(6)));return}
@@ -1506,7 +1598,7 @@ overlay.addEventListener("click",e=>{
  }
 });
 const homeTemplate=overlay.innerHTML;
-const homeNav=document.getElementById("homeNav");if(homeNav)homeNav.innerHTML=navMarkup();renderHomeAvatar();
+const homeNav=document.getElementById("homeNav");if(homeNav)homeNav.innerHTML=navMarkup();renderHomeAvatar();renderFriendTarget();
 let observedProgressDay=currentChallengeDay();
 function refreshChallengeClock(){
  const nowDay=currentChallengeDay(),newDay=nowDay!==observedProgressDay;observedProgressDay=nowDay;
@@ -1524,7 +1616,7 @@ function resetGame(levelIndex=null) {
   levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0,finishY:null,finishCrossed:false};
   celebration=null;deathFx=null;pulseRings=[];powerFlashes=[];clearCoinFeedback();powerVisualTime=0;rewardPending=null;rewardOrigin=null;finishRewardVisual();hideNotice();musicOffset=0;overlay.classList.remove("impactReveal");
   levelRng=null;
-  resetLoot();page="";runStartXP=profile.xp;runStartRank=playerRank(profile.xp).level;runFinalised=false;runUnlocks=[];
+  resetLoot();page="";runStartXP=profile.xp;runStartRank=playerRank(profile.xp).level;runFinalised=false;runUnlocks=[];runStreaks=0;runStarterReward=0;
   player = {
     xRatio: 0.5,
     targetXRatio: 0.5,
@@ -1781,6 +1873,9 @@ function patternWeights() {
     if (recoveryWaves > 0 && HARD_PATTERNS.has(type)) return 0;
     const openingWeight=opening[i]+(early[i]-opening[i])*openingProgress;
     let weight = openingWeight + (late[i] - openingWeight) * progress;
+    // All patterns remain eligible from the start; demanding combinations
+    // are much less likely while a player is finding their rhythm.
+    if(HARD_PATTERNS.has(type))weight*=.38+.62*openingProgress;
     if (recentPatterns[recentPatterns.length - 1] === type) weight *= .16;
     else if (recentPatterns.includes(type)) weight *= .65;
     if (recoveryWaves > 0 && type === "triangle") weight *= 1.6;
@@ -1812,8 +1907,8 @@ function recordWave(pattern) {
     // Increase the length of demanding sequences gradually, retaining a
     // guaranteed recovery wave even on very long Endless runs.
     const longRun = 1 - Math.exp(-spawnedWaves / 55);
-    const streakLimit = 3 + Math.floor(longRun * 2);
-    if (pressureStreak >= streakLimit || Math.random() < .12-.06*longRun) recoveryWaves = 1;
+    const streakLimit = 2 + Math.floor(longRun * 3);
+    if (pressureStreak >= streakLimit || Math.random() < .17-.05*longRun) recoveryWaves = pressureStreak>=4?2:1;
   } else {
     pressureStreak = 0;
     gentleStreak++;
@@ -1880,7 +1975,7 @@ function spawnObstacle() {
   const recovering = recoveryWaves > 0;
   const pattern = chooseHazardPattern();
   recordWave(pattern);
-  return spawnPattern(pattern) + (recovering ? 28 : 0);
+  return spawnPattern(pattern) + (recovering ? 72 : 0);
 }
 
 function spinnerBounds(o) {
@@ -2022,7 +2117,7 @@ function showLevelResult(){
  if(state!=="celebrating"||!celebration)return false;
  const {index:i,first}=celebration,l=levels[i];
  state="complete";celebration=null;
- overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+runCoins+' collected coins'+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+navMarkup()+'</div>';
+ overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+runCoins+' collected coins'+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+nextRunGoalMarkup()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+navMarkup()+'</div>';
  overlay.classList.remove("hidden");overlay.scrollTop=0;
  document.getElementById("restartButton").addEventListener("click",retryRun);presentReward();renderNotice();return true;
 }
@@ -2048,8 +2143,8 @@ function gameOver(collision=false) {
         ${newBest?'<div class="recordTag">NEW PERSONAL BEST</div>':""}<br>
         ${l?levelRun.cleared+" / "+l.route.length+" waves cleared":"BEST: "+best}<br>${Math.floor(metres)} m · +${runCoins} coins
       </div>
-      ${runProgressSummary()}
-      <div class="resultActions"><button id="restartButton">TRY AGAIN</button>${l?'<button class="secondary" data-go="levels">LEVEL SELECT</button>':''}<button class="secondary" data-go="home">HOME</button></div>
+      ${runProgressSummary()}${friendResultMarkup()}${nextRunGoalMarkup()}
+      <div class="resultActions"><button id="restartButton">TRY AGAIN</button>${l?'<button class="secondary" data-go="levels">LEVEL SELECT</button>':shareControls()}<button class="secondary" data-go="home">HOME</button></div>
       ${navMarkup()}
     </div>
   `;
@@ -2125,15 +2220,16 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
 
     const x = o.type === "wall" ? playerX() : obstacleX(o);
     if (hitsObstacle(o, playerX(), player.y, player.radius)) {
-      if(shield>0){addParticles(playerX(),o.y,"#72d6ff",10);pulse(playerX(),player.y,"#72d6ff",32);obstacles.splice(i,1);continue;}
+      if(shield>0){weave=lastSide=0;addParticles(playerX(),o.y,"#72d6ff",10);pulse(playerX(),player.y,"#72d6ff",32);obstacles.splice(i,1);continue;}
       addParticles(x, o.y, "#ff405e", 18);
       gameOver(true);
       return;
     }
 
     // Sample the dodge side at the crossing, pay only after safe clearance.
-    if (beforeY <= player.y && o.y >= player.y && o.crossingOffset === undefined)
-      o.crossingOffset = playerX() - x;
+    if (beforeY <= player.y && o.y >= player.y && o.crossingOffset === undefined){
+      o.crossingOffset=playerX()-x;o.crossingProtected=shield>0;
+    }
   }
   for (let i = obstacles.length-1; i>=0; i--) {
     const o = obstacles[i];
@@ -2417,9 +2513,9 @@ function drawHUD() {
   }
 
   if (weave) {
-    ctx.fillStyle = "#70eaff";
+    ctx.fillStyle = weave===5?"#ffe098":"#70eaff";
     ctx.font = "bold 13px Arial";
-    ctx.fillText("WEAVE ×" + weave, W-22, levelRun?74:63);
+    ctx.fillText(weave===5?"AFTERIMAGE ×5":"WEAVE ×"+weave, W-22, levelRun?74:63);
     ctx.font = "11px Arial";
     ctx.fillText(lastSide > 0 ? "NEXT  ← LEFT" : "NEXT  RIGHT →", W-22, levelRun?87:80);
   }
@@ -2494,7 +2590,7 @@ function draw() {
   ctx.textAlign = "center";
   for (const p of popups) {
     ctx.globalAlpha = Math.min(1, p.life * 2);
-    ctx.fillStyle = "#80efff";
+    ctx.fillStyle = p.color||"#80efff";
     ctx.font = "bold 12px Arial";
     ctx.textAlign = "center";
     ctx.fillText(p.text, p.x, p.y);
