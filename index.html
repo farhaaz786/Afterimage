@@ -101,15 +101,22 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .shopAction{margin:0 0 12px}.tile{min-height:94px;font-size:12px;line-height:1.25}.tile canvas{width:62px;height:52px}.levelList{display:grid;gap:8px;text-align:left}
 .levelRow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;text-align:left;letter-spacing:0;padding:13px 12px;border-radius:12px;background:#0b182a;color:#d7f7ff;border:1px solid #243b53;box-shadow:none;width:100%}.levelRow:not(:disabled){border-color:#3b7085}.levelRow:disabled{opacity:.5}.levelRow .levelNo{font-size:19px;color:#81eaff}.levelRow .levelStatus{font-size:12px;color:#8fdcce}.levelRow strong{font-size:14px}.levelRow small{color:#9cabbe;font-size:12px;line-height:1.35}
 .powerCard{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:12px;text-align:left;padding:16px;background:#101e30;border:1px solid #2c465b;border-radius:14px;margin:12px 0}.powerCard .symbol{font-size:30px;font-weight:bold;text-align:center;color:var(--ink)}.powerCard h3{font-size:17px;margin:0 0 5px}.powerCard p{color:#abc2d1;font-size:13px;margin:0;line-height:1.5}.powerCard button{grid-column:1/-1;padding:12px 8px;color:#091320;background:#8feaff;box-shadow:none;font-size:14px}.powerCard .stock{font-size:12px;color:#ffd96b}
-#runTools{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(94vw,360px);gap:6px;z-index:2;pointer-events:none}
-#runTools.pickup-only-rush{grid-template-columns:repeat(3,minmax(0,1fr));width:min(94vw,360px)}
-#runTools button{pointer-events:auto;color:#d9faff;background:#081827d9;border:1px solid #416278;padding:8px 6px;min-width:0;min-height:44px;box-shadow:none;font-size:12px;letter-spacing:0;touch-action:manipulation}#runTools button:not(:disabled){border-color:#7beed5}#runTools button:disabled{opacity:.4;pointer-events:none}
+#runTools{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(96vw,360px);gap:2px;z-index:2;pointer-events:none}
+#runTools button{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 0;background:transparent;border:0;min-width:0;min-height:54px;color:var(--power-ink);box-shadow:none;letter-spacing:0;touch-action:manipulation}
+#runTools .powerIcon{position:relative;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--power-ink);border-radius:50%;background:#081827b0;font-size:22px}
+#runTools .powerIcon::before{content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;opacity:0;background:conic-gradient(var(--power-ink) var(--remaining,0%),rgba(190,210,230,.18) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
+#runTools .powerCount{position:absolute;right:-5px;top:-5px;background:#24313d;color:white;border-radius:10px;min-width:16px;height:16px;padding:0 3px;font-size:10px;line-height:16px;text-align:center}
+#runTools .powerLabel{font-size:clamp(9px,2.8vw,11px);color:#dce5ee;white-space:nowrap}
+#runTools button:disabled{opacity:.38;pointer-events:none}
+#runTools button.powerActive{opacity:1}
+#runTools .powerActive .powerIcon{border-color:transparent;box-shadow:0 0 9px var(--power-ink)}
+#runTools .powerActive .powerIcon::before{opacity:1}
+#runTools .powerActive .powerGlyph{font-size:13px;font-weight:bold;font-variant-numeric:tabular-nums}
 #pauseButton{position:fixed;top:70px;left:max(10px,env(safe-area-inset-left));z-index:3;width:44px;height:44px;padding:0;background:#081827d9;color:#d9faff;border:1px solid #416278;box-shadow:none;font-size:19px;letter-spacing:0;touch-action:manipulation}
 .mini{color:#9db5c7;font-size:13px;line-height:1.5;margin:10px 0 16px}
 .resultActions{display:grid;gap:10px}.resultActions button{padding:14px 8px}.resultActions button.secondary{background:#0d2031;color:#bfefff;box-shadow:none}
 @media(max-height:660px){.subtitle{margin-bottom:14px}.description{margin-bottom:14px}.wallet{margin:13px auto 10px}}
 
-#runTools{grid-template-columns:repeat(5,minmax(0,1fr));width:min(96vw,360px);gap:2px;bottom:max(8px,env(safe-area-inset-bottom))}#runTools button,#runTools button:not(:disabled){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 0;background:transparent;border:0;min-height:54px;color:var(--power-ink);box-shadow:none;letter-spacing:0}#runTools .powerIcon{position:relative;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--power-ink);border-radius:50%;background:#081827b0;font-size:22px}#runTools .powerCount{position:absolute;right:-5px;top:-5px;background:#24313d;color:white;border-radius:10px;min-width:16px;height:16px;font-size:10px;line-height:16px;text-align:center}#runTools .powerLabel{font-size:clamp(9px,2.8vw,11px);color:#dce5ee;white-space:nowrap}#runTools button:disabled{opacity:.38}
 </style>
 </head>
 <body>
@@ -130,11 +137,11 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 </div>
 
 <div id="runTools" class="hidden" aria-label="Power-up inventory">
-  <button id="useBoost" aria-label="Activate Boost" style="--power-ink:#ff9944"><span class="powerIcon"><span aria-hidden="true">↑</span><span class="powerCount">0</span></span><span class="powerLabel">Boost</span></button>
-  <button id="useMagnet" aria-label="Activate Magnet" style="--power-ink:#ff6688"><span class="powerIcon"><span aria-hidden="true">∩</span><span class="powerCount">0</span></span><span class="powerLabel">Magnet</span></button>
-  <button id="useShield" aria-label="Activate Shield" style="--power-ink:#55ccff"><span class="powerIcon"><span aria-hidden="true">⬡</span><span class="powerCount">0</span></span><span class="powerLabel">Shield</span></button>
-  <button id="useDoubleCoins" aria-label="Activate 2× Coins" style="--power-ink:#ffda55"><span class="powerIcon"><span aria-hidden="true">2×</span><span class="powerCount">0</span></span><span class="powerLabel">2× Coins</span></button>
-  <button id="useDoubleScore" aria-label="Activate 2× Score" style="--power-ink:#bb88ff"><span class="powerIcon"><span aria-hidden="true">2×</span><span class="powerCount">0</span></span><span class="powerLabel">2× Score</span></button>
+  <button id="useBoost" aria-label="Activate Boost" style="--power-ink:#ff9944"><span class="powerIcon"><span class="powerGlyph" aria-hidden="true">↑</span><span class="powerCount">0</span></span><span class="powerLabel">Boost</span></button>
+  <button id="useMagnet" aria-label="Activate Magnet" style="--power-ink:#ff6688"><span class="powerIcon"><span class="powerGlyph" aria-hidden="true">∩</span><span class="powerCount">0</span></span><span class="powerLabel">Magnet</span></button>
+  <button id="useShield" aria-label="Activate Shield" style="--power-ink:#55ccff"><span class="powerIcon"><span class="powerGlyph" aria-hidden="true">⬡</span><span class="powerCount">0</span></span><span class="powerLabel">Shield</span></button>
+  <button id="useDoubleCoins" aria-label="Activate 2× Coins" style="--power-ink:#ffda55"><span class="powerIcon"><span class="powerGlyph" aria-hidden="true">2×</span><span class="powerCount">0</span></span><span class="powerLabel">2× Coins</span></button>
+  <button id="useDoubleScore" aria-label="Activate 2× Score" style="--power-ink:#bb88ff"><span class="powerIcon"><span class="powerGlyph" aria-hidden="true">2×</span><span class="powerCount">0</span></span><span class="powerLabel">2× Score</span></button>
 </div>
 <button id="pauseButton" class="hidden" aria-label="Pause game">Ⅱ</button>
 <script>
@@ -146,6 +153,10 @@ const menuBest = document.getElementById("menuBest");
 const runTools = document.getElementById("runTools");
 const runPowerButtons={boost:document.getElementById("useBoost"),magnet:document.getElementById("useMagnet"),shield:document.getElementById("useShield"),doubleCoins:document.getElementById("useDoubleCoins"),doubleScore:document.getElementById("useDoubleScore")};
 const pauseButton=document.getElementById("pauseButton");
+const powerViews=Object.fromEntries(Object.entries(runPowerButtons).map(([kind,btn])=>{
+ const glyph=btn.querySelector(".powerGlyph");
+ return [kind,{btn,glyph,symbol:glyph.textContent,label:btn.querySelector(".powerLabel").textContent,count:btn.querySelector(".powerCount"),active:false,progress:null,text:null}];
+}));
 
 let W = 0;
 let H = 0;
@@ -366,10 +377,25 @@ function canActivate(kind){
 function updateRunTools(){
  if(runTools){runTools.classList[state==="playing"?"remove":"add"]("hidden");}
  if(pauseButton)pauseButton.classList[state==="playing"?"remove":"add"]("hidden");
- for(const [kind,btn] of Object.entries(runPowerButtons))if(btn){
-  const count=btn.querySelector(".powerCount");if(count)count.textContent=profile.stock[kind];
-  btn.setAttribute("aria-label",btn.querySelector(".powerLabel").textContent+", "+profile.stock[kind]+" available");
-  btn.disabled=!canActivate(kind)||profile.stock[kind]===0;
+ for(const [kind,view] of Object.entries(powerViews)){
+  const stock=profile.stock[kind];
+  if(view.count.textContent!==String(stock))view.count.textContent=stock;
+  view.btn.disabled=!canActivate(kind)||stock===0;
+ }
+ renderPowerTimers();
+}
+function renderPowerTimers(){
+ const timers={boost:[jet?Math.max(0,2.35-jet.time):0,2.35],magnet:[magnet,8],shield:[shield,10],doubleCoins:[doubleCoins,30],doubleScore:[doubleScore,30]};
+ for(const [kind,view] of Object.entries(powerViews)){
+  const [remaining,duration]=timers[kind];
+  const active=remaining>0;
+  if(view.active!==active){view.active=active;view.btn.classList.toggle("powerActive",active);}
+  const progress=active?Math.round(100*remaining/duration):0;
+  if(view.progress!==progress){view.progress=progress;view.btn.style.setProperty("--remaining",progress+"%");}
+  const label=active?Math.ceil(remaining)+"s":view.symbol;
+  if(view.text!==label){view.text=label;view.glyph.textContent=label;}
+  const aria=view.label+", "+profile.stock[kind]+" available"+(active?", "+Math.ceil(remaining)+" seconds remaining":"");
+  if(view.btn.getAttribute("aria-label")!==aria)view.btn.setAttribute("aria-label",aria);
  }
 }
 function usePower(kind){
@@ -1694,6 +1720,7 @@ function draw() {
   if (runVisible) {
     drawPlayer();
     drawHUD();
+    if(state==="playing")renderPowerTimers();
   }
 
   ctx.save();
