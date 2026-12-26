@@ -101,8 +101,9 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .shopAction{margin:0 0 12px}.tile{min-height:94px;font-size:12px;line-height:1.25}.tile canvas{width:62px;height:52px}.levelList{display:grid;gap:8px;text-align:left}
 .levelRow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;text-align:left;letter-spacing:0;padding:13px 12px;border-radius:12px;background:#0b182a;color:#d7f7ff;border:1px solid #243b53;box-shadow:none;width:100%}.levelRow:not(:disabled){border-color:#3b7085}.levelRow:disabled{opacity:.5}.levelRow .levelNo{font-size:19px;color:#81eaff}.levelRow .levelStatus{font-size:12px;color:#8fdcce}.levelRow strong{font-size:14px}.levelRow small{color:#9cabbe;font-size:12px;line-height:1.35}
 .powerCard{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:12px;text-align:left;padding:16px;background:#101e30;border:1px solid #2c465b;border-radius:14px;margin:12px 0}.powerCard .symbol{font-size:30px;font-weight:bold;text-align:center;color:var(--ink)}.powerCard h3{font-size:17px;margin:0 0 5px}.powerCard p{color:#abc2d1;font-size:13px;margin:0;line-height:1.5}.powerCard button{grid-column:1/-1;padding:12px 8px;color:#091320;background:#8feaff;box-shadow:none;font-size:14px}.powerCard .stock{font-size:12px;color:#ffd96b}
-#runTools{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:2;pointer-events:none}
-#runTools button{pointer-events:auto;color:#d9faff;background:#081827d9;border:1px solid #416278;padding:9px 12px;min-width:110px;min-height:44px;box-shadow:none;font-size:12px;letter-spacing:0;touch-action:manipulation}#runTools button:not(:disabled){border-color:#7beed5}#runTools button:disabled{opacity:.4;pointer-events:none}
+#runTools{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(94vw,330px);gap:6px;z-index:2;pointer-events:none}
+#runTools button{pointer-events:auto;color:#d9faff;background:#081827d9;border:1px solid #416278;padding:8px 6px;min-width:0;min-height:44px;box-shadow:none;font-size:12px;letter-spacing:0;touch-action:manipulation}#runTools button:not(:disabled){border-color:#7beed5}#runTools button:disabled{opacity:.4;pointer-events:none}
+#pauseButton{position:fixed;top:70px;left:max(10px,env(safe-area-inset-left));z-index:3;width:44px;height:44px;padding:0;background:#081827d9;color:#d9faff;border:1px solid #416278;box-shadow:none;font-size:19px;letter-spacing:0;touch-action:manipulation}
 .mini{color:#9db5c7;font-size:13px;line-height:1.5;margin:10px 0 16px}
 .resultActions{display:grid;gap:10px}.resultActions button{padding:14px 8px}.resultActions button.secondary{background:#0d2031;color:#bfefff;box-shadow:none}
 @media(max-height:660px){.subtitle{margin-bottom:14px}.description{margin-bottom:14px}.wallet{margin:13px auto 10px}}
@@ -119,7 +120,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
     <div class="subtitle">WEAVE THROUGH THE GAPS</div>
     <div class="description">
       Drag left or right to avoid obstacles.<br>
-      Follow gold trails and weave for bonus points.<br>Green ↑ boosts 350 m · Pink M attracts coins.
+      Follow gold trails and weave for bonus points.<br>↑ Boost · M Magnet · S Shield · C Coin Rush.
     </div>
     <div class="modeButtons"><button id="startButton">ENDLESS</button><button class="secondary" data-go="levels">LEVELS</button></div>
     <div class="best" id="menuBest">ENDLESS BEST: 0</div><div id="homeNav"></div>
@@ -129,7 +130,10 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 <div id="runTools" class="hidden" aria-label="Power-up inventory">
   <button id="useBoost" aria-label="Activate stored Hyperdrive">↑ Boost · 0</button>
   <button id="useMagnet" aria-label="Activate stored coin magnet">M Magnet · 0</button>
+  <button id="useShield" aria-label="Activate stored shield">S Shield · 0</button>
+  <button id="useRush" aria-label="Activate stored coin rush">C Rush · 0</button>
 </div>
+<button id="pauseButton" class="hidden" aria-label="Pause game">Ⅱ</button>
 <script>
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -137,8 +141,8 @@ const overlay = document.getElementById("overlay");
 const startButton = document.getElementById("startButton");
 const menuBest = document.getElementById("menuBest");
 const runTools = document.getElementById("runTools");
-const useBoostBtn = document.getElementById("useBoost");
-const useMagnetBtn = document.getElementById("useMagnet");
+const runPowerButtons={boost:document.getElementById("useBoost"),magnet:document.getElementById("useMagnet"),shield:document.getElementById("useShield"),rush:document.getElementById("useRush")};
+const pauseButton=document.getElementById("pauseButton");
 
 let W = 0;
 let H = 0;
@@ -225,8 +229,10 @@ const catalog = [
  ["Starship Rocket",7500,"#ffc664","rocket"]
 ];
 const powerCatalog={
- boost:{name:"Hyperdrive",symbol:"↑",color:"#91ffa4",price:350,desc:"Fly 350 m and clear nearby threats."},
- magnet:{name:"Coin Magnet",symbol:"M",color:"#ff9dea",price:200,desc:"Pull nearby coins toward you for 8 seconds."}
+ boost:{name:"Hyperdrive",short:"Boost",tag:"350 m",symbol:"↑",color:"#91ffa4",price:350,desc:"Fly 350 m and steer along a flowing coin trail."},
+ magnet:{name:"Coin Magnet",short:"Magnet",tag:"MAGNET",symbol:"M",color:"#ff9dea",price:200,desc:"Pull nearby coins toward you for 8 seconds."},
+ shield:{name:"Shield",short:"Shield",tag:"10s SHIELD",symbol:"S",color:"#72d6ff",price:450,desc:"Become immune to every hazard for 10 seconds."},
+ rush:{name:"Coin Rush",short:"Rush",tag:"15s RUSH",symbol:"C",color:"#ffd34e",price:500,desc:"Enjoy 15 hazard-free seconds of flowing coins."}
 };
 const MAX_STOCK=9;
 // Authored, learnable finite routes. Every item is an actual wave to dodge.
@@ -278,7 +284,7 @@ const missions = [
 const walletKey="afterimage.progress.v1";
 let savedOK=true;
 function readProfile(){
- const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,owned:[0],skin:0,claimed:[],stock:{boost:0,magnet:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
+ const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,owned:[0],skin:0,claimed:[],stock:{boost:0,magnet:0,shield:0,rush:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
  try{
   const v=JSON.parse(localStorage.getItem(walletKey)||"null");
   if(!v)return p;
@@ -314,17 +320,37 @@ function buyPower(kind){
  profile.coins-=cost;profile.stock[kind]++;saveProfile();return true;
 }
 const atFinish=()=>!!levelRun&&levelRun.cleared===levels[levelRun.index].route.length;
+// One major effect at a time; magnet may overlap any active coin flow.
+function canActivate(kind){
+ if(state!=="playing"||!Object.hasOwn(powerCatalog,kind)||jet||atFinish())return false;
+ if(kind==="magnet")return magnet<=0;
+ return shield<=0&&coinRush<=0;
+}
 function updateRunTools(){
  if(runTools)runTools.classList[state==="playing"?"remove":"add"]("hidden");
- if(useBoostBtn){useBoostBtn.textContent="↑ Boost · "+profile.stock.boost;useBoostBtn.disabled=state!=="playing"||!!jet||atFinish()||profile.stock.boost===0}
- if(useMagnetBtn){useMagnetBtn.textContent="M Magnet · "+profile.stock.magnet;useMagnetBtn.disabled=state!=="playing"||!!jet||atFinish()||magnet>0||profile.stock.magnet===0}
+ if(pauseButton)pauseButton.classList[state==="playing"?"remove":"add"]("hidden");
+ for(const [kind,btn] of Object.entries(runPowerButtons))if(btn){
+  const item=powerCatalog[kind];btn.textContent=item.symbol+" "+item.short+" · "+profile.stock[kind];
+  btn.disabled=!canActivate(kind)||profile.stock[kind]===0;
+ }
 }
 function usePower(kind){
- if(state!=="playing"||!Object.hasOwn(powerCatalog,kind)||profile.stock[kind]<=0||jet||atFinish()||(kind==="magnet"&&magnet>0))return false;
+ if(!canActivate(kind)||profile.stock[kind]<=0)return false;
  profile.stock[kind]--;saveProfile();collectDrop({kind});updateRunTools();return true;
 }
-if(useBoostBtn)useBoostBtn.addEventListener("click",()=>usePower("boost"));
-if(useMagnetBtn)useMagnetBtn.addEventListener("click",()=>usePower("magnet"));
+for(const [kind,btn] of Object.entries(runPowerButtons))if(btn)btn.addEventListener("click",()=>usePower(kind));
+function pauseGame(){
+ if(state!=="playing")return false;
+ state="paused";clearMovementInput();player.targetXRatio=player.xRatio;updateRunTools();
+ overlay.innerHTML='<div class="panel"><h1>PAUSED</h1><div class="description">Your run and power-up timers are frozen.</div><div class="resultActions"><button data-go="resume">RESUME</button><button class="secondary" data-go="end-run">END RUN</button></div></div>';
+ overlay.classList.remove("hidden");overlay.scrollTop=0;return true;
+}
+function resumeGame(){
+ if(state!=="paused")return false;
+ state="playing";lastTime=0;overlay.classList.add("hidden");updateRunTools();return true;
+}
+if(pauseButton)pauseButton.addEventListener("click",pauseGame);
+document.addEventListener?.("visibilitychange",()=>{if(document.hidden)pauseGame()});
 function claim(i){
  if(!Number.isInteger(i)||!missions[i]||profile.claimed.includes(i))return false;
  const [,key,goal,amount]=missions[i];
@@ -333,9 +359,9 @@ function claim(i){
 }
 // Inert adapter callbacks, for future verified ad-provider integration.
 const rewardCallbacks={onRewardedAdComplete(){},onRewardedAdFailed(){},onReviveReward(){},onDoubleCoinsReward(){},onPowerUpTrialReward(){}};
-let loot=[],metres=0,runCoins=0,jet=null,magnet=0,nextTrail=0,nextSingle=0,rareAt=0,burst=0;
+let loot=[],metres=0,runCoins=0,jet=null,magnet=0,shield=0,coinRush=0,rushTimer=0,rushPhase=0,nextTrail=0,nextSingle=0,rareAt=0,burst=0;
 function resetLoot(){
- loot=[];metres=runCoins=magnet=burst=0;jet=null;nextTrail=.55;nextSingle=2.8+Math.random()*2;rareAt=12+Math.random()*10;
+ loot=[];metres=runCoins=magnet=shield=coinRush=rushTimer=rushPhase=burst=0;jet=null;nextTrail=.55;nextSingle=levelRun?2.8+Math.random()*2:.9+Math.random()*.6;rareAt=12+Math.random()*10;
 }
 function recordRun(){
  profile.longest=Math.max(profile.longest,Math.floor(metres));
@@ -346,57 +372,113 @@ function addTrail(){
  // Short, separated trails encourage planned movement, not a continuous stream.
  const start=.23+Math.random()*.54;
  const end=start>.5?.24+Math.random()*.18:.58+Math.random()*.18;
- const n=4+Math.floor(Math.random()*3);
+ const n=levelRun?4+Math.floor(Math.random()*3):7+Math.floor(Math.random()*4);
+ const spacing=levelRun?49:38;
  for(let i=0;i<n;i++){
   const t=i/(n-1);
-  loot.push({kind:"coin",x:start+(end-start)*t*t*(3-2*t),y:-18-i*49});
+  loot.push({kind:"coin",x:start+(end-start)*t*t*(3-2*t),y:-18-i*spacing});
  }
- nextTrail=(n*49+130)/fallSpeed+2.2+Math.random()*1.6;
+ nextTrail=(n*spacing+(levelRun?130:100))/fallSpeed+(levelRun?2.2+Math.random()*1.6:.65+Math.random()*.65);
 }
 function addSingleCoin(){
  loot.push({kind:"coin",x:.23+Math.random()*.54,y:-20});
- nextSingle=3.3+Math.random()*2.2;
+ nextSingle=levelRun?3.3+Math.random()*2.2:.85+Math.random()*.65;
+}
+function rewindUnfinishedWaves(){
+ if(levelRun){levelRun.next=levelRun.cleared;spawnedWaves=levelRun.cleared;levelRun.finishY=null;}
+ obstacles=[];sparks=[];loot=[];popups=[];particles=[];
+}
+function bankCoin(d,save=true){
+ runCoins++;profile.total++;profile.coins++;if(save)saveProfile();
+ addParticles(d.x*W,d.y,"#ffda52",4);
+}
+function tickMagnet(dt){
+ const active=magnet>0;magnet=Math.max(0,magnet-dt);
+ if(magnet<1e-8)magnet=0;
+ if(active&&magnet===0)updateRunTools();
+}
+function jetTrail(){
+ const speed=Math.max(520,H*.95),origin=player.xRatio;
+ const dir=origin>.5?-1:1;
+ // Twenty steerable gold coins arrive in a smooth, readable curve.
+ for(let i=0;i<20;i++){
+  const t=i/19, sway=.19*Math.sin(t*Math.PI*1.5);
+  loot.push({kind:"coin",x:clampPlayerX(origin+dir*sway),y:player.y-speed*(.20+i*.10)});
+ }
+ return speed;
+}
+function rushRow(y){
+ // Five gently shifting columns across the entire reachable play corridor.
+ const phase=rushPhase++*.62;
+ for(let i=0;i<5;i++)loot.push({kind:"coin",x:.23+i*.135+.018*Math.sin(phase+i*.8),y});
 }
 function collectDrop(d){
- if(d.kind==="coin"){
-  runCoins++;profile.total++;profile.coins++;saveProfile();
-  addParticles(d.x*W,d.y,"#ffda52",4);
- }else if(d.kind==="magnet"){
-  magnet=8;popups.push({text:"MAGNET  8s",x:W/2,y:player.y-55,life:1});updateRunTools();
- }else if(d.kind==="boost"&&!jet){
-  jet={start:metres,time:0};
-  // Boost is a breather in levels, not a way to purchase a completed route.
-  // Any hazards it removes must be faced again after landing.
-  if(levelRun){levelRun.next=levelRun.cleared;spawnedWaves=levelRun.cleared;levelRun.finishY=null;}
-  obstacles=[];sparks=[];loot=[];popups=[];particles=[];updateRunTools();
+ if(d.kind==="coin"){bankCoin(d);return true}
+ if(!canActivate(d.kind))return false;
+ if(d.kind==="magnet"){
+  magnet=8;popups.push({text:"MAGNET  8s",x:W/2,y:player.y-55,life:1});
+ }else if(d.kind==="shield"){
+  shield=10;weave=lastSide=0;popups.push({text:"SHIELD  10s",x:W/2,y:player.y-55,life:1});
+ }else if(d.kind==="boost"){
+  rewindUnfinishedWaves();
+  jet={start:metres,time:0,speed:0};jet.speed=jetTrail();
+ }else if(d.kind==="rush"){
+  rewindUnfinishedWaves();coinRush=15;rushPhase=0;rushTimer=.18;
+  for(let y=25;y<player.y-55;y+=48)rushRow(y);
  }
+ updateRunTools();return true;
+}
+// Collect coins using actual player position. No pre-awarded or duplicate rewards.
+function advanceCoinFlow(dt,speed){
+ let collected=0;
+ for(let i=loot.length-1;i>=0;i--){
+  const d=loot[i];d.y+=speed*dt;
+  const dy=d.y-player.y;
+  if(magnet>0&&Math.abs(dy)<175)d.x+=(player.xRatio-d.x)*(1-Math.exp(-14*dt));
+  if(Math.hypot(d.x*W-playerX(),dy)<22){loot.splice(i,1);bankCoin(d,false);collected++}
+  else if(d.y>H+30)loot.splice(i,1);
+ }
+ if(collected)saveProfile();
 }
 function tickJet(dt){
  const duration=2.35;
- jet.time=Math.min(duration,jet.time+dt);
+ const step=Math.min(dt,duration-jet.time);
+ advanceCoinFlow(step,jet.speed);tickMagnet(step);
+ jet.time=Math.min(duration,jet.time+step);
  if(duration-jet.time<1e-8)jet.time=duration;
  const t=jet.time/duration;
  metres=jet.start+350*t*t*(3-2*t);
  if(t>=1){
-  metres=jet.start+350;jet=null;spawnTimer=.9;sparkTimer=1;nextTrail=1.6;nextSingle=2.5;burst=.7;updateRunTools();
+  metres=jet.start+350;jet=null;loot=[];spawnTimer=.9;sparkTimer=1;nextTrail=levelRun?1.6:.7;nextSingle=levelRun?2.5:1.3;burst=.7;updateRunTools();
   profile.jets++;recordRun();
   addParticles(playerX(),player.y,"#9dfaff",24);
   popups.push({text:"+350 m",x:W/2,y:player.y-55,life:1});
  }
 }
+function tickCoinRush(dt,speed){
+ const step=Math.min(dt,coinRush);
+ const flowSpeed=Math.min(330,speed);
+ metres+=speed*step/20;elapsed+=step;score+=step*10;
+ rushTimer-=step;
+ while(rushTimer<=0){rushRow(-20);rushTimer+=.18}
+ advanceCoinFlow(step,flowSpeed);tickMagnet(step);
+ coinRush=Math.max(0,coinRush-step);
+ if(coinRush<1e-8){
+  coinRush=0;loot=[];spawnTimer=.75;sparkTimer=.9;nextTrail=.65;nextSingle=1.2;rareAt=Math.max(rareAt,8);
+  popups.push({text:"RUSH COMPLETE",x:W/2,y:player.y-50,life:.8});updateRunTools();
+ }
+}
 function tickLoot(dt,speed){
  metres+=speed*dt/20;
- const wasMagnet=magnet>0;
- magnet=Math.max(0,magnet-dt);burst=Math.max(0,burst-dt);
- if(wasMagnet&&magnet===0)updateRunTools();
+ tickMagnet(dt);burst=Math.max(0,burst-dt);
  nextTrail-=dt;nextSingle-=dt;rareAt-=dt;
  if(nextTrail<=0)addTrail();
  if(nextSingle<=0)addSingleCoin();
  if(rareAt<=0){
-  const kind=Math.random()<.55?"boost":"magnet";
+  const roll=Math.random(),kind=roll<.35?"boost":roll<.55?"shield":roll<.70?"rush":"magnet";
   const candidates=Array.from({length:5},()=>.28+.44*Math.random());
   const x=candidates.find(v=>!obstacles.some(o=>Math.abs(o.y+22)<55&&hitsObstacle(o,v*W,-22,22)));
-  if(x!==undefined){loot.push({kind,x,y:-22});rareAt=20+Math.random()*18}
+  if(x!==undefined&&canActivate(kind)){loot.push({kind,x,y:-22});rareAt=20+Math.random()*18}
   else rareAt=.6;
  }
  for(let i=loot.length-1;i>=0;i--){
@@ -404,12 +486,11 @@ function tickLoot(dt,speed){
   const dy=d.y-player.y;
   if(d.kind==="coin"&&magnet>0&&Math.abs(dy)<175)d.x+=(player.xRatio-d.x)*(1-Math.exp(-14*dt));
   const x=d.x*W;
-  // Remove pickups covered by a hazard, including moving blades.
   if(obstacles.some(o=>Math.abs(o.y-d.y)<55&&hitsObstacle(o,x,d.y,d.kind==="coin"?13:18))){
    loot.splice(i,1);continue;
   }
-  if(Math.hypot(x-playerX(),dy)<(d.kind==="coin"?22:29)){
-   loot.splice(i,1);collectDrop(d);if(jet)return;
+  if(Math.hypot(x-playerX(),dy)<(d.kind==="coin"?22:29)&&(d.kind==="coin"||canActivate(d.kind))){
+   loot.splice(i,1);collectDrop(d);if(jet||coinRush>0)return;
   }else if(d.y>H+30)loot.splice(i,1);
  }
 }
@@ -418,15 +499,15 @@ function drawLoot(){
  for(const d of loot){
   if(d.y<-44||d.y>H+30)continue;
   const x=d.x*W,y=d.y,coin=d.kind==="coin",r=coin?8:16;
-  const color=coin?"#ffd34e":d.kind==="boost"?"#83ff88":"#ff95ef";
+  const color=coin?"#ffd34e":powerCatalog[d.kind].color;
   ctx.fillStyle=coin?"#985908":"#090d20";ctx.strokeStyle="#100b1a";ctx.lineWidth=5;
   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.fill();
   ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
   ctx.fillStyle=color;
   if(coin){ctx.fillRect(x-1.7,y-4,3.4,8);ctx.fillStyle="#fff6b7";ctx.fillRect(x-4,y-6,5,1.6)}
   else{
-   ctx.font="bold 17px Arial";ctx.fillText(d.kind==="boost"?"↑":"M",x,y);
-   ctx.font="bold 11px Arial";ctx.fillText(d.kind==="boost"?"350 m":"MAGNET",x,y-26);
+   ctx.font="bold 17px Arial";ctx.fillText(powerCatalog[d.kind].symbol,x,y);
+   ctx.font="bold 11px Arial";ctx.fillText(powerCatalog[d.kind].tag,x,y-26);
   }
  }
  ctx.restore();
@@ -565,6 +646,11 @@ function showHome(){
 overlay.addEventListener("click",e=>{
  const btn=e.target.closest("button[data-go]");if(!btn||btn.disabled||state==="playing")return;
  const action=btn.dataset.go;
+ if(state==="paused"){
+  if(action==="resume")resumeGame();
+  if(action==="end-run"){state="playing";gameOver();showHome()}
+  return;
+ }
  if(action==="back"||action==="home"){showHome();return}
  if(action==="shop"||action==="tasks"||action==="powers"||action==="levels"){if(action==="shop")selection=profile.skin;showPanel(action);return}
  if(action.startsWith("level-")&&page==="levels"){startLevel(Number(action.slice(6)));return}
@@ -614,7 +700,7 @@ function resetGame(levelIndex=null) {
 }
 
 function startGame() { return resetGame(null); }
-function startLevel(i){if(state==="playing")return false;return resetGame(i)}
+function startLevel(i){if(state==="playing"||state==="paused")return false;return resetGame(i)}
 function retryRun(){return resetGame(levelRun?levelRun.index:null)}
 
 startButton.addEventListener("click", startGame);
@@ -677,6 +763,7 @@ function movementKey(key) {
 }
 
 window.addEventListener("keydown", e => {
+  if(e.key==="Escape"||e.key?.toLowerCase()==="p"){if(state==="paused")resumeGame();else if(state==="playing")pauseGame();return;}
   if (e.key === " " && state !== "playing" && (!page||page==="result") && e.target?.tagName !== "BUTTON") {
     e.preventDefault();
     if (!e.repeat) {if(page==="result")retryRun();else startGame();}
@@ -1124,10 +1211,27 @@ function update(dt) {
   for (let i = 0; i < steps && state === "playing"; i++) updateStep(dt / steps);
 }
 
+function tickFeedback(dt){
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  for (let i = popups.length - 1; i >= 0; i--) {
+    popups[i].y -= 35 * dt;
+    popups[i].life -= dt;
+    if (popups[i].life <= 0) popups.splice(i, 1);
+  }
+}
+
 function updateStep(dt) {
   if (state !== "playing") return;
 
-  if(jet){updatePlayerMovement(dt);tickJet(dt);return}
+  if(jet){updatePlayerMovement(dt);tickJet(dt);tickFeedback(dt);return}
+  if(coinRush>0){updatePlayerMovement(dt);tickCoinRush(dt,fallSpeed);tickFeedback(dt);return}
   elapsed += dt;
   score += dt * 10;
   updatePlayerMovement(dt);
@@ -1160,6 +1264,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
 
     const x = o.type === "wall" ? playerX() : obstacleX(o);
     if (hitsObstacle(o, playerX(), player.y, player.radius)) {
+      if(shield>0){addParticles(playerX(),o.y,"#72d6ff",10);obstacles.splice(i,1);continue;}
       addParticles(x, o.y, "#ff405e", 18);
       gameOver();
       return;
@@ -1184,6 +1289,9 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     if (o.y > H + 50) obstacles.splice(i, 1);
   }
 
+  if(shield>0){
+    shield=Math.max(0,shield-dt);if(shield<1e-8){shield=0;updateRunTools();}
+  }
   if(levelRun){
     while(levelRun.cleared<levelRun.next&&!obstacles.some(o=>o.levelWave===levelRun.cleared&&!o.passed))levelRun.cleared++;
     if(atFinish()){
@@ -1225,19 +1333,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     if (s.y > H + 30) sparks.splice(i, 1);
   }
 
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.life -= dt;
-    if (p.life <= 0) particles.splice(i, 1);
-  }
-
-  for (let i = popups.length - 1; i >= 0; i--) {
-    popups[i].y -= 35 * dt;
-    popups[i].life -= dt;
-    if (popups[i].life <= 0) popups.splice(i, 1);
-  }
+  tickFeedback(dt);
 }
 
 // The original black background stays fixed at every score and distance.
@@ -1403,6 +1499,14 @@ function drawHUD() {
   ctx.fillText(Math.floor(metres)+" m",W/2,40);
   ctx.font="bold 13px Arial";ctx.fillStyle="#ffda64";ctx.fillText("◉ "+runCoins,W/2,61);
   if(magnet>0){ctx.fillStyle="#ff9dea";ctx.fillText("M "+Math.ceil(magnet)+"s",W/2,82)}
+  if(shield>0||coinRush>0){
+    ctx.fillStyle=shield>0?"#72d6ff":"#ffd34e";ctx.font="bold 13px Arial";
+    ctx.fillText(shield>0?"SHIELD "+Math.ceil(shield)+"s":"COIN RUSH "+Math.ceil(coinRush)+"s",W/2,111);
+  }
+  if(shield>0){
+    ctx.strokeStyle="#72d6ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(playerX(),player.y,20,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle="#c5f0ff";ctx.beginPath();ctx.arc(playerX(),player.y,24,-Math.PI/2,-Math.PI/2+Math.PI*2*shield/10);ctx.stroke();
+  }
   if(burst>0){ctx.strokeStyle="rgba(121,250,255,"+burst+")";ctx.lineWidth=3;ctx.beginPath();ctx.arc(playerX(),player.y,20+(.7-burst)*180,0,Math.PI*2);ctx.stroke()}
 
   ctx.textAlign = "right";
@@ -1467,9 +1571,10 @@ function draw() {
   drawBackground();
   if(state==="celebrating"){drawCelebration();return;}
   // Put the decorative orb light behind hazards so silhouettes stay crisp.
-  if (state === "playing") {drawAura();if(jet)drawWarp()}
+  const runVisible=state==="playing"||state==="paused";
+  if (runVisible) {drawAura();if(jet)drawWarp()}
 
-  if(state==="playing"){drawLoot();drawFinishGate();}
+  if(runVisible){drawLoot();drawFinishGate();}
   for (const o of obstacles) drawObstacle(o);
   for (const s of sparks) drawSpark(s);
 
@@ -1482,7 +1587,7 @@ function draw() {
   }
   ctx.globalAlpha = 1;
 
-  if (state === "playing") {
+  if (runVisible) {
     drawPlayer();
     drawHUD();
   }

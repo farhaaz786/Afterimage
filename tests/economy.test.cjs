@@ -2,9 +2,9 @@ const test=require("node:test"),assert=require("node:assert/strict");
 const {boot}=require("./helpers/game-fixture.cjs");
 test("curved trail and separate coin stay inside finger bounds",()=>{
  const g=boot();g.setup();g.run("addTrail();draw()");
- assert.ok(g.run("loot.length>=4&&loot.length<=6&&loot.every(d=>d.x>=.2&&d.x<=.8)"));
+ assert.ok(g.run("loot.length>=7&&loot.length<=10&&loot.every(d=>d.x>=.2&&d.x<=.8)"));
  assert.ok(g.run("Math.abs(loot[0].x-loot.at(-1).x)>.05"));
- assert.ok(g.run("loot.at(-2).y-loot.at(-1).y===49"));
+ assert.ok(g.run("loot.at(-2).y-loot.at(-1).y===38"));
  const count=g.run("loot.length");g.run("addSingleCoin()");assert.equal(g.run("loot.length"),count+1);
 });
 test("contact banks a coin once and reload keeps it",()=>{
@@ -45,12 +45,12 @@ test("bad save data cannot equip unknown cosmetics or create negative balance",(
  const g=boot({"afterimage.progress.v1":JSON.stringify({coins:-20,skin:99,owned:[99]})});
  assert.equal(g.run("profile.coins+profile.skin"),0);
 });
-test("both rare drops can appear and be collected through normal updates",()=>{
- for(const value of [.1,.8]){
+test("all four rare drops can appear and be collected through normal updates",()=>{
+ for(const [value,kind] of [[.1,"boost"],[.45,"shield"],[.62,"rush"],[.8,"magnet"]]){
  const g=boot();g.setup();g.run("Math.random=()=>"+value+";rareAt=0;update(.02);draw()");
- assert.equal(g.run("loot[0].kind"),value<.55?"boost":"magnet");
+ assert.equal(g.run("loot[0].kind"),kind);
  g.run("loot[0].x=.5;loot[0].y=player.y;update(.01)");
- assert.ok(g.run("jet!==null||magnet>0"));
+ assert.ok(g.run("jet!==null||magnet>0||shield>0||coinRush>0"));
  }
 });
 test("coins touching a hazard are removed and cannot pay out",()=>{

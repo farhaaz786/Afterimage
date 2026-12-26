@@ -114,9 +114,9 @@ test("mine formations and zigzag hazards draw and have genuine, dodgeable collis
   assert.ok(g.run("Math.abs(oldX-obstacles[0].xRatio)>.001&&hitsObstacle(obstacles[0],obstacleX(obstacles[0]),obstacles[0].y,11)"));
  }
 });
-test("coin opportunities are intentionally scarcer, but standalone coins and free power-ups remain",()=>{
+test("Endless coin opportunities increase while level trails stay unchanged",()=>{
  const g=boot();g.setup();g.run("Math.random=()=>.5;addTrail()");
- assert.equal(g.run("loot.length"),5);
- assert.ok(g.run("nextTrail>4"));
- g.run("addSingleCoin()");assert.equal(g.run("loot.length"),6);assert.ok(g.run("nextSingle>3"));
+ assert.equal(g.run("loot.length"),9);
+ assert.ok(g.run("nextTrail<4"));
+ g.run("addSingleCoin()");assert.equal(g.run("loot.length"),10);assert.ok(g.run("nextSingle<2"));
 });
