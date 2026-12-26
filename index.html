@@ -201,7 +201,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 @media(prefers-reduced-motion:reduce){.bootMark:before,#bootSplash.ready,#unlockToast.celebrateIn,.rewardToken{animation:none!important}}
 
 /* Visible coin receipts: a real wallet readout, not an invisible particle target. */
-#runWallet{position:fixed;left:50%;top:48px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 9px;height:26px;max-width:50vw;white-space:nowrap;border:1px solid #71603a;border-radius:13px;background:#0b1623f5;color:#ffe08a;pointer-events:none;font-variant-numeric:tabular-nums;line-height:1}
+#runWallet{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 9px;height:26px;max-width:50vw;white-space:nowrap;border:1px solid #71603a;border-radius:13px;background:#0b1623f5;color:#ffe08a;pointer-events:none;font-variant-numeric:tabular-nums;line-height:1}
 #runWallet .walletWord{font-size:9px;color:#c2b187;letter-spacing:.3px}
 #runWalletBalance{font-size:13px;font-weight:800;color:#ffe393}
 #runWalletEarned{font-size:10px;font-weight:bold;color:#a6c3d0}
@@ -216,7 +216,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 #rewardBadge{font-size:15px;padding:8px 15px;box-shadow:0 0 14px #b88a3030}
 /* Accessible counterpart of the canvas HUD; the visible BEST is drawn with SCORE. */
 #runBest{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
-#milestoneToast{position:fixed;top:146px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:9px;max-width:min(74vw,255px);padding:8px 13px;border:1px solid #a48648;border-radius:12px;background:#10202dee;color:#ffe098;box-shadow:0 5px 16px #0005;pointer-events:none;line-height:1.2;text-align:left}
+#milestoneToast{position:fixed;top:164px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:9px;max-width:min(74vw,255px);padding:8px 13px;border:1px solid #a48648;border-radius:12px;background:#10202dee;color:#ffe098;box-shadow:0 5px 16px #0005;pointer-events:none;line-height:1.2;text-align:left}
 #milestoneToast.rankMilestone{color:#9cffe0;border-color:#497c72;background:#10262bee}
 #milestoneToast .milestoneIcon{font-size:22px;line-height:1;width:23px;text-align:center}
 #milestoneToast strong{display:block;font-size:11px;letter-spacing:1px}
@@ -512,7 +512,7 @@ function renderRunWallet(){
 function clearCoinFeedback(){coinFlights=[];coinArrivalLife=0;}
 function coinPath(f,q){
  const k=q*(2-q),side=f.x<W/2?-1:1;
- return {x:f.x+(W/2-f.x)*k+side*18*Math.sin(Math.PI*q),y:f.y+(61-f.y)*k};
+ return {x:f.x+(W/2-f.x)*k+side*18*Math.sin(Math.PI*q),y:f.y+(77-f.y)*k};
 }
 function queueUnlock(kind,index,label){
  if(noticeQueue.length<24)noticeQueue.push({kind,index,label});
@@ -2223,7 +2223,7 @@ function gameOver(collision=false) {
         <span class="bigScore">${Math.floor(score)}</span>
         <br>
         ${newBest?'<div class="recordTag">NEW PERSONAL BEST</div>':""}<br>
-        ${l?levelRun.cleared+" / "+l.route.length+" waves cleared":"BEST: "+best}<br>${Math.floor(metres)} m · +${runCoins} coins
+        ${l?levelRun.cleared+" / "+l.route.length+" waves cleared":"BEST: "+best}<br>+${runCoins} coins
       </div>
       <div class="resultActions retryAction"><button id="restartButton">TRY AGAIN</button></div>
       ${runProgressSummary()}${friendResultMarkup()}${nextRunGoalMarkup()}
@@ -2551,26 +2551,26 @@ function drawAura() {
 function drawHUD() {
   ctx.save();
 
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 19px Arial";
-  ctx.textAlign = "left";
+  // Only points are shown as the live score. Distance remains an internal
+  // statistic for boosts, progression and challenges, never a competing HUD counter.
   const frameScore=Math.floor(score);
-  ctx.fillText(frameScore, 22, 42);
-
-  ctx.fillStyle = "rgba(150,190,210,0.7)";
-  ctx.font = "10px Arial";
-  ctx.fillText("SCORE", 23, 57);
-  ctx.textAlign="center";ctx.fillStyle="#ffffff";ctx.font="bold 15px Arial";
-  ctx.fillText(Math.floor(metres)+" m",W/2,40);
+  ctx.textAlign="center";
+  ctx.fillStyle="#ffffff";ctx.font="bold 28px Arial";
+  ctx.strokeStyle="rgba(3,6,12,0.9)";ctx.lineWidth=3;ctx.lineJoin="round";
+  ctx.strokeText(frameScore,W/2,42,W*.36);ctx.fillText(frameScore,W/2,42,W*.36);
+  ctx.fillStyle="rgba(150,190,210,0.85)";ctx.font="11px Arial";
+  ctx.strokeText("SCORE",W/2,57);ctx.fillText("SCORE",W/2,57);
+  // Reserve space for the wallet, and the campaign progress bar where applicable.
+  const powerHUDY=levelRun?119:105;
   ctx.font="bold 13px Arial";ctx.fillStyle="#ffda64";
-  if(magnet>0){ctx.fillStyle="#ff9dea";ctx.fillText("M "+Math.ceil(magnet)+"s",W/2,82)}
+  if(magnet>0){ctx.fillStyle="#ff9dea";ctx.fillText("M "+Math.ceil(magnet)+"s",W/2,powerHUDY)}
   if(shield>0||coinRush>0){
     ctx.fillStyle=shield>0?"#72d6ff":"#ffd34e";ctx.font="bold 13px Arial";
-    ctx.fillText(shield>0?"SHIELD "+Math.ceil(shield)+"s":"COIN RUSH "+Math.ceil(coinRush)+"s",W/2,111);
+    ctx.fillText(shield>0?"SHIELD "+Math.ceil(shield)+"s":"COIN RUSH "+Math.ceil(coinRush)+"s",W/2,powerHUDY+16);
   }
   if(doubleCoins>0||doubleScore>0){
     const labels=[];if(doubleCoins>0)labels.push("2× COINS "+Math.ceil(doubleCoins)+"s");if(doubleScore>0)labels.push("2× SCORE "+Math.ceil(doubleScore)+"s");
-    ctx.fillStyle="#e9d49a";ctx.font="bold 11px Arial";ctx.fillText(labels.join("  ·  "),W/2,133);
+    ctx.fillStyle="#e9d49a";ctx.font="bold 11px Arial";ctx.fillText(labels.join("  ·  "),W/2,powerHUDY+32);
   }
   if(shield>0){
     ctx.strokeStyle="#72d6ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(playerX(),player.y,20,0,Math.PI*2);ctx.stroke();
@@ -2588,7 +2588,7 @@ function drawHUD() {
     ctx.font="bold 19px Arial";
     // Match the live SCORE readout, and keep the number readable over hazards.
     ctx.strokeStyle="rgba(3,6,12,0.9)";ctx.lineWidth=3;ctx.lineJoin="round";
-    ctx.strokeText(displayBest,W-22,42);ctx.fillText(displayBest,W-22,42);
+    ctx.strokeText(displayBest,W-22,42,W*.24);ctx.fillText(displayBest,W-22,42,W*.24);
     ctx.fillStyle=recordNow?"#ffe098":"rgba(150,190,210,0.85)";
     ctx.font="10px Arial";
     ctx.strokeText("BEST SCORE",W-22,57);ctx.fillText("BEST SCORE",W-22,57);
@@ -2596,8 +2596,8 @@ function drawHUD() {
     ctx.fillText("LEVEL "+(levelRun.index+1), W - 22, 42);
     const n=levels[levelRun.index].route.length;
     ctx.fillText(levelRun.cleared+"/"+n+" WAVES",W-22,59);
-    ctx.fillStyle="#213747";ctx.fillRect(W*.20,91,W*.60,4);
-    ctx.fillStyle="#86eed6";ctx.fillRect(W*.20,91,W*.60*levelRun.cleared/n,4);
+    ctx.fillStyle="#213747";ctx.fillRect(W*.20,98,W*.60,4);
+    ctx.fillStyle="#86eed6";ctx.fillRect(W*.20,98,W*.60*levelRun.cleared/n,4);
   }
 
   if (weave) {
