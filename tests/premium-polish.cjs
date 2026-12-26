@@ -3,7 +3,7 @@ const html=fs.readFileSync('index.html','utf8'), script=html.match(/<script>([\s
 let count=0;
 function ck(v,msg){assert.ok(v,msg);count++;}
 function eq(a,b,msg){assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)),msg);count++;}
-function boot(now,previous,existing,reduce=false){
+function boot(now,previous,existing,reduce=false,href=null){
  class Element{
   constructor(text=''){this.textContent=text;this.attrs={};this.children={};this.handlers={};this.innerHTML='';this.disabled=false;this.classes=new Set();this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classList={add:k=>this.classes.add(k),remove:k=>this.classes.delete(k),toggle:(k,v)=>v?this.classes.add(k):this.classes.delete(k),contains:k=>this.classes.has(k)}}
   querySelector(k){return this.children[k]}
@@ -17,7 +17,7 @@ function boot(now,previous,existing,reduce=false){
  const storage=existing||new Map(previous?[['afterimage.progress.v1',JSON.stringify(previous)]]:[]);
  let time=Date.parse(now);
  class TestDate extends Date{static now(){return time;}}
- const sandbox={Date:TestDate,document:{getElementById:id=>ids[id]??null,addEventListener(){}},window:{matchMedia:()=>({matches:reduce}),innerWidth:390,innerHeight:844,devicePixelRatio:2,addEventListener(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},requestAnimationFrame(){},setInterval(){},console};
+ const sandbox={URL,Date:TestDate,document:{getElementById:id=>ids[id]??null,addEventListener(){}},window:{location:href?new URL(href):undefined,matchMedia:()=>({matches:reduce}),innerWidth:390,innerHeight:844,devicePixelRatio:2,addEventListener(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},requestAnimationFrame(){},setInterval(){},console};
  const ctx=vm.createContext(sandbox);
  const run=s=>vm.runInContext(s,ctx);
  run(script);
@@ -151,4 +151,49 @@ r('score=best+51');eq(hud(),"BEST "+r('Math.floor(score)'));r('updateLiveRecord(
 r('pauseGame();resumeGame()');eq(hud(),"BEST "+r('best'));
 r('gameOver();showHome();startGame();spawnTimer=Infinity;sparkTimer=Infinity;score=best-1;update(.3)');eq(hud(),"BEST "+r('Math.floor(score)'));
 r('gameOver();startLevel(0);score=999999;updateLiveRecord(.04)');eq(hud(),"LEVEL 1");ck(r('best<999999'));
-console.log(count+' premium polish assertions passed.');
+// Risk rewards: actual alternating close calls, one bonus per successful chain.
+b=boot("2026-12-26T09:00:00Z");r=b.run;
+r('startGame();let heard=[];playCue=k=>heard.push(k);for(const off of [40,-40,40,-40])awardPass({type:"spinner",crossingOffset:off})');
+eq(r('weave'),4);eq(r('score'),250);eq(r('profile.coins'),0);
+r('awardPass({type:"spinner",crossingOffset:40})');eq(r('weave'),5);eq(r('score'),475);eq(r('runCoins'),5);eq(r('profile.coins'),5);eq(r('profile.stats.weaveStreaks'),1);eq(r('runStreaks'),1);eq(r('profile.total'),5);eq(r('pendingCoinVisuals()'),5);
+ck(r('popups.at(-1).text.includes("AFTERIMAGE")'));eq(JSON.parse(b.storage.get("afterimage.progress.v1")).coins,5);
+r('awardPass({type:"spinner",crossingOffset:-40})');eq(r('score'),600);eq(r('profile.coins'),5);eq(r('runStreaks'),1);
+r('awardPass({type:"triangle",crossingOffset:90})');eq(r('weave'),0);eq(r('lastSide'),0);
+r('for(const off of [40,-40,40,-40,40])awardPass({type:"spinner",crossingOffset:off})');eq(r('runStreaks'),2);eq(r('profile.coins'),10);
+r('collectDrop({kind:"shield"});for(const off of [40,-40,40,-40,40])awardPass({type:"spinner",crossingOffset:off})');eq(r('weave'),0);eq(r('profile.coins'),10);
+r('shield=0;awardPass({type:"spinner",crossingOffset:40,crossingProtected:true})');eq(r('weave'),0);
+r('for(const off of [40,-40,40,-40,40])awardPass({type:"spinner",crossingOffset:off})');eq(r('profile.coins'),15);
+r('collectDrop({kind:"boost"})');eq(r('weave'),0);
+r('metres=99;gameOver()');eq(r('profile.starter100Claimed'),false);eq(r('profile.coins'),15);ck(r('overlay.innerHTML.includes("Reach 100 m in Endless")'));
+r('retryRun();metres=100;gameOver()');eq(r('profile.starter100Claimed'),true);eq(r('profile.coins'),55);eq(r('runStarterReward'),40);ck(r('overlay.innerHTML.includes("First 100 m reward")'));
+r('retryRun();metres=150;gameOver()');eq(r('profile.coins'),55);eq(r('runStarterReward'),0);
+let savedStreaks=boot("2026-12-26T09:00:00Z",null,b.storage);
+eq(savedStreaks.run('profile.stats.weaveStreaks'),3);eq(savedStreaks.run('profile.starter100Claimed'),true);eq(savedStreaks.run('profile.coins'),55);
+savedStreaks.run('startGame();metres=150;gameOver()');eq(savedStreaks.run('profile.coins'),55);
+b=boot("2026-12-26T09:00:00Z");r=b.run;r('startLevel(0);metres=200;gameOver()');eq(r('profile.starter100Claimed'),false);eq(r('profile.coins'),0);
+// Pressure is wave-based, all families eligible from launch, and recoveries are guaranteed.
+r('startGame()');ck(r('patternWeights().every(x=>x>0)'));let initialHard=r('patternWeights().reduce((n,w,i)=>n+(HARD_PATTERNS.has(PATTERNS[i])?w:0),0)/patternWeights().reduce((a,b)=>a+b,0)');
+r('spawnedWaves=80');let lateHard=r('patternWeights().reduce((n,w,i)=>n+(HARD_PATTERNS.has(PATTERNS[i])?w:0),0)/patternWeights().reduce((a,b)=>a+b,0)');ck(lateHard>initialHard);
+r('startGame();Math.random=()=>.99;recordWave("wall");recordWave("pair")');ck(r('recoveryWaves>0'));ck(r('patternWeights().every((w,i)=>!HARD_PATTERNS.has(PATTERNS[i])||w===0)'));ck(!r('HARD_PATTERNS.has(chooseHazardPattern())'));
+r('recordWave("triangle")');eq(r('recoveryWaves'),0);eq(r('difficultyProfile(0).speed'),275);ck(r('difficultyProfile(300).speed<485'));
+for(const view of [[320,568],[390,844],[430,932]]){r('W='+view[0]+';H='+view[1]+';window.innerWidth=W;window.innerHeight=H;resize();startGame()');ck(r('wallGeometry({y:player.y,height:24,gapPosition:.5,gapScale:.78}).gap>=56'));ck(!r('hitsObstacle({type:"wall",y:player.y,height:24,gapPosition:.5,gapScale:.78},W/2,player.y,player.radius)'))}
+// Friend challenge is a validated, purely informational target; no client link can mint rewards.
+b=boot("2026-12-26T09:00:00Z",null,null,false,"https://farhaaz786.github.io/Afterimage/?challenge=50");r=b.run;
+eq(r('friendTarget'),50);ck(b.ids.friendChallenge.innerHTML.includes("Beat 50"));
+eq(r('friendChallengeURL(123)'),"https://farhaaz786.github.io/Afterimage/?challenge=123");
+eq(r('friendChallengeURL(123,"https://example.test/record-test-15.html?challenge=777")'),"https://example.test/?challenge=123");
+for(const v of ["?challenge=-10","?challenge=0","?challenge=1000000000000","?challenge=<script>","?challenge=10.5","?notchallenge=5"])eq(r('parseFriendTarget('+JSON.stringify(v)+')'),0);
+r('startGame();score=50;gameOver()');ck(r('overlay.innerHTML.includes("1 more point to beat")'));ck(r('overlay.innerHTML.includes("CHALLENGE A FRIEND")'));eq(r('profile.coins'),0);
+r('retryRun();score=51;gameOver()');ck(r('overlay.innerHTML.includes("Friend challenge beaten!")'));eq(r('profile.coins'),0);
+r('showHome();clearFriendTarget()');eq(r('friendTarget'),0);ck(b.ids.friendChallenge.classes.has("hidden"));
+r('startLevel(0);score=200;gameOver()');ck(!r('overlay.innerHTML.includes("CHALLENGE A FRIEND")'));
+(async()=>{
+ b=boot("2026-12-26T09:00:00Z",null,null,false,"https://farhaaz786.github.io/Afterimage/");r=b.run;
+ r('startGame();score=123;gameOver();let shared=null;window.navigator={share:async value=>{shared=value}}');
+ ck(await r('shareScore()'));eq(r('shared.url'),"https://farhaaz786.github.io/Afterimage/?challenge=123");ck(r('shared.text.includes("123")'));
+ r('let copied=null;window.navigator={clipboard:{writeText:async text=>{copied=text}}}');ck(await r('shareScore()'));ck(r('copied.includes("?challenge=123")'));eq(b.ids.shareFeedback.textContent,"Challenge link copied. Send it to a friend.");
+ r('window.navigator={share:async ()=>{throw Object.assign(new Error("cancel"),{name:"AbortError"})}}');eq(await r('shareScore()'),false);
+ r('window.navigator={clipboard:{writeText:async()=>{throw Error("unavailable")}}}');ck(await r('shareScore()'));eq(b.ids.shareLink.value,"https://farhaaz786.github.io/Afterimage/?challenge=123");ck(!b.ids.shareLink.classes.has("hidden"));
+ r('retryRun()');eq(await r('shareScore()'),false);
+ console.log(count+' premium polish assertions passed.');
+})().catch(error=>{console.error(error);process.exitCode=1});
