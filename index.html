@@ -108,6 +108,17 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .shopAction{margin:0 0 12px}.tile{min-height:94px;font-size:12px;line-height:1.25}.tile canvas{width:62px;height:52px}.levelList{display:grid;gap:8px;text-align:left}
 .levelRow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;text-align:left;letter-spacing:0;padding:13px 12px;border-radius:12px;background:#0b182a;color:#d7f7ff;border:1px solid #243b53;box-shadow:none;width:100%}.levelRow:not(:disabled){border-color:#3b7085}.levelRow:disabled{opacity:.5}.levelRow .levelNo{font-size:19px;color:#81eaff}.levelRow .levelStatus{font-size:12px;color:#8fdcce}.levelRow strong{font-size:14px}.levelRow small{color:#9cabbe;font-size:12px;line-height:1.35}
 .powerCard{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:12px;text-align:left;padding:16px;background:#101e30;border:1px solid #2c465b;border-radius:14px;margin:12px 0}.powerCard .symbol{font-size:30px;font-weight:bold;text-align:center;color:var(--ink)}.powerCard h3{font-size:17px;margin:0 0 5px}.powerCard p{color:#abc2d1;font-size:13px;margin:0;line-height:1.5}.powerCard button{grid-column:1/-1;padding:12px 8px;color:#091320;background:#8feaff;box-shadow:none;font-size:14px}.powerCard .stock{font-size:12px;color:#ffd96b}
+/* Progression panels share the current dark arcade palette. */
+.rankCard{margin:14px 0;padding:14px;border:1px solid #2d4c60;border-radius:12px;background:#0c1a2c;text-align:left}
+.rankTop{display:flex;align-items:center;justify-content:space-between;gap:10px}.rankTop strong{font-size:18px;color:#dbf6ff}.rankTop span{font-size:13px;color:#70eaff}
+.rankCard small{color:#a7c1d1}.rankCard progress{height:8px}.secondaryNav{margin-top:8px}.secondaryNav button{min-height:44px}
+.profileTabs{display:flex;gap:8px;margin:0 0 14px}.profileTabs button{flex:1;padding:12px 8px;min-height:44px;background:#0c1a2c;border-color:#29465b;color:#c1d9e6;box-shadow:none;letter-spacing:0}.profileTabs .current{color:#70eaff;border-color:#70eaff}
+.statGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left}.statTile{padding:12px;background:#101e30;border:1px solid #2c465b;border-radius:10px;min-width:0}.statTile strong{display:block;font-size:19px;color:#d7f7ff;overflow-wrap:anywhere}.statTile span{display:block;font-size:12px;color:#a3bbce;margin-top:6px}
+.sectionTitle{font-size:17px;text-align:left;margin:22px 0 10px;color:#dbf6ff}.tile.locked{border-color:#344050}.tile.locked canvas{opacity:.65}.tile.locked small{color:#a7c0d1}.lockedHint{font-size:13px;color:#b2c7d6;margin:6px 0 12px;line-height:1.45}
+.achievement{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:12px;background:#101e30;border:1px solid #2c465b;border-radius:12px;margin-bottom:10px}.achievement canvas{width:60px;height:55px}.achievement h3{font-size:15px;margin:0 0 5px;color:#d7f7ff}.achievement p{margin:0;font-size:13px;line-height:1.4;color:#abc2d1}.achievement small{font-size:12px;color:#83e5d2}.achievement.locked small{color:#a7c0d1}
+.upgradeBlock{grid-column:1/-1;border-top:1px solid #2c465b;padding-top:12px}.upgradeBlock>div{display:flex;justify-content:space-between;gap:8px;font-size:13px;align-items:center;margin-bottom:8px;color:#b2c7d6}.upgradeBlock strong{color:#70eaff}.powerCard .upgradeBlock button{width:100%;min-height:44px;background:#14283c;color:#aeefff;border-color:#4b788f}.powerCard .upgradeBlock button:disabled{opacity:.55}
+.loginGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.loginDay{padding:13px 4px;border-radius:11px;border:1px solid #2c465b;background:#101e30;color:#a7c0d1;font-size:13px}.loginDay strong{display:block;color:#ffd96b;font-size:18px;margin:7px 0 3px}.loginDay small{font-size:11px;color:#a7c0d1}.loginDay.current{border-color:#70eaff;box-shadow:inset 0 0 15px #70eaff12}.loginDay.collected{border-color:#547c6c}.loginDay.collected small{color:#83e5d2}.loginDay.grand{grid-column:1/-1}
+.runProgress{color:#b6d7e2;font-size:13px;line-height:1.7;margin:0 0 15px}.runProgress strong{color:#70eaff;font-size:16px}
 #runTools{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(96vw,360px);gap:2px;z-index:2;pointer-events:none}
 #runTools button{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 0;background:transparent;border:0;min-width:0;min-height:54px;color:var(--power-ink);box-shadow:none;letter-spacing:0;touch-action:manipulation}
 #runTools .powerIcon{position:relative;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--power-ink);border-radius:50%;background:#081827b0;font-size:22px}
@@ -223,7 +234,7 @@ function awardPass(o) {
   lastSide = side;
   bestWeave = Math.max(bestWeave, weave);
   const bonus = 25 * weave * scoreFactor();
-  score += bonus;challengeEvent("near");
+  score += bonus;addStat("nearMisses");grantXP(4);challengeEvent("near",1,false);saveProfile();
   const x = Math.max(82, Math.min(W-82,playerX()));
   popups.push({text: weave === 1 ? "CLOSE CALL +"+bonus : "WEAVE ×" + weave + "  +" + bonus,
     x, y:player.y - 42, life:.8});
@@ -251,7 +262,8 @@ const catalog = [
  ["Crystal",1400,"#b9f7ff","crystal"],["Astro",2000,"#f5faff","astro"],
  ["Phantom",2600,"#b693ff","ghost"],["Solar Drake",3400,"#ffb143","drake"],
  ["Cyber Manta",4200,"#65b9ff","manta"],["Nebula Crown",5000,"#e9a1ff","crown"],
- ["Starship Rocket",7500,"#ffc664","rocket"]
+ ["Starship Rocket",7500,"#ffc664","rocket"],
+ ["Ghostblade",null,"#a9faff","ghostblade"],["Apex Prism",null,"#fd9cff","prism"],["Vanguard",null,"#84ffd1","vanguard"],["Ascendant",null,"#ffe49a","ascendant"]
 ];
 // Cosmetic-only trails, selected independently of the character.
 const trailCatalog=[
@@ -274,6 +286,86 @@ const powerCatalog={
  doubleScore:{name:"2× Score Booster",short:"Score",tag:"2× SCORE",symbol:"2×",color:"#91c4ff",price:200,desc:"Double survival, spark and near-miss points for 30 seconds."}
 };
 const MAX_STOCK=9;
+// Upgrade levels are permanent, independent of purchased consumable stock.
+const upgradeCatalog={
+ boost:{values:[350,380,410,440,470,500],costs:[450,800,1250,1850,2700],unit:"m"},
+ magnet:{values:[8,9,10,12,13,15],costs:[300,550,900,1400,2100],unit:"s"},
+ shield:{values:[10,11,12,13,14,15],costs:[550,900,1400,2100,3000],unit:"s"},
+ doubleCoins:{values:[30,33,36,39,42,45],costs:[350,600,950,1450,2200],unit:"s"},
+ doubleScore:{values:[30,33,36,39,42,45],costs:[350,600,950,1450,2200],unit:"s"}
+};
+function powerValue(kind,p=profile){return upgradeCatalog[kind].values[p.upgrades[kind]];}
+function abilityText(kind,value){return value+" "+upgradeCatalog[kind].unit;}
+function upgradedDescription(kind){
+ const v=powerValue(kind);
+ return {boost:"Fly "+v+" m and steer along a flowing coin trail.",magnet:"Pull nearby coins toward you for "+v+" seconds.",shield:"Become immune to every hazard for "+v+" seconds.",doubleCoins:"Double every collected coin for "+v+" seconds.",doubleScore:"Double survival, spark and near-miss points for "+v+" seconds."}[kind];
+}
+const MAX_PLAYER_LEVEL=50;
+const rankNames=[[1,"Cadet"],[5,"Runner"],[10,"Vanguard"],[20,"Elite"],[35,"Legend"],[50,"Ascendant"]];
+function xpThreshold(level){const n=level-1;return 100*n+10*n*(n-1);}
+function playerRank(xp){
+ let level=1;while(level<MAX_PLAYER_LEVEL&&xp>=xpThreshold(level+1))level++;
+ const rank=rankNames.filter(r=>r[0]<=level).at(-1)[1],base=xpThreshold(level),target=level<MAX_PLAYER_LEVEL?xpThreshold(level+1):base;
+ return {level,rank,base,target,progress:level===MAX_PLAYER_LEVEL?1:(xp-base)/(target-base)};
+}
+const loginRewards=[15,20,25,35,45,60,100];
+const statsKeys=["runs","endlessRuns","levelAttempts","levelClears","totalDistance","nearMisses","sparks","powerUses","normalClaims","dailyClaims"];
+const achievements=[
+ {skin:16,label:"Close Call Specialist",goal:50,description:"Make 50 close calls",progress:p=>p.stats.nearMisses},
+ {skin:17,label:"Rising Star",goal:10,description:"Reach player level 10",progress:p=>playerRank(p.xp).level},
+ {skin:18,label:"Campaign Veteran",goal:10,description:"Clear 10 campaign levels",progress:p=>p.clearedLevels},
+ {skin:19,label:"Master of AFTERIMAGE",goal:25,description:"Clear all 25 campaign levels",progress:p=>p.clearedLevels}
+];
+function unlockAchievements(p){
+ const unlocked=[];
+ for(const a of achievements)if(!p.owned.includes(a.skin)&&a.progress(p)>=a.goal){p.owned.push(a.skin);unlocked.push(a.skin);}
+ return unlocked;
+}
+function restoreProgression(p,v){
+ p.upgrades=Object.fromEntries(Object.keys(upgradeCatalog).map(k=>[k,boundedInt(v?.upgrades?.[k],upgradeCatalog[k].values.length-1)]));
+ p.stats=Object.fromEntries(statsKeys.map(k=>[k,boundedInt(v?.stats?.[k],Number.MAX_SAFE_INTEGER)]));
+ p.stats.levelClears=Math.max(p.stats.levelClears,p.clearedLevels);
+ const legacyClaims=p.normal.reduce((n,x)=>Math.min(Number.MAX_SAFE_INTEGER,n+x.tier),0);
+ p.stats.normalClaims=Math.max(p.stats.normalClaims,legacyClaims);
+ // Seed XP only from reliably saved historic milestones; unknown lifetime totals start now.
+ p.xp=Number.isSafeInteger(v?.xp)&&v.xp>=0?v.xp:Math.min(Number.MAX_SAFE_INTEGER,p.total+p.clearedLevels*60+p.jets*10+Math.floor(p.longest/10));
+ const old=v?.login;
+ p.login={lastDay:validDay(old?.lastDay)?old.lastDay:"",streak:boundedInt(old?.streak,Number.MAX_SAFE_INTEGER-1),claims:boundedInt(old?.claims,Number.MAX_SAFE_INTEGER)};
+ if(!p.login.lastDay)p.login.streak=0;
+ unlockAchievements(p);
+}
+function dayNumber(day){return Math.floor(Date.parse(day+"T00:00:00Z")/86400000);}
+function loginStatus(now=Date.now()){
+ const day=currentChallengeDay(now),last=profile.login.lastDay,streak=profile.login.streak;
+ if(last&&day<=last)return {day,available:false,step:streak?((streak-1)%7)+1:1,streak};
+ const nextStreak=last&&dayNumber(day)-dayNumber(last)===1?streak+1:1;
+ return {day,available:true,step:((nextStreak-1)%7)+1,streak:nextStreak};
+}
+function claimLogin(day){
+ const status=loginStatus();
+ if(!status.available||day!==status.day||!Number.isSafeInteger(profile.coins+loginRewards[status.step-1]))return false;
+ profile.coins+=loginRewards[status.step-1];profile.login.lastDay=day;profile.login.streak=status.streak;
+ profile.login.claims=Math.min(Number.MAX_SAFE_INTEGER,profile.login.claims+1);saveProfile();return true;
+}
+function addStat(key,amount=1){
+ if(!statsKeys.includes(key)||!Number.isFinite(amount)||amount<=0)return;
+ profile.stats[key]=Math.min(Number.MAX_SAFE_INTEGER,profile.stats[key]+Math.floor(amount));
+}
+function grantXP(amount){
+ if(!Number.isFinite(amount)||amount<=0)return;
+ profile.xp=Math.min(Number.MAX_SAFE_INTEGER,profile.xp+Math.floor(amount));
+}
+let runStartXP=0,runStartRank=1,runFinalised=false,runUnlocks=[];
+function progressionRunEnded(completedLevel=false,first=false){
+ if(runFinalised)return;runFinalised=true;
+ addStat("runs");addStat(levelRun?"levelAttempts":"endlessRuns");addStat("totalDistance",metres);
+ if(completedLevel)addStat("levelClears");
+ grantXP(Math.floor(metres/10)+(first?60:completedLevel?15:0));
+}
+function runProgressSummary(){
+ const rank=playerRank(profile.xp),earned=Math.max(0,profile.xp-runStartXP);
+ return '<div class="runProgress"><strong>+'+numberLabel(earned)+' XP</strong> · Level '+rank.level+' · '+rank.rank+(rank.level>runStartRank?'<br><strong>LEVEL UP!</strong>':'')+(runUnlocks.length?'<br>Unlocked: '+runUnlocks.map(i=>catalog[i][0]).join(" · "):'')+'</div>';
+}
 // Authored, learnable finite routes. Every item is an actual wave to dodge.
 // Each route is three authored sections, from opening pressure to a finale.
 // New IDs are appended, so existing unlocked levels and saved bests survive.
@@ -317,7 +409,7 @@ const levelUnlocked=i=>Number.isInteger(i)&&!!levels[i]&&i<=profile.clearedLevel
 const numberLabel=n=>Number(n).toLocaleString("en-GB");
 const missions = [
  ["Collect 30 coins","total",30,25],["Travel 500 m in one run","longest",500,50],
- ["Reach a ×3 weave","chain",3,75],["Complete a 350 m boost","jets",1,40],
+ ["Reach a ×3 weave","chain",3,75],["Complete a Hyperdrive boost","jets",1,40],
  ["Collect 250 coins","total",250,100],["Score 1,500 in one run","high",1500,125]
 ];
 // Challenge definitions and local calendar are independent of rendering.
@@ -389,7 +481,7 @@ function readProfile(){
  const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,owned:[0],skin:0,ownedTrails:[0],trail:0,claimed:[],stock:{boost:0,magnet:0,shield:0,rush:0,doubleCoins:0,doubleScore:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
  try{
   const v=JSON.parse(localStorage.getItem(walletKey)||"null");
-  if(!v){restoreChallenges(p,null);return p;}
+  if(!v){restoreChallenges(p,null);restoreProgression(p,null);return p;}
   for(const k of ["coins","total","longest","chain","jets","high"])
    if(Number.isSafeInteger(v[k])&&v[k]>=0)p[k]=v[k];
   for(const [k,list] of [["owned",catalog],["claimed",missions]])
@@ -400,12 +492,14 @@ function readProfile(){
   if(Number.isSafeInteger(v.clearedLevels)&&v.clearedLevels>=0)p.clearedLevels=Math.min(levels.length,v.clearedLevels);
   if(Array.isArray(v.levelBest))for(let i=0;i<levels.length;i++)if(Number.isSafeInteger(v.levelBest[i])&&v.levelBest[i]>=0)p.levelBest[i]=v.levelBest[i];
   for(const kind of Object.keys(powerCatalog))if(Number.isSafeInteger(v.stock?.[kind])&&v.stock[kind]>=0)p.stock[kind]=Math.min(MAX_STOCK,v.stock[kind]);
-  restoreChallenges(p,v);
- }catch(e){savedOK=false;restoreChallenges(p,null);}
+  restoreChallenges(p,v);restoreProgression(p,v);
+ }catch(e){savedOK=false;restoreChallenges(p,null);restoreProgression(p,null);}
  return p;
 }
 const profile=readProfile();
 function saveProfile(){
+ const unlocked=unlockAchievements(profile);
+ if(state==="playing")runUnlocks.push(...unlocked);
  try{localStorage.setItem(walletKey,JSON.stringify(profile));savedOK=true}
  catch(e){savedOK=false}
 }
@@ -413,7 +507,8 @@ function equip(i){
  if(!Number.isInteger(i)||!catalog[i])return false;
  if(!profile.owned.includes(i)){
   const cost=catalog[i][1];
-  if(profile.coins<cost)return false;
+  // Achievement characters are never purchasable, even with a large balance.
+  if(!Number.isSafeInteger(cost)||cost<0||profile.coins<cost)return false;
   profile.coins-=cost;profile.owned.push(i);
  }
  profile.skin=i;saveProfile();return true;
@@ -434,6 +529,12 @@ function buyPower(kind){
  if(!Number.isSafeInteger(cost)||cost<=0)return false;
  if(profile.coins<cost||profile.stock[kind]>=MAX_STOCK)return false;
  profile.coins-=cost;profile.stock[kind]++;saveProfile();return true;
+}
+function buyUpgrade(kind,expectedLevel){
+ if(!Object.hasOwn(upgradeCatalog,kind)||state==="playing"||state==="paused"||state==="celebrating")return false;
+ const level=profile.upgrades[kind],cost=upgradeCatalog[kind].costs[level];
+ if(level!==expectedLevel||!Number.isSafeInteger(cost)||profile.coins<cost)return false;
+ profile.coins-=cost;profile.upgrades[kind]++;saveProfile();return true;
 }
 const atFinish=()=>!!levelRun&&levelRun.cleared===levels[levelRun.index].route.length;
 // One major effect at a time; magnet may overlap any active coin flow.
@@ -456,7 +557,7 @@ function updateRunTools(){
  renderPowerTimers();
 }
 function renderPowerTimers(){
- const timers={boost:[jet?Math.max(0,2.35-jet.time):0,2.35],magnet:[magnet,8],shield:[shield,10],doubleCoins:[doubleCoins,30],doubleScore:[doubleScore,30]};
+ const timers={boost:[jet?Math.max(0,jet.duration-jet.time):0,jet?.duration||2.35],magnet:[magnet,powerValue("magnet")],shield:[shield,powerValue("shield")],doubleCoins:[doubleCoins,powerValue("doubleCoins")],doubleScore:[doubleScore,powerValue("doubleScore")]};
  for(const [kind,view] of Object.entries(powerViews)){
   const [remaining,duration]=timers[kind];
   const active=remaining>0;
@@ -521,14 +622,14 @@ function claimNormal(i,tier){
  if(tier===0&&!profile.claimed.includes(i))profile.claimed.push(i);
  profile.coins+=def.reward;
  profile.normal[i]={tier:tier+1,progress:0};
- saveProfile();return true;
+ addStat("normalClaims");grantXP(20);saveProfile();return true;
 }
 function claimDaily(i,day){
  syncDaily();
  if(day!==profile.daily.day||!Number.isInteger(i)||i<0||i>=3||profile.daily.claimed[i])return false;
  const def=dailyDefinitions(day)[i];
  if(profile.daily.progress[i]<def.goal||!Number.isSafeInteger(profile.coins+def.reward))return false;
- profile.daily.claimed[i]=true;profile.coins+=def.reward;saveProfile();return true;
+ profile.daily.claimed[i]=true;profile.coins+=def.reward;addStat("dailyClaims");grantXP(15);saveProfile();return true;
 }
 function challengeRunEnded(completedLevel=false){
  if(metres>=100)challengeEvent("runs",1,false);
@@ -589,7 +690,7 @@ function rewindUnfinishedWaves(){
  obstacles=[];sparks=[];loot=[];popups=[];particles=[];
 }
 function bankCoin(d,save=true){
- const amount=doubleCoins>0?2:1;runCoins+=amount;profile.total+=amount;profile.coins+=amount;challengeEvent("coins",amount,false);if(save)saveProfile();
+ const amount=doubleCoins>0?2:1;runCoins+=amount;profile.total+=amount;profile.coins+=amount;grantXP(amount);challengeEvent("coins",amount,false);if(save)saveProfile();
  addParticles(d.x*W,d.y,"#ffda52",4);
 }
 function tickMagnet(dt){
@@ -597,12 +698,13 @@ function tickMagnet(dt){
  if(magnet<1e-8)magnet=0;
  if(active&&magnet===0)updateRunTools();
 }
-function jetTrail(){
+function jetTrail(duration=2.35){
  const speed=Math.max(520,H*.95),origin=player.xRatio;
  const dir=origin>.5?-1:1;
- // Twenty steerable gold coins arrive in a smooth, readable curve.
- for(let i=0;i<20;i++){
-  const t=i/19, sway=.19*Math.sin(t*Math.PI*1.5);
+ // Base boost keeps its 20 coins; longer upgrades extend the same flow.
+ const count=Math.max(20,Math.floor(duration*10)-3);
+ for(let i=0;i<count;i++){
+  const t=i/(count-1), sway=.19*Math.sin(t*Math.PI*1.5);
   loot.push({kind:"coin",x:clampPlayerX(origin+dir*sway),y:player.y-speed*(.20+i*.10)});
  }
  return speed;
@@ -616,21 +718,22 @@ function collectDrop(d){
  if(d.kind==="coin"){bankCoin(d);return true}
  if(!canActivate(d.kind))return false;
  if(d.kind==="doubleCoins"){
-  doubleCoins=30;popups.push({text:"2× COINS 30s",x:W/2,y:player.y-55,life:1});
+  doubleCoins=powerValue("doubleCoins");popups.push({text:"2× COINS "+doubleCoins+"s",x:W/2,y:player.y-55,life:1});
  }else if(d.kind==="doubleScore"){
-  doubleScore=30;popups.push({text:"2× SCORE 30s",x:W/2,y:player.y-78,life:1});
+  doubleScore=powerValue("doubleScore");popups.push({text:"2× SCORE "+doubleScore+"s",x:W/2,y:player.y-78,life:1});
  }else if(d.kind==="magnet"){
-  magnet=8;popups.push({text:"MAGNET  8s",x:W/2,y:player.y-55,life:1});
+  magnet=powerValue("magnet");popups.push({text:"MAGNET  "+magnet+"s",x:W/2,y:player.y-55,life:1});
  }else if(d.kind==="shield"){
-  shield=10;weave=lastSide=0;popups.push({text:"SHIELD  10s",x:W/2,y:player.y-55,life:1});
+  shield=powerValue("shield");weave=lastSide=0;popups.push({text:"SHIELD  "+shield+"s",x:W/2,y:player.y-55,life:1});
  }else if(d.kind==="boost"){
   rewindUnfinishedWaves();
-  jet={start:metres,time:0,speed:0};jet.speed=jetTrail();
+  const distance=powerValue("boost");
+  jet={start:metres,time:0,speed:0,distance,duration:2.35*distance/350};jet.speed=jetTrail(jet.duration);
  }else if(d.kind==="rush"){
   rewindUnfinishedWaves();coinRush=15;rushPhase=0;rushTimer=.18;
   for(let y=25;y<player.y-55;y+=48)rushRow(y);
  }
- updateRunTools();return true;
+ addStat("powerUses");saveProfile();updateRunTools();return true;
 }
 // Collect coins using actual player position. No pre-awarded or duplicate rewards.
 function advanceCoinFlow(dt,speed){
@@ -645,18 +748,18 @@ function advanceCoinFlow(dt,speed){
  if(collected)saveProfile();
 }
 function tickJet(dt){
- const duration=2.35;
+ const duration=jet.duration,distance=jet.distance;
  const step=Math.min(dt,duration-jet.time);
  advanceCoinFlow(step,jet.speed);tickMagnet(step);
  jet.time=Math.min(duration,jet.time+step);
  if(duration-jet.time<1e-8)jet.time=duration;
  const t=jet.time/duration;
- metres=jet.start+350*t*t*(3-2*t);
+ metres=jet.start+distance*t*t*(3-2*t);
  if(t>=1){
-  metres=jet.start+350;jet=null;loot=[];spawnTimer=.9;sparkTimer=1;nextTrail=levelRun?1.6:.7;nextSingle=levelRun?2.5:1.3;burst=.7;updateRunTools();
-  profile.jets++;challengeEvent("boosts",1,false);recordRun();
+  metres=jet.start+distance;jet=null;loot=[];spawnTimer=.9;sparkTimer=1;nextTrail=levelRun?1.6:.7;nextSingle=levelRun?2.5:1.3;burst=.7;updateRunTools();
+  profile.jets++;grantXP(10);challengeEvent("boosts",1,false);recordRun();
   addParticles(playerX(),player.y,"#9dfaff",24);
-  popups.push({text:"+350 m",x:W/2,y:player.y-55,life:1});
+  popups.push({text:"+"+distance+" m",x:W/2,y:player.y-55,life:1});
  }
 }
 function tickCoinRush(dt,speed){
@@ -711,13 +814,13 @@ function drawLoot(){
   if(coin){ctx.fillRect(x-1.7,y-4,3.4,8);ctx.fillStyle="#fff6b7";ctx.fillRect(x-4,y-6,5,1.6)}
   else{
    ctx.font="bold 17px Arial";ctx.fillText(powerCatalog[d.kind].symbol,x,y);
-   ctx.font="bold 11px Arial";ctx.fillText(powerCatalog[d.kind].tag,x,y-26);
+   ctx.font="bold 11px Arial";ctx.fillText(d.kind==="boost"?powerValue("boost")+" m":d.kind==="shield"?powerValue("shield")+"s SHIELD":powerCatalog[d.kind].tag,x,y-26);
   }
  }
  ctx.restore();
 }
 function drawWarp(){
- const t=jet.time/2.35,p=Math.sin(Math.PI*t),x=playerX(),y=player.y;
+ const t=jet.time/jet.duration,p=Math.sin(Math.PI*t),x=playerX(),y=player.y;
  ctx.save();ctx.lineCap="round";
  for(let i=0;i<68;i++){
   const a=i*2.39996,z=(i*.618+t*2.5)%1;
@@ -743,6 +846,15 @@ function drawWarp(){
 function drawAvatar(c,x,y,i,scale=1){
  const [, ,color,shape]=catalog[i];
  c.save();c.translate(x,y);c.scale(scale,scale);
+  if(["ghostblade","prism","vanguard","ascendant"].includes(shape)){
+  const poly=(pts,fill)=>{c.fillStyle=fill;c.beginPath();c.moveTo(...pts[0]);for(const pt of pts.slice(1))c.lineTo(...pt);c.closePath();c.fill()};
+  c.shadowColor=color;c.shadowBlur=18;
+  if(shape==="ghostblade"){poly([[0,-11],[8,-5],[5,1],[10,8],[0,5],[-10,8],[-5,1],[-8,-5]],color);c.shadowBlur=0;poly([[0,-8],[4,0],[0,6],[-4,0]],"#163347");poly([[0,-8],[0,6],[-4,0]],"#e1fbff");}
+  if(shape==="prism"){poly([[0,-11],[9,-5],[9,5],[0,11],[-9,5],[-9,-5]],color);c.shadowBlur=0;poly([[0,-9],[0,9],[-8,4],[-8,-4]],"#b7edff");poly([[0,-9],[8,-4],[0,1]],"#fff1f9");poly([[0,1],[8,-4],[8,4],[0,9]],"#8b64fc");}
+  if(shape==="vanguard"){poly([[0,-11],[10,-6],[8,5],[0,11],[-8,5],[-10,-6]],color);c.shadowBlur=0;poly([[0,-7],[6,-4],[4,4],[0,7],[-4,4],[-6,-4]],"#153044");poly([[0,-6],[5,1],[0,5],[-5,1]],"#e5fff6");}
+  if(shape==="ascendant"){poly([[0,-11],[4,-5],[10,-6],[7,1],[10,6],[3,5],[0,11],[-3,5],[-10,6],[-7,1],[-10,-6],[-4,-5]],color);c.shadowBlur=0;poly([[0,-7],[5,0],[0,7],[-5,0]],"#fff9dc");c.fillStyle="#784f2b";c.beginPath();c.arc(0,0,2,0,Math.PI*2);c.fill();}
+  c.restore();return;
+ }
  if(shape==="rocket"){
   // The original 22px orb-sized silhouette and shared 11px collision radius.
   const poly=(pts,fill)=>{c.fillStyle=fill;c.beginPath();c.moveTo(...pts[0]);for(const pt of pts.slice(1))c.lineTo(...pt);c.closePath();c.fill()};
@@ -820,10 +932,37 @@ function challengeMarkup(){
  '<p class="challengeHint">Claim daily rewards before the reset.</p><div class="challengeHeading normalHeading"><h3>Normal challenges</h3></div><p class="challengeHint">Claim a reward to unlock a fresh challenge.</p>'+
  profile.normal.map((item,i)=>challengeRow(normalDefinition(i,item.tier),normalProgress(i),"claim-normal-"+i+"-"+item.tier)).join("");
 }
+function rankMarkup(){
+ const r=playerRank(profile.xp),progress=r.level===MAX_PLAYER_LEVEL?"Max level":numberLabel(profile.xp-r.base)+" / "+numberLabel(r.target-r.base)+" XP to Level "+(r.level+1);
+ return '<div class="rankCard"><div class="rankTop"><strong>'+r.rank+'</strong><span>Player level '+r.level+'</span></div><progress aria-label="Player XP progress" value="'+r.progress+'" max="1"></progress><small>'+progress+'</small></div>';
+}
 function navMarkup(){
- const n=readyCount();
- return '<div class="wallet">◉ '+numberLabel(profile.coins)+' coins</div><div class="nav"><button data-go="shop">Shop</button><button data-go="tasks">Challenges'+(n?' · '+n:'')+'</button></div>'+
+ const n=readyCount(),login=loginStatus();
+ return (state==="menu"?rankMarkup():"")+'<div class="wallet">◉ '+numberLabel(profile.coins)+' coins</div><div class="nav"><button data-go="shop">Shop</button><button data-go="tasks">Challenges'+(n?' · '+n:'')+'</button></div>'+
+ '<div class="nav secondaryNav"><button data-go="profile">Profile</button><button data-go="rewards">Daily rewards'+(login.available?' · Ready':'')+'</button></div>'+
  (savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>');
+}
+function profileTabs(tab){
+ return '<div class="profileTabs"><button class="'+(tab==="profile"?"current":"")+'" data-go="profile">Statistics</button><button class="'+(tab==="achievements"?"current":"")+'" data-go="achievements">Achievements</button></div>';
+}
+function statsMarkup(){
+ const a=profile.stats,rows=[["Total XP",profile.xp],["Runs finished",a.runs],["Endless runs",a.endlessRuns],["Campaign attempts",a.levelAttempts],["Campaign levels cleared",profile.clearedLevels+" / "+levels.length],["Level finishes",a.levelClears],["Total distance",numberLabel(a.totalDistance)+" m"],["Longest run",numberLabel(profile.longest)+" m"],["Coins collected",profile.total],["Close calls",a.nearMisses],["Sparks collected",a.sparks],["Power-ups used",a.powerUses],["Boosts completed",profile.jets],["Best weave","×"+profile.chain],["Best score · any mode",profile.high],["Best Endless score",best],["Normal challenges claimed",a.normalClaims],["Daily challenges claimed",a.dailyClaims],["Daily rewards claimed",profile.login.claims],["Characters owned",profile.owned.length+" / "+catalog.length]];
+ return rankMarkup()+'<div class="statGrid">'+rows.map(([label,v])=>'<div class="statTile"><strong>'+ (typeof v==="number"?numberLabel(v):v)+'</strong><span>'+label+'</span></div>').join("")+'</div><p class="mini">New lifetime totals such as runs, distance and close calls are tracked from this update. Existing records and collected coins are preserved.</p>';
+}
+function achievementsMarkup(){
+ return '<p class="mini">Earn exclusive cosmetic characters by reaching these milestones. They cannot be bought.</p>'+
+ achievements.map(a=>{const earned=profile.owned.includes(a.skin),v=Math.min(a.goal,a.progress(profile)),item=catalog[a.skin];
+ return '<div class="achievement '+(earned?"":"locked")+'"><canvas width="100" height="84" id="achievementLook'+a.skin+'"></canvas><div><h3>'+a.label+' · '+item[0]+'</h3><p>'+a.description+'</p><progress aria-label="'+a.description+'" value="'+v+'" max="'+a.goal+'"></progress><small>'+(earned?"Unlocked · Equip in Characters":v+" / "+a.goal)+'</small></div></div>';}).join("")+'<button class="wide" data-go="shop">OPEN CHARACTERS</button>';
+}
+function loginMarkup(){
+ const status=loginStatus(),step=status.step,collected=status.available?step-1:step,streak=status.available?status.streak-1:status.streak;
+ return '<p class="mini">Claim one reward each UK calendar day. Keep a consecutive streak to reach Day 7; missing a day restarts the cycle.</p><div class="challengeReset"><span>Next reset at midnight UK time</span><strong id="dailyCountdown">'+resetCountdown()+'</strong></div><div class="loginGrid">'+
+ loginRewards.map((reward,i)=>'<div class="loginDay '+(i===step-1?"current ":"")+(i<collected?"collected ":"")+(i===6?"grand":"")+'">Day '+(i+1)+'<strong>◉ '+reward+'</strong><small>'+(i<collected?"Claimed":i===step-1&&status.available?"Ready":"Locked")+'</small></div>').join("")+'</div>'+
+ '<p class="mini">'+numberLabel(streak)+' day streak · Day 7 returns to Day 1 on the next consecutive day.</p><button class="wide" data-go="claim-login-'+status.day+'" '+(status.available?"":"disabled")+'>'+(status.available?"CLAIM "+loginRewards[step-1]+" COINS":"CLAIMED TODAY")+'</button>';
+}
+function upgradeMarkup(kind){
+ const level=profile.upgrades[kind],spec=upgradeCatalog[kind],cost=spec.costs[level],maxed=level===spec.values.length-1,poor=profile.coins<cost;
+ return '<div class="upgradeBlock"><div><span>Permanent upgrade · '+level+' / '+(spec.values.length-1)+'</span><strong>'+abilityText(kind,spec.values[level])+(maxed?"":" → "+abilityText(kind,spec.values[level+1]))+'</strong></div><progress aria-label="Permanent upgrade level" value="'+level+'" max="'+(spec.values.length-1)+'"></progress><button data-go="upgrade-'+kind+'-'+level+'" '+(maxed||poor?"disabled":"")+'>'+(maxed?"Fully upgraded":poor?"Need "+numberLabel(cost-profile.coins)+" more coins":"Upgrade · "+numberLabel(cost)+" coins")+'</button></div>';
 }
 let page="",selection=profile.skin,trailSelection=profile.trail;
 function shopTabs(mode){
@@ -831,14 +970,17 @@ function shopTabs(mode){
 }
 function showPanel(tab){
  page=tab;
- const title={shop:"Locker",trails:"Neon Trails",powers:"Power-ups",tasks:"Challenges",levels:"Levels"}[tab];
+ const title={shop:"Locker",trails:"Neon Trails",powers:"Power-ups",tasks:"Challenges",levels:"Levels",profile:"Your Profile",achievements:"Your Profile",rewards:"Daily Rewards"}[tab];
  if(!title)return;
  let content='<div class="panel"><div class="top"><button data-go="back">‹ Back</button><strong>◉ '+numberLabel(profile.coins)+'</strong></div><h2>'+title+'</h2>';
  if(tab==="shop"){
-  const [name,cost]=catalog[selection],owned=profile.owned.includes(selection);
-  const disabled=profile.skin===selection||(!owned&&profile.coins<cost);
-  content+=shopTabs(tab)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+(owned?(profile.skin===selection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
-  content+='<div class="tiles">'+catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':'◉ '+numberLabel(price))+'</small></button>').join("")+'</div>';
+  const [name,cost]=catalog[selection],owned=profile.owned.includes(selection),exclusive=cost===null;
+  const disabled=profile.skin===selection||(!owned&&(exclusive||profile.coins<cost));
+  const verb=owned?(profile.skin===selection?"Equipped":"Equip "+name):exclusive?"Achievement locked":disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins";
+  content+=shopTabs(tab)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+verb+'</button>';
+  if(exclusive&&!owned){const a=achievements.find(a=>a.skin===selection);content+='<p class="lockedHint">'+a.description+' · '+Math.min(a.goal,a.progress(profile))+' / '+a.goal+'</p>';}
+  const tiles=catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected ':'')+(price===null&&!profile.owned.includes(i)?'locked':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':price===null?'Achievement':'◉ '+numberLabel(price))+'</small></button>');
+  content+='<div class="tiles">'+tiles.slice(0,16).join("")+'</div><h3 class="sectionTitle">Achievement exclusives</h3><div class="tiles">'+tiles.slice(16).join("")+'</div><button class="wide" data-go="achievements">VIEW ACHIEVEMENTS</button>';
  }else if(tab==="trails"){
   const [name,cost]=trailCatalog[trailSelection],owned=profile.ownedTrails.includes(trailSelection);
   const disabled=profile.trail===trailSelection||(!owned&&profile.coins<cost);
@@ -849,7 +991,7 @@ function showPanel(tab){
   for(const [kind,item] of Object.entries(powerCatalog)){
    if(!Number.isSafeInteger(item.price)||item.price<=0)continue;
    const stock=profile.stock[kind],full=stock>=MAX_STOCK,poor=profile.coins<item.price;
-   content+='<div class="powerCard" style="--ink:'+item.color+'"><div class="symbol">'+item.symbol+'</div><div><h3>'+item.name+'</h3><p>'+item.desc+'</p><div class="stock">'+stock+' / '+MAX_STOCK+' stored</div></div><button data-go="power-'+kind+'" '+(full||poor?'disabled':'')+'>'+(full?'Inventory full':poor?'Need '+(item.price-profile.coins)+' more coins':'Buy · '+item.price+' coins')+'</button></div>';
+   content+='<div class="powerCard" style="--ink:'+item.color+'"><div class="symbol">'+item.symbol+'</div><div><h3>'+item.name+'</h3><p>'+upgradedDescription(kind)+'</p><div class="stock">'+stock+' / '+MAX_STOCK+' stored</div></div><button data-go="power-'+kind+'" '+(full||poor?'disabled':'')+'>'+(full?'Inventory full':poor?'Need '+numberLabel(item.price-profile.coins)+' more coins':'Buy · '+item.price+' coins')+'</button>'+upgradeMarkup(kind)+'</div>';
   }
  }else if(tab==="levels"){
   content+='<p class="mini">'+profile.clearedLevels+' / '+levels.length+' completed · Clear every wave to unlock the next level. A first clear earns the listed coins.</p><div class="levelList">';
@@ -857,6 +999,12 @@ function showPanel(tab){
    const done=i<profile.clearedLevels,open=levelUnlocked(i);
    return '<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+l.name+'</strong><small>'+l.route.length+' waves · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
   }).join("")+'</div><p class="mini">Hyperdrive clears the screen, but any unfinished waves return after landing.</p>';
+ }else if(tab==="profile"){
+  content+=profileTabs(tab)+statsMarkup();
+ }else if(tab==="achievements"){
+  content+=profileTabs(tab)+achievementsMarkup();
+ }else if(tab==="rewards"){
+  content+=loginMarkup();
  }else{
   content+=challengeMarkup();
  }
@@ -864,6 +1012,7 @@ function showPanel(tab){
  overlay.scrollTop=0;
  if(tab==="shop")catalog.forEach((_,i)=>{const icon=document.getElementById("look"+i);if(icon)drawAvatar(icon.getContext("2d"),50,44,i,2.35)});
  if(tab==="trails")trailCatalog.forEach((item,i)=>{const icon=document.getElementById("trailLook"+i);if(icon)drawTrailPreview(icon.getContext("2d"),item)});
+ if(tab==="achievements")achievements.forEach(a=>{const icon=document.getElementById("achievementLook"+a.skin);if(icon)drawAvatar(icon.getContext("2d"),50,44,a.skin,2.35)});
 }
 function showHome(){
  page="";state="menu";levelRun=null;celebration=null;obstacles=[];loot=[];sparks=[];particles=[];popups=[];updateRunTools();
@@ -882,7 +1031,7 @@ overlay.addEventListener("click",e=>{
   return;
  }
  if(action==="back"||action==="home"){showHome();return}
- if(action==="shop"||action==="trails"||action==="tasks"||action==="powers"||action==="levels"){if(action==="shop")selection=profile.skin;if(action==="trails")trailSelection=profile.trail;showPanel(action);return}
+ if(["shop","trails","tasks","powers","levels","profile","achievements","rewards"].includes(action)){if(action==="shop")selection=profile.skin;if(action==="trails")trailSelection=profile.trail;showPanel(action);return}
  if(action.startsWith("level-")&&page==="levels"){startLevel(Number(action.slice(6)));return}
  if(action==="next-level"&&state==="complete"&&levelRun){startLevel(levelRun.index+1);return}
  if(action.startsWith("pick")&&page==="shop"){
@@ -891,7 +1040,12 @@ overlay.addEventListener("click",e=>{
  if(action.startsWith("trail-")&&page==="trails"){const i=Number(action.slice(6));if(trailCatalog[i]){trailSelection=i;showPanel("trails")}}
  if(action==="buy-trail"&&page==="trails"){equipTrail(trailSelection);showPanel("trails")}
  if(action==="buy"&&page==="shop"){equip(selection);showPanel("shop")}
- if(action.startsWith("power-")&&page==="powers"){buyPower(action.slice(6));showPanel("powers")}
+ if(action.startsWith("power-")&&page==="powers"){const scroll=overlay.scrollTop;buyPower(action.slice(6));showPanel("powers");overlay.scrollTop=scroll;}
+ if(page==="powers"){
+  const match=/^upgrade-(boost|magnet|shield|doubleCoins|doubleScore)-(\d+)$/.exec(action);
+  if(match){const scroll=overlay.scrollTop;buyUpgrade(match[1],Number(match[2]));showPanel("powers");overlay.scrollTop=scroll;}
+ }
+ if(page==="rewards"&&action.startsWith("claim-login-")){claimLogin(action.slice(12));showPanel("rewards");}
  if(page==="tasks"){
   const normal=/^claim-normal-(\d+)-(\d+)$/.exec(action),daily=/^claim-daily-(\d{4}-\d{2}-\d{2})-(\d+)$/.exec(action);
   if(normal||daily){
@@ -904,9 +1058,11 @@ overlay.addEventListener("click",e=>{
 });
 const homeTemplate=overlay.innerHTML;
 const homeNav=document.getElementById("homeNav");if(homeNav)homeNav.innerHTML=navMarkup();
+let observedProgressDay=currentChallengeDay();
 function refreshChallengeClock(){
- const changed=syncDaily();
- if(changed&&page==="tasks"&&state!=="playing"){const scroll=overlay.scrollTop;showPanel("tasks");overlay.scrollTop=scroll;}
+ const nowDay=currentChallengeDay(),newDay=nowDay!==observedProgressDay;observedProgressDay=nowDay;
+ const changed=syncDaily()||newDay;
+ if(changed&&["tasks","rewards"].includes(page)&&state!=="playing"){const scroll=overlay.scrollTop;showPanel(page);overlay.scrollTop=scroll;}
  else if(changed&&state==="menu"&&!page){const nav=document.getElementById("homeNav");if(nav)nav.innerHTML=navMarkup();}
  const timer=document.getElementById("dailyCountdown");if(timer)timer.textContent=resetCountdown();
 }
@@ -918,7 +1074,7 @@ function resetGame(levelIndex=null) {
   levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0,finishY:null,finishCrossed:false};
   celebration=null;
   levelRng=null;
-  resetLoot();page="";
+  resetLoot();page="";runStartXP=profile.xp;runStartRank=playerRank(profile.xp).level;runFinalised=false;runUnlocks=[];
   player = {
     xRatio: 0.5,
     targetXRatio: 0.5,
@@ -1405,7 +1561,7 @@ function completeLevel(){
  if(state!=="playing"||!levelRun||!levelRun.finishCrossed||levelRun.cleared!==levels[levelRun.index].route.length)return false;
  const i=levelRun.index,l=levels[i],first=i===profile.clearedLevels;
  if(first){profile.clearedLevels++;profile.coins+=l.reward;}
- profile.levelBest[i]=Math.max(profile.levelBest[i],Math.floor(score));challengeRunEnded(true);recordRun();
+ profile.levelBest[i]=Math.max(profile.levelBest[i],Math.floor(score));challengeRunEnded(true);progressionRunEnded(true,first);recordRun();
  state="celebrating";page="result";clearMovementInput();updateRunTools();
  celebration={time:0,index:i,first};
  return true;
@@ -1414,13 +1570,13 @@ function showLevelResult(){
  if(state!=="celebrating"||!celebration)return false;
  const {index:i,first}=celebration,l=levels[i];
  state="complete";celebration=null;
- overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="description">'+l.route.length+' / '+l.route.length+' waves cleared<br><span style="font-size:36px;color:#70eaff;font-weight:bold">'+Math.floor(score)+'</span><br>'+runCoins+' collected coins'+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div><div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+navMarkup()+'</div>';
+ overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="description">'+l.route.length+' / '+l.route.length+' waves cleared<br><span style="font-size:36px;color:#70eaff;font-weight:bold">'+Math.floor(score)+'</span><br>'+runCoins+' collected coins'+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+navMarkup()+'</div>';
  overlay.classList.remove("hidden");overlay.scrollTop=0;
  document.getElementById("restartButton").addEventListener("click",retryRun);return true;
 }
 function gameOver() {
   if(state!=="playing")return;
-  challengeRunEnded();recordRun();
+  challengeRunEnded();progressionRunEnded();recordRun();
   state = "over";page="result";
   clearMovementInput();updateRunTools();
 
@@ -1441,6 +1597,7 @@ function gameOver() {
         <br><br>
         ${l?levelRun.cleared+" / "+l.route.length+" waves cleared":"BEST: "+best}<br>${Math.floor(metres)} m · +${runCoins} coins
       </div>
+      ${runProgressSummary()}
       <div class="resultActions"><button id="restartButton">TRY AGAIN</button>${l?'<button class="secondary" data-go="levels">LEVEL SELECT</button>':''}<button class="secondary" data-go="home">HOME</button></div>
       ${navMarkup()}
     </div>
@@ -1570,7 +1727,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     const dy = Math.abs(s.y - player.y);
 
     if (dx < 25 && dy < 25) {
-      const sparkPoints=50*scoreFactor();score += sparkPoints;challengeEvent("sparks");
+      const sparkPoints=50*scoreFactor();score += sparkPoints;addStat("sparks");grantXP(3);challengeEvent("sparks",1,false);saveProfile();
       addParticles(laneX(s.lane), s.y, "#62eaff", 18);
       popups.push({
         text: "SPARK +"+sparkPoints,
@@ -1785,7 +1942,7 @@ function drawHUD() {
   }
   if(shield>0){
     ctx.strokeStyle="#72d6ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(playerX(),player.y,20,0,Math.PI*2);ctx.stroke();
-    ctx.strokeStyle="#c5f0ff";ctx.beginPath();ctx.arc(playerX(),player.y,24,-Math.PI/2,-Math.PI/2+Math.PI*2*shield/10);ctx.stroke();
+    ctx.strokeStyle="#c5f0ff";ctx.beginPath();ctx.arc(playerX(),player.y,24,-Math.PI/2,-Math.PI/2+Math.PI*2*shield/powerValue("shield"));ctx.stroke();
   }
   if(burst>0){ctx.strokeStyle="rgba(121,250,255,"+burst+")";ctx.lineWidth=3;ctx.beginPath();ctx.arc(playerX(),player.y,20+(.7-burst)*180,0,Math.PI*2);ctx.stroke()}
 
