@@ -456,7 +456,7 @@ function renderRunBest(){
  runBestNode.classList.toggle("hidden",!show);
  if(!show)return;
  const value=String(visiblePersonalBest());if(runBestValue.textContent!==value)runBestValue.textContent=value;
- runBestNode.classList.toggle("recordActive",runRecordBroken&&runRecordBase>0);
+ runBestNode.classList.toggle("recordActive",runRecordBroken&&runRecordBase>0&&Math.floor(score)>=best);
 }
 function renderRunMilestone(){
  if(!milestoneToast)return;
@@ -468,7 +468,7 @@ function beginRunMilestone(event){
   milestoneToast.classList.toggle("rankMilestone",event.kind==="rank");
   document.getElementById("milestoneIcon").textContent=event.kind==="record"?"★":"⬡";
   document.getElementById("milestoneTitle").textContent=event.kind==="record"?"NEW PERSONAL BEST":"PLAYER LEVEL UP";
-  document.getElementById("milestoneDetail").textContent=event.kind==="record"?numberLabel(event.score)+" points":"Level "+event.level+" · "+event.rank;
+  document.getElementById("milestoneDetail").textContent=event.kind==="record"?"Your best score updates live":"Level "+event.level+" · "+event.rank;
   milestoneToast.classList.remove("milestoneIn");
   if(!settings.reducedMotion){void milestoneToast.offsetWidth;milestoneToast.classList.add("milestoneIn");}
  }
@@ -652,26 +652,64 @@ let best = 0,runRecordBase=0,runRecordBroken=false,lastSavedBest=0,recordSaveAge
 function visiblePersonalBest(current=Math.floor(score)){
  return levelRun?best:Math.max(best,current);
 }
+// Keep the same save key so existing players retain their records.
+const BEST_KEY="afterimageWeaveBest";
+function readStoredPersonalBest(){
+ try{
+  const n=Number(localStorage.getItem(BEST_KEY));
+  return Number.isSafeInteger(n)&&n>=0?n:0;
+ }catch{return null}
+}
+function mergeStoredPersonalBest(stored=readStoredPersonalBest()){
+ if(stored===null)return;
+ if(stored>best){
+  best=stored;
+  if(!runRecordBroken)runRecordBase=Math.max(runRecordBase,stored);
+ }
+ lastSavedBest=stored;
+}
 function flushPersonalBest(){
+ // Never let an older tab or a restarted run overwrite a higher saved record.
+ mergeStoredPersonalBest();
+ if((state==="playing"||state==="paused")&&!levelRun)best=visiblePersonalBest();
  if(best===lastSavedBest)return;
- try{localStorage.setItem("afterimageWeaveBest",String(best));lastSavedBest=best;}catch{}
+ try{localStorage.setItem(BEST_KEY,String(best));lastSavedBest=best;}catch{}
 }
 function updateLiveRecord(dt=0,celebrate=true){
  if(state!=="playing"||levelRun)return;
  recordSaveAge+=dt;
  const current=Math.floor(score);
+ // Reconcile storage before awarding a first record in this run.
+ if(current>best&&!runRecordBroken)mergeStoredPersonalBest();
  if(current>best){
   best=current;
   if(!runRecordBroken&&current>runRecordBase){
    runRecordBroken=true;
-   if(runRecordBase>0&&celebrate)queueRunMilestone({kind:"record",score:current});
+   if(runRecordBase>0&&celebrate)queueRunMilestone({kind:"record"});
    flushPersonalBest();recordSaveAge=0;
   }
  }
- if(recordSaveAge>=1.5){flushPersonalBest();recordSaveAge=0;}
+ if(recordSaveAge>=.5){
+  if(best!==lastSavedBest)flushPersonalBest();
+  recordSaveAge=0;
+ }
  renderRunBest();
 }
-window.addEventListener?.("pagehide",flushPersonalBest);
+function persistLivePersonalBest(){
+ updateLiveRecord(0,false);flushPersonalBest();
+}
+function refreshPersonalBest(){
+ mergeStoredPersonalBest();renderRunBest();
+ const label=document.getElementById("menuBest");
+ if(label)label.textContent="ENDLESS BEST: "+best;
+}
+window.addEventListener?.("pagehide",persistLivePersonalBest);
+window.addEventListener?.("storage",event=>{
+ if(event.key===BEST_KEY)refreshPersonalBest();
+});
+document.addEventListener?.("visibilitychange",()=>{
+ if(document.hidden)persistLivePersonalBest();else refreshPersonalBest();
+});
 let weave = 0, bestWeave = 0, lastSide = 0;
 const WEAVE_COIN_BONUS=5,WEAVE_SCORE_BONUS=100,STARTER_DISTANCE=100,STARTER_COIN_BONUS=40;
 const weaveTitles=["","CLOSE CALL","DOUBLE WEAVE","PRECISION","HIGH VOLTAGE","NOVA STREAK"];
@@ -712,9 +750,7 @@ let popups = [];
 let stars = [];
 
 try {
-  const savedBest=Number(localStorage.getItem("afterimageWeaveBest"));
-  best=Number.isSafeInteger(savedBest)&&savedBest>=0?savedBest:0;
-  lastSavedBest=best;
+  best=readStoredPersonalBest()??0;lastSavedBest=best;
 } catch (e) {}
 
 menuBest.textContent = "ENDLESS BEST: " + best;
@@ -2173,7 +2209,7 @@ function gameOver(collision=false) {
   challengeRunEnded();progressionRunEnded();recordRun();
   state = "over";page="result";
   clearMovementInput();updateRunTools();syncGameAudio();
-  const newBest=!levelRun&&runRecordBroken;
+  const newBest=!levelRun&&runRecordBroken&&Math.floor(score)>=best;
   if(collision){playCue("impact");tactile("impact");if(!settings.reducedMotion){deathFx={x:playerX(),y:player.y,life:.65};overlay.classList.add("impactReveal");}}
   pulseRings=[];powerFlashes=[];coinFlights=[];if(!deathFx){particles=[];popups=[];}
 
@@ -2547,10 +2583,15 @@ function drawHUD() {
   ctx.font = "11px Arial";
   if(!levelRun){
     const displayBest=visiblePersonalBest(frameScore);
-    if(runRecordBase>0&&frameScore>runRecordBase&&frameScore>=best){
-      ctx.fillStyle="#ffe098";ctx.font="bold 12px Arial";
-    }
-    ctx.fillText("BEST "+displayBest,W-22,42);
+    const recordNow=runRecordBase>0&&frameScore>runRecordBase&&frameScore>=best;
+    ctx.fillStyle=recordNow?"#ffe098":"#ffffff";
+    ctx.font="bold 19px Arial";
+    // Match the live SCORE readout, and keep the number readable over hazards.
+    ctx.strokeStyle="rgba(3,6,12,0.9)";ctx.lineWidth=3;ctx.lineJoin="round";
+    ctx.strokeText(displayBest,W-22,42);ctx.fillText(displayBest,W-22,42);
+    ctx.fillStyle=recordNow?"#ffe098":"rgba(150,190,210,0.85)";
+    ctx.font="10px Arial";
+    ctx.strokeText("BEST SCORE",W-22,57);ctx.fillText("BEST SCORE",W-22,57);
   }else{
     ctx.fillText("LEVEL "+(levelRun.index+1), W - 22, 42);
     const n=levels[levelRun.index].route.length;
@@ -2562,9 +2603,9 @@ function drawHUD() {
   if (weave) {
     ctx.fillStyle = weave===5?"#ffe098":"#70eaff";
     ctx.font = "bold 13px Arial";
-    ctx.fillText(weave===5?"NOVA STREAK ×5":"WEAVE ×"+weave, W-22, levelRun?74:63);
+    ctx.fillText(weave===5?"NOVA STREAK ×5":"WEAVE ×"+weave, W-22, 74);
     ctx.font = "11px Arial";
-    ctx.fillText(lastSide > 0 ? "NEXT  ← LEFT" : "NEXT  RIGHT →", W-22, levelRun?87:80);
+    ctx.fillText(lastSide > 0 ? "NEXT  ← LEFT" : "NEXT  RIGHT →", W-22, 87);
   }
   ctx.restore();
 }
