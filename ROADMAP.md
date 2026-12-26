@@ -266,3 +266,9 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Boost adds its advertised value to the live score (350 base, 500 maximum), with smooth progress, same hidden distance and coin flow. 2× Score applies while active; paused or cancelled boosts cannot earn untraversed points. No boost in campaign.
 - [x] Tests: 695 premium polish, 240 progression, 491 daily, 186 toolbar, 231 campaign traversal, 103 each in the sandbox and 100-point test pages. Simulated browser checks passed; iPhone retest pending.
 - [ ] Founder approval before merging to main.
+
+## NOVA STREAK release — founder approved direct main update
+- [x] Single central live score, persistent best, point-awarding Hyperdrive, 50 progressive levels, rebrand, additional characters and trails.
+- [x] Added Tennis Ball (1,500 coins), Baseball (1,900), Fire Trail (15,000), Snow Trail (18,000). New catalog IDs append only; no existing purchase or equipped selection changes.
+- [x] Automated checks: 736 premium polish, 240 progression, 491 daily, 186 toolbar and 231 campaign traversal assertions. Founder explicitly approved release without a separate private test; new cosmetics still need physical-device observation during ordinary play.
+- [x] Pre-release main backup branch retained.
