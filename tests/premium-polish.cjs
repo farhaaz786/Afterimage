@@ -130,4 +130,25 @@ r('startGame();profile.xp=xpThreshold(50);grantXP(9999)');eq(r('playerRank(profi
 b=boot("2026-12-26T09:00:00Z",null,new Map([["afterimageWeaveBest","5"]]),true);r=b.run;r('startGame();score=6;updateLiveRecord(.1)');ck(!b.ids.milestoneToast.classes.has("milestoneIn"));ck(!b.ids.milestoneToast.classes.has("hidden"));
 for(const k of ["recordCelebration","rankCelebration"])ck(typeof assets[k]==="string"&&assets[k].startsWith("data:audio/mpeg;base64,")&&assets[k].length>1000);
 ck(assets.recordCelebration!==assets.rankCelebration);
+// The visible canvas BEST must match SCORE from the same frame on every retry,
+ // independently of CSS/DOM painting, including near-miss jumps and 2x scoring.
+b=boot("2026-12-26T09:00:00Z",null,new Map([["afterimageWeaveBest","10"]]));r=b.run;
+r('let calls=[],heard=[];ctx.fillText=(value,x,y)=>calls.push([String(value),x,y]);playCue=k=>heard.push(k);startGame()');
+function hud(){r('calls=[];drawHUD()');return r('calls.filter(c=>c[2]===42&&c[1]===W-22).map(c=>c[0])')[0]}
+eq(hud(),"BEST 10");
+for(let attempt=1;attempt<=5;attempt++){
+ const target=r('best')+3;
+ r('score='+target+';updateLiveRecord(.04)');
+ eq(hud(),"BEST "+target);eq(b.ids.runBestValue.textContent,String(target));eq(r('best'),target);
+ r('score='+String(target+4)+';updateLiveRecord(.04)');
+ eq(hud(),"BEST "+(target+4));
+ r('gameOver();retryRun()');
+ eq(hud(),"BEST "+(target+4));eq(r('score'),0);eq(r('runRecordBase'),target+4);
+}
+eq(r('heard.filter(k=>k==="record").length'),5);
+// Rendering is guaranteed even before the separate persistence/UI pass.
+r('score=best+51');eq(hud(),"BEST "+r('Math.floor(score)'));r('updateLiveRecord(0)');
+r('pauseGame();resumeGame()');eq(hud(),"BEST "+r('best'));
+r('gameOver();showHome();startGame();spawnTimer=Infinity;sparkTimer=Infinity;score=best-1;update(.3)');eq(hud(),"BEST "+r('Math.floor(score)'));
+r('gameOver();startLevel(0);score=999999;updateLiveRecord(.04)');eq(hud(),"LEVEL 1");ck(r('best<999999'));
 console.log(count+' premium polish assertions passed.');
