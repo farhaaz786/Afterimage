@@ -2,7 +2,7 @@ const test=require("node:test"),assert=require("node:assert/strict");
 const {boot}=require("./helpers/game-fixture.cjs");
 test("curved trail and separate coin stay inside finger bounds",()=>{
  const g=boot();g.setup();g.run("addTrail();draw()");
- assert.ok(g.run("loot.length>=7&&loot.length<=10&&loot.every(d=>d.x>=.2&&d.x<=.8)"));
+ assert.ok(g.run("loot.length>=7&&loot.length<=10&&loot.every(d=>d.x>=PLAY_LEFT&&d.x<=PLAY_RIGHT)"));
  assert.ok(g.run("Math.abs(loot[0].x-loot.at(-1).x)>.05"));
  assert.ok(g.run("loot.at(-2).y-loot.at(-1).y===38"));
  const count=g.run("loot.length");g.run("addSingleCoin()");assert.equal(g.run("loot.length"),count+1);

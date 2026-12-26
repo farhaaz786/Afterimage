@@ -45,7 +45,7 @@ function boot(saved = {}) {
       releasePointerCapture(id) { captures.delete(id); }
     };
   }
-  const els = Object.fromEntries(["game","overlay","startButton","menuBest","restartButton","homeNav","runTools","useBoost","useMagnet","useShield","useRush","pauseButton"].map(id => [id,makeElement(id)]));
+  const els = Object.fromEntries(["game","overlay","startButton","menuBest","restartButton","homeNav","runTools","useBoost","useMagnet","useShield","useRush","useDoubleCoins","useDoubleScore","pauseButton"].map(id => [id,makeElement(id)]));
   win.addEventListener = (type, callback) => listeners.set("window:" + type, callback);
   const sandbox = vm.createContext({
     document: { getElementById: id => els[id] },

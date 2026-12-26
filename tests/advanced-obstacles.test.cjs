@@ -171,7 +171,7 @@ test("seeded varied runs include every obstacle early and preserve later easy wa
 test("individual hazards use continuous horizontal spawn positions",()=>{
   const g=boot();g.setup();
   g.run("Math.random=()=>.37;spawnPattern('triangle');spawnPattern('spinner');spawnPattern('twister')");
-  const expected=390*(.2+.37*.6);
+  const expected=g.run("W*corridorX(.37)");
   assert.ok(g.run("obstacles.every(o=>Math.abs(obstacleX(o)-"+expected+")<1e-8)"));
   assert.ok(Math.abs(expected-195)>10);
 });

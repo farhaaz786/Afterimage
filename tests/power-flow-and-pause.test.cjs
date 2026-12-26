@@ -22,7 +22,7 @@ test("shield protects against every hazard type for ten gameplay seconds, then n
 test("Coin Rush is exactly 15 gameplay seconds: no hazards, reachable coins, fair resume",()=>{
  const g=boot();g.setup();g.run("spawnPattern('trigate');spawnTimer=0;collectDrop({kind:'rush'});draw()");
  assert.equal(g.run("coinRush"),15);assert.equal(g.run("obstacles.length"),0);
- assert.ok(g.run("loot.length>=30&&loot.every(d=>d.x>=.2&&d.x<=.8)"));
+ assert.ok(g.run("loot.length>=30&&loot.every(d=>d.x>=PLAY_LEFT&&d.x<=PLAY_RIGHT)"));
  g.run("loot.push({kind:'coin',x:.5,y:player.y});update(.02)");
  assert.ok(g.run("runCoins>0"));
  g.run("update(14.5)");
@@ -37,7 +37,7 @@ test("Coin Rush is exactly 15 gameplay seconds: no hazards, reachable coins, fai
 test("boost generates a steerable flow of twenty gold coins, not free coins at activation",()=>{
  const g=boot();g.setup();g.run("collectDrop({kind:'boost'})");
  assert.equal(g.run("loot.length"),20);assert.equal(g.run("runCoins"),0);
- assert.ok(g.run("loot.every(d=>d.x>=.2&&d.x<=.8)&&new Set(loot.map(d=>d.x)).size>10"));
+ assert.ok(g.run("loot.every(d=>d.x>=PLAY_LEFT&&d.x<=PLAY_RIGHT)&&new Set(loot.map(d=>d.x)).size>10"));
  g.run("for(let i=0;i<141;i++){const nearest=loot.filter(d=>d.y<player.y+20).sort((a,b)=>b.y-a.y)[0];if(nearest)player.targetXRatio=nearest.x;update(1/60)}");
  assert.equal(g.run("jet"),null);assert.equal(g.run("metres"),350);
  assert.ok(g.run("runCoins>=12&&runCoins<=20"),g.run("runCoins"));

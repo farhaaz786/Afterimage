@@ -26,13 +26,13 @@ test("tracks finger at non-lane positions, smoothly and without moving verticall
 });
 test("mouse drag, corridor bounds and no hover movement after release",()=>{
   const g=boot();g.setup();g.pointer("pointerdown",1,1,{pointerType:"mouse"});
-  g.advance(1);assert.ok(Math.abs(g.run("player.xRatio")-.2)<.00001);
+  g.advance(1);assert.ok(Math.abs(g.run("playerX()")-13)<.001);
   g.pointer("pointermove",390,1,{pointerType:"mouse"});g.advance(1);
-  assert.equal(g.run("player.targetXRatio"),.8);
-  assert.ok(Math.abs(g.run("player.xRatio")-.8)<.00001);
+  assert.equal(g.run("player.targetXRatio"),g.run("PLAY_RIGHT"));
+  assert.ok(Math.abs(g.run("playerX()")-(390-13))<.001);
   g.pointer("pointerup",390,1,{pointerType:"mouse"});
   g.pointer("pointermove",100,1,{pointerType:"mouse"});
-  assert.equal(g.run("player.targetXRatio"),.8);
+  assert.equal(g.run("player.targetXRatio"),g.run("PLAY_RIGHT"));
 });
 test("additional touch is ignored and cancel releases the active pointer",()=>{
   const g=boot();g.setup();g.pointer("pointerdown",234);
@@ -80,8 +80,8 @@ test("single spinners fall diagonally and bounce from the first wave",()=>{
   // Isolate the single spinner irrespective of the randomized wave selector.
   g.run("obstacles=[];spawnSpinner();obstacles[0].x=W*.7;obstacles[0].vx=110;update(1/60)");
   assert.ok(g.run("obstacles[0].x")>390*.7&&g.run("obstacles[0].y")>-35);
-  g.run("obstacles[0].x=W*.8-.1;update(1/60)");
-  assert.ok(g.run("obstacles[0].x")<=390*.8 && g.run("obstacles[0].x")>390*.8-2);
+  g.run("obstacles[0].x=W*PLAY_RIGHT-.1;update(1/60)");
+  assert.ok(g.run("obstacles[0].x")<=377 && g.run("obstacles[0].x")>375);
   assert.ok(g.run("obstacles[0].vx")<0);
 });
 test("personal best is saved and restored",()=>{

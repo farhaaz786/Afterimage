@@ -101,7 +101,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .shopAction{margin:0 0 12px}.tile{min-height:94px;font-size:12px;line-height:1.25}.tile canvas{width:62px;height:52px}.levelList{display:grid;gap:8px;text-align:left}
 .levelRow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;text-align:left;letter-spacing:0;padding:13px 12px;border-radius:12px;background:#0b182a;color:#d7f7ff;border:1px solid #243b53;box-shadow:none;width:100%}.levelRow:not(:disabled){border-color:#3b7085}.levelRow:disabled{opacity:.5}.levelRow .levelNo{font-size:19px;color:#81eaff}.levelRow .levelStatus{font-size:12px;color:#8fdcce}.levelRow strong{font-size:14px}.levelRow small{color:#9cabbe;font-size:12px;line-height:1.35}
 .powerCard{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:12px;text-align:left;padding:16px;background:#101e30;border:1px solid #2c465b;border-radius:14px;margin:12px 0}.powerCard .symbol{font-size:30px;font-weight:bold;text-align:center;color:var(--ink)}.powerCard h3{font-size:17px;margin:0 0 5px}.powerCard p{color:#abc2d1;font-size:13px;margin:0;line-height:1.5}.powerCard button{grid-column:1/-1;padding:12px 8px;color:#091320;background:#8feaff;box-shadow:none;font-size:14px}.powerCard .stock{font-size:12px;color:#ffd96b}
-#runTools{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(94vw,330px);gap:6px;z-index:2;pointer-events:none}
+#runTools{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(94vw,360px);gap:6px;z-index:2;pointer-events:none}
 #runTools.pickup-only-rush{grid-template-columns:repeat(3,minmax(0,1fr));width:min(94vw,360px)}
 #runTools button{pointer-events:auto;color:#d9faff;background:#081827d9;border:1px solid #416278;padding:8px 6px;min-width:0;min-height:44px;box-shadow:none;font-size:12px;letter-spacing:0;touch-action:manipulation}#runTools button:not(:disabled){border-color:#7beed5}#runTools button:disabled{opacity:.4;pointer-events:none}
 #pauseButton{position:fixed;top:70px;left:max(10px,env(safe-area-inset-left));z-index:3;width:44px;height:44px;padding:0;background:#081827d9;color:#d9faff;border:1px solid #416278;box-shadow:none;font-size:19px;letter-spacing:0;touch-action:manipulation}
@@ -133,6 +133,8 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
   <button id="useMagnet" aria-label="Activate stored coin magnet">M Magnet · 0</button>
   <button id="useShield" aria-label="Activate stored shield">S Shield · 0</button>
   <button id="useRush" aria-label="Activate stored coin rush">C Rush · 0</button>
+  <button id="useDoubleCoins" aria-label="Activate double coins">2× Coins · 0</button>
+  <button id="useDoubleScore" aria-label="Activate double score">2× Score · 0</button>
 </div>
 <button id="pauseButton" class="hidden" aria-label="Pause game">Ⅱ</button>
 <script>
@@ -142,17 +144,22 @@ const overlay = document.getElementById("overlay");
 const startButton = document.getElementById("startButton");
 const menuBest = document.getElementById("menuBest");
 const runTools = document.getElementById("runTools");
-const runPowerButtons={boost:document.getElementById("useBoost"),magnet:document.getElementById("useMagnet"),shield:document.getElementById("useShield"),rush:document.getElementById("useRush")};
+const runPowerButtons={boost:document.getElementById("useBoost"),magnet:document.getElementById("useMagnet"),shield:document.getElementById("useShield"),rush:document.getElementById("useRush"),doubleCoins:document.getElementById("useDoubleCoins"),doubleScore:document.getElementById("useDoubleScore")};
 const pauseButton=document.getElementById("pauseButton");
 
 let W = 0;
 let H = 0;
 let DPR = 1;
+// Keep only the character radius plus 2 CSS pixels of edge clearance.
+const EDGE_PADDING = 13;
+let PLAY_LEFT = .2, PLAY_RIGHT = .8;
 
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = window.innerWidth;
   H = window.innerHeight;
+  PLAY_LEFT = Math.min(.5,EDGE_PADDING/Math.max(W,1));
+  PLAY_RIGHT = 1-PLAY_LEFT;
   canvas.width = Math.round(W * DPR);
   canvas.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -162,9 +169,8 @@ resize();
 
 const laneX = lane => W * (0.2 + lane * 0.3);
 
-// Keep the original play corridor, but allow any position inside it.
-const PLAY_LEFT = 0.2;
-const PLAY_RIGHT = 0.8;
+// Full-width movement, including on phones of different sizes.
+const corridorX = t => PLAY_LEFT + (PLAY_RIGHT-PLAY_LEFT)*t;
 const KEY_SPEED = 1.0; // Screen widths per second.
 const MAX_MOVE_SPEED = 900; // CSS pixels per second; limit sudden jumps.
 const BASE_FALL_SPEED = 275;
@@ -198,10 +204,10 @@ function awardPass(o) {
   weave = side === -lastSide ? Math.min(5, weave + 1) : 1;
   lastSide = side;
   bestWeave = Math.max(bestWeave, weave);
-  const bonus = 25 * weave;
+  const bonus = 25 * weave * scoreFactor();
   score += bonus;
   const x = Math.max(82, Math.min(W-82,playerX()));
-  popups.push({text: weave === 1 ? "CLOSE CALL +25" : "WEAVE ×" + weave + "  +" + bonus,
+  popups.push({text: weave === 1 ? "CLOSE CALL +"+bonus : "WEAVE ×" + weave + "  +" + bonus,
     x, y:player.y - 42, life:.8});
   addParticles(playerX(),player.y,"#70eaff",7);
 }
@@ -229,11 +235,25 @@ const catalog = [
  ["Cyber Manta",4200,"#65b9ff","manta"],["Nebula Crown",5000,"#e9a1ff","crown"],
  ["Starship Rocket",7500,"#ffc664","rocket"]
 ];
+// Cosmetic-only trails, selected independently of the character.
+const trailCatalog=[
+ ["No Trail",0,[]],
+ ["Ion Stream",300,["#70eaff"]],
+ ["Ember Stream",600,["#ff7650"]],
+ ["Toxic Surge",1000,["#95ff54"]],
+ ["Void Trace",1600,["#b87bff"]],
+ ["Plasma Arc",2400,["#529bff","#c2e5ff"]],
+ ["Solar Flare",3500,["#ffd568","#ff8848","#ff5368"]],
+ ["Aurora Veil",5000,["#70f5ba","#61dbff","#a47bff"]],
+ ["Prismatic Nova",9000,["#f4e8ff","#ff7cce","#a28bff","#65dfff","#9cffaa","#ffd776"]]
+];
 const powerCatalog={
  boost:{name:"Hyperdrive",short:"Boost",tag:"350 m",symbol:"↑",color:"#91ffa4",price:350,desc:"Fly 350 m and steer along a flowing coin trail."},
  magnet:{name:"Coin Magnet",short:"Magnet",tag:"MAGNET",symbol:"M",color:"#ff9dea",price:200,desc:"Pull nearby coins toward you for 8 seconds."},
  shield:{name:"Shield",short:"Shield",tag:"10s SHIELD",symbol:"S",color:"#72d6ff",price:450,desc:"Become immune to every hazard for 10 seconds."},
- rush:{name:"Coin Rush",short:"Rush",tag:"15s RUSH",symbol:"C",color:"#ffd34e",price:null,desc:"Rare free pickup: 15 hazard-free seconds of flowing coins."}
+ rush:{name:"Coin Rush",short:"Rush",tag:"15s RUSH",symbol:"C",color:"#ffd34e",price:null,desc:"Rare free pickup: 15 hazard-free seconds of flowing coins."},
+ doubleCoins:{name:"2× Coin Booster",short:"Coins",tag:"2× COINS",symbol:"2×",color:"#ffcf6b",price:200,desc:"Double every collected coin for 30 seconds."},
+ doubleScore:{name:"2× Score Booster",short:"Score",tag:"2× SCORE",symbol:"2×",color:"#91c4ff",price:200,desc:"Double survival, spark and near-miss points for 30 seconds."}
 };
 const MAX_STOCK=9;
 // Authored, learnable finite routes. Every item is an actual wave to dodge.
@@ -285,7 +305,7 @@ const missions = [
 const walletKey="afterimage.progress.v1";
 let savedOK=true;
 function readProfile(){
- const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,owned:[0],skin:0,claimed:[],stock:{boost:0,magnet:0,shield:0,rush:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
+ const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,owned:[0],skin:0,ownedTrails:[0],trail:0,claimed:[],stock:{boost:0,magnet:0,shield:0,rush:0,doubleCoins:0,doubleScore:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
  try{
   const v=JSON.parse(localStorage.getItem(walletKey)||"null");
   if(!v)return p;
@@ -294,6 +314,8 @@ function readProfile(){
   for(const [k,list] of [["owned",catalog],["claimed",missions]])
    if(Array.isArray(v[k]))p[k]=[...new Set([...p[k],...v[k].filter(i=>Number.isInteger(i)&&list[i])])];
   if(p.owned.includes(v.skin))p.skin=v.skin;
+  if(Array.isArray(v.ownedTrails))p.ownedTrails=[...new Set([0,...v.ownedTrails.filter(i=>Number.isInteger(i)&&trailCatalog[i])])];
+  if(p.ownedTrails.includes(v.trail))p.trail=v.trail;
   if(Number.isSafeInteger(v.clearedLevels)&&v.clearedLevels>=0)p.clearedLevels=Math.min(levels.length,v.clearedLevels);
   if(Array.isArray(v.levelBest))for(let i=0;i<levels.length;i++)if(Number.isSafeInteger(v.levelBest[i])&&v.levelBest[i]>=0)p.levelBest[i]=v.levelBest[i];
   for(const kind of Object.keys(powerCatalog))if(Number.isSafeInteger(v.stock?.[kind])&&v.stock[kind]>=0)p.stock[kind]=Math.min(MAX_STOCK,v.stock[kind]);
@@ -314,6 +336,15 @@ function equip(i){
  }
  profile.skin=i;saveProfile();return true;
 }
+function equipTrail(i){
+ if(!Number.isInteger(i)||!trailCatalog[i])return false;
+ if(!profile.ownedTrails.includes(i)){
+  const cost=trailCatalog[i][1];
+  if(profile.coins<cost)return false;
+  profile.coins-=cost;profile.ownedTrails.push(i);
+ }
+ profile.trail=i;saveProfile();return true;
+}
 function buyPower(kind){
  if(!Object.hasOwn(powerCatalog,kind))return false;
  const cost=powerCatalog[kind].price;
@@ -325,7 +356,10 @@ function buyPower(kind){
 const atFinish=()=>!!levelRun&&levelRun.cleared===levels[levelRun.index].route.length;
 // One major effect at a time; magnet may overlap any active coin flow.
 function canActivate(kind){
- if(state!=="playing"||!Object.hasOwn(powerCatalog,kind)||jet||atFinish())return false;
+ if(state!=="playing"||!Object.hasOwn(powerCatalog,kind)||atFinish())return false;
+ if(kind==="doubleCoins")return doubleCoins<=0;
+ if(kind==="doubleScore")return doubleScore<=0;
+ if(jet)return false;
  if(kind==="magnet")return magnet<=0;
  return shield<=0&&coinRush<=0;
 }
@@ -363,9 +397,30 @@ function claim(i){
 }
 // Inert adapter callbacks, for future verified ad-provider integration.
 const rewardCallbacks={onRewardedAdComplete(){},onRewardedAdFailed(){},onReviveReward(){},onDoubleCoinsReward(){},onPowerUpTrialReward(){}};
-let loot=[],metres=0,runCoins=0,jet=null,magnet=0,shield=0,coinRush=0,rushTimer=0,rushPhase=0,nextTrail=0,nextSingle=0,rareAt=0,burst=0;
+let loot=[],metres=0,runCoins=0,jet=null,magnet=0,shield=0,coinRush=0,doubleCoins=0,doubleScore=0,rushTimer=0,rushPhase=0,nextTrail=0,nextSingle=0,rareAt=0,burst=0;
+let trailHistory=[],trailSample=0;
+const TRAIL_LIFE=.65, TRAIL_SAMPLE=.025;
+function resetTrail(){trailHistory=[];trailSample=0;}
+function tickTrail(dt){
+ if(!profile.trail)return;
+ for(const p of trailHistory)p.age+=dt;
+ while(trailHistory.length&&trailHistory[0].age>TRAIL_LIFE)trailHistory.shift();
+ trailSample+=dt;
+ if(trailSample>=TRAIL_SAMPLE||!trailHistory.length){
+  trailSample%=TRAIL_SAMPLE;trailHistory.push({x:player.xRatio,age:0});
+  if(trailHistory.length>29)trailHistory.shift();
+ }
+}
+function scoreFactor(){return doubleScore>0?2:1}
+function tickMultipliers(dt){
+ const c=doubleCoins>0,s=doubleScore>0;
+ doubleCoins=Math.max(0,doubleCoins-dt);doubleScore=Math.max(0,doubleScore-dt);
+ if(doubleCoins<1e-8)doubleCoins=0;if(doubleScore<1e-8)doubleScore=0;
+ if((c&&doubleCoins===0)||(s&&doubleScore===0))updateRunTools();
+}
 function resetLoot(){
- loot=[];metres=runCoins=magnet=shield=coinRush=rushTimer=rushPhase=burst=0;jet=null;nextTrail=.55;nextSingle=levelRun?2.8+Math.random()*2:.9+Math.random()*.6;rareAt=12+Math.random()*10;
+ resetTrail();
+ loot=[];metres=runCoins=magnet=shield=coinRush=doubleCoins=doubleScore=rushTimer=rushPhase=burst=0;jet=null;nextTrail=.55;nextSingle=levelRun?2.8+Math.random()*2:.9+Math.random()*.6;rareAt=12+Math.random()*10;
 }
 function recordRun(){
  profile.longest=Math.max(profile.longest,Math.floor(metres));
@@ -374,8 +429,8 @@ function recordRun(){
 }
 function addTrail(){
  // Short, separated trails encourage planned movement, not a continuous stream.
- const start=.23+Math.random()*.54;
- const end=start>.5?.24+Math.random()*.18:.58+Math.random()*.18;
+ const start=corridorX(.05+Math.random()*.90);
+ const end=corridorX(start>.5?.06+Math.random()*.30:.64+Math.random()*.30);
  const n=levelRun?4+Math.floor(Math.random()*3):7+Math.floor(Math.random()*4);
  const spacing=levelRun?49:38;
  for(let i=0;i<n;i++){
@@ -385,7 +440,7 @@ function addTrail(){
  nextTrail=(n*spacing+(levelRun?130:100))/fallSpeed+(levelRun?2.2+Math.random()*1.6:.65+Math.random()*.65);
 }
 function addSingleCoin(){
- loot.push({kind:"coin",x:.23+Math.random()*.54,y:-20});
+ loot.push({kind:"coin",x:corridorX(.05+Math.random()*.90),y:-20});
  nextSingle=levelRun?3.3+Math.random()*2.2:.85+Math.random()*.65;
 }
 function rewindUnfinishedWaves(){
@@ -393,7 +448,7 @@ function rewindUnfinishedWaves(){
  obstacles=[];sparks=[];loot=[];popups=[];particles=[];
 }
 function bankCoin(d,save=true){
- runCoins++;profile.total++;profile.coins++;if(save)saveProfile();
+ const amount=doubleCoins>0?2:1;runCoins+=amount;profile.total+=amount;profile.coins+=amount;if(save)saveProfile();
  addParticles(d.x*W,d.y,"#ffda52",4);
 }
 function tickMagnet(dt){
@@ -414,12 +469,16 @@ function jetTrail(){
 function rushRow(y){
  // Five gently shifting columns across the entire reachable play corridor.
  const phase=rushPhase++*.62;
- for(let i=0;i<5;i++)loot.push({kind:"coin",x:.23+i*.135+.018*Math.sin(phase+i*.8),y});
+ for(let i=0;i<5;i++)loot.push({kind:"coin",x:corridorX(.05+i*.225+.022*Math.sin(phase+i*.8)),y});
 }
 function collectDrop(d){
  if(d.kind==="coin"){bankCoin(d);return true}
  if(!canActivate(d.kind))return false;
- if(d.kind==="magnet"){
+ if(d.kind==="doubleCoins"){
+  doubleCoins=30;popups.push({text:"2× COINS 30s",x:W/2,y:player.y-55,life:1});
+ }else if(d.kind==="doubleScore"){
+  doubleScore=30;popups.push({text:"2× SCORE 30s",x:W/2,y:player.y-55,life:1});
+ }else if(d.kind==="magnet"){
   magnet=8;popups.push({text:"MAGNET  8s",x:W/2,y:player.y-55,life:1});
  }else if(d.kind==="shield"){
   shield=10;weave=lastSide=0;popups.push({text:"SHIELD  10s",x:W/2,y:player.y-55,life:1});
@@ -462,7 +521,7 @@ function tickJet(dt){
 function tickCoinRush(dt,speed){
  const step=Math.min(dt,coinRush);
  const flowSpeed=Math.min(330,speed);
- metres+=speed*step/20;elapsed+=step;score+=step*10;
+ metres+=speed*step/20;elapsed+=step;score+=step*10*scoreFactor();
  rushTimer-=step;
  while(rushTimer<=0){rushRow(-20);rushTimer+=.18}
  advanceCoinFlow(step,flowSpeed);tickMagnet(step);
@@ -603,13 +662,13 @@ function navMarkup(){
  return '<div class="wallet">◉ '+numberLabel(profile.coins)+' coins</div><div class="nav"><button data-go="shop">Shop</button><button data-go="tasks">Challenges'+(n?' · '+n:'')+'</button></div>'+
  (savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>');
 }
-let page="",selection=profile.skin;
+let page="",selection=profile.skin,trailSelection=profile.trail;
 function shopTabs(mode){
- return '<div class="shopTabs"><button class="'+(mode==="shop"?'current':'')+'" data-go="shop">Characters</button><button class="'+(mode==="powers"?'current':'')+'" data-go="powers">Power-ups</button></div>';
+ return '<div class="shopTabs"><button class="'+(mode==="shop"?'current':'')+'" data-go="shop">Characters</button><button class="'+(mode==="trails"?'current':'')+'" data-go="trails">Trails</button><button class="'+(mode==="powers"?'current':'')+'" data-go="powers">Power-ups</button></div>';
 }
 function showPanel(tab){
  page=tab;
- const title={shop:"Locker",powers:"Power-ups",tasks:"Challenges",levels:"Levels"}[tab];
+ const title={shop:"Locker",trails:"Neon Trails",powers:"Power-ups",tasks:"Challenges",levels:"Levels"}[tab];
  if(!title)return;
  let content='<div class="panel"><div class="top"><button data-go="back">‹ Back</button><strong>◉ '+numberLabel(profile.coins)+'</strong></div><h2>'+title+'</h2>';
  if(tab==="shop"){
@@ -617,6 +676,11 @@ function showPanel(tab){
   const disabled=profile.skin===selection||(!owned&&profile.coins<cost);
   content+=shopTabs(tab)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+(owned?(profile.skin===selection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
   content+='<div class="tiles">'+catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':'◉ '+numberLabel(price))+'</small></button>').join("")+'</div>';
+ }else if(tab==="trails"){
+  const [name,cost]=trailCatalog[trailSelection],owned=profile.ownedTrails.includes(trailSelection);
+  const disabled=profile.trail===trailSelection||(!owned&&profile.coins<cost);
+  content+=shopTabs(tab)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
+  content+='<div class="tiles">'+trailCatalog.map(([label,price,colors],i)=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':'◉ '+numberLabel(price))+'</small></button>').join("")+'</div>';
  }else if(tab==="powers"){
   content+=shopTabs(tab)+'<p class="mini">Buy with earned coins, then tap the stored item during any run. Random pickups are free. Coin Rush can only be found during a run.</p>';
   for(const [kind,item] of Object.entries(powerCatalog)){
@@ -639,6 +703,7 @@ function showPanel(tab){
  overlay.innerHTML=content+(savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>')+'</div>';
  overlay.scrollTop=0;
  if(tab==="shop")catalog.forEach((_,i)=>{const icon=document.getElementById("look"+i);if(icon)drawAvatar(icon.getContext("2d"),50,44,i,2.35)});
+ if(tab==="trails")trailCatalog.forEach((item,i)=>{const icon=document.getElementById("trailLook"+i);if(icon)drawTrailPreview(icon.getContext("2d"),item)});
 }
 function showHome(){
  page="";state="menu";levelRun=null;celebration=null;obstacles=[];loot=[];sparks=[];particles=[];popups=[];updateRunTools();
@@ -657,12 +722,14 @@ overlay.addEventListener("click",e=>{
   return;
  }
  if(action==="back"||action==="home"){showHome();return}
- if(action==="shop"||action==="tasks"||action==="powers"||action==="levels"){if(action==="shop")selection=profile.skin;showPanel(action);return}
+ if(action==="shop"||action==="trails"||action==="tasks"||action==="powers"||action==="levels"){if(action==="shop")selection=profile.skin;if(action==="trails")trailSelection=profile.trail;showPanel(action);return}
  if(action.startsWith("level-")&&page==="levels"){startLevel(Number(action.slice(6)));return}
  if(action==="next-level"&&state==="complete"&&levelRun){startLevel(levelRun.index+1);return}
  if(action.startsWith("pick")&&page==="shop"){
   const i=Number(action.slice(4));if(catalog[i]){selection=i;showPanel("shop")}
  }
+ if(action.startsWith("trail-")&&page==="trails"){const i=Number(action.slice(6));if(trailCatalog[i]){trailSelection=i;showPanel("trails")}}
+ if(action==="buy-trail"&&page==="trails"){equipTrail(trailSelection);showPanel("trails")}
  if(action==="buy"&&page==="shop"){equip(selection);showPanel("shop")}
  if(action.startsWith("power-")&&page==="powers"){buyPower(action.slice(6));showPanel("powers")}
  if(action.startsWith("claim")&&page==="tasks"){claim(Number(action.slice(5)));showPanel("tasks")}
@@ -808,6 +875,7 @@ function updatePlayerMovement(dt) {
   player.xRatio = clampPlayerX(
     player.xRatio + Math.max(-maxStep, Math.min(maxStep, delta))
   );
+  if(Math.abs(player.targetXRatio-player.xRatio)*W<.05)player.xRatio=player.targetXRatio;
   player.y = H * 0.77;
 }
 
@@ -884,13 +952,13 @@ function spawnSweepGate(y=-35){
 }
 function spawnMinefield(){
  // Three formations, each leaves a predictable open route.
- const layouts=[[.26,.49],[.28,.72],[.51,.74]];
+ const layouts=[[.10,.48],[.13,.87],[.52,.90]].map(row=>row.map(corridorX));
  const layout=layouts[Math.floor(hazardRandom()*layouts.length)];
  for(const xRatio of layout)obstacles.push({xRatio,y:-35,size:19,type:"mine",passed:false,groupDodge:true,rotation:hazardRandom()*Math.PI*2,rotationSpeed:1.5});
 }
 function spawnZigzag(){
  const phase=hazardRandom()*Math.PI*2;
- obstacles.push({xRatio:.5+.26*Math.sin(phase),y:-35,size:19,type:"zigzag",passed:false,rotation:0,phase});
+ obstacles.push({xRatio:corridorX(.5+.43*Math.sin(phase)),y:-35,size:19,type:"zigzag",passed:false,rotation:0,phase});
 }
 // Multi-hazard formations: a clear route always exists through each row.
 // Row separation accounts for full-width steering at the speed cap.
@@ -898,7 +966,7 @@ function compoundSpacing(){
  return Math.max(290,Math.ceil(MAX_FALL_SPEED*(W*(PLAY_RIGHT-PLAY_LEFT)/MAX_MOVE_SPEED+.28)));
 }
 function spawnBladebank(y=-35,left=hazardRandom()<.5){
- const positions=left?[.22,.36,.50]:[.50,.64,.78];
+ const positions=(left?[.035,.265,.50]:[.50,.735,.965]).map(corridorX);
  for(const xRatio of positions)obstacles.push({xRatio,y,size:15,type:"mine",passed:false,groupDodge:true,rotation:hazardRandom()*Math.PI*2,rotationSpeed:left?2:-2});
 }
 function spawnCascade(){
@@ -1030,7 +1098,7 @@ function spawnObstacle() {
 }
 
 function spinnerBounds(o) {
-  const left = laneX(0), right = laneX(2);
+  const left = W*PLAY_LEFT, right = W*PLAY_RIGHT;
   // Leave at least 28 px of centre clearance for the orb centre, even with
   // both blades at their inward limit. Wide single spinners retain old bounds.
   const clearance = o.size * HAZARD_RADIUS.spinner + 11 + 14;
@@ -1062,7 +1130,7 @@ function advanceObstacle(o, speed, dt) {
     o.gapPosition=.5+.29*Math.sin(o.phase);
   } else if(o.type==="zigzag"){
     o.phase=(o.phase+dt*2.15)%(Math.PI*2);
-    o.xRatio=.5+.26*Math.sin(o.phase);
+    o.xRatio=corridorX(.5+.43*Math.sin(o.phase));
     o.rotation=.25*Math.cos(o.phase);
   }
 }
@@ -1235,11 +1303,11 @@ function tickFeedback(dt){
 function updateStep(dt) {
   if (state !== "playing") return;
 
-  if(jet){updatePlayerMovement(dt);tickJet(dt);tickFeedback(dt);return}
-  if(coinRush>0){updatePlayerMovement(dt);tickCoinRush(dt,fallSpeed);tickFeedback(dt);return}
+  if(jet){updatePlayerMovement(dt);tickTrail(dt);tickJet(dt);tickMultipliers(dt);tickFeedback(dt);return}
+  if(coinRush>0){updatePlayerMovement(dt);tickTrail(dt);tickCoinRush(dt,fallSpeed);tickMultipliers(dt);tickFeedback(dt);return}
   elapsed += dt;
-  score += dt * 10;
-  updatePlayerMovement(dt);
+  score += dt * 10 * scoreFactor();
+  updatePlayerMovement(dt);tickTrail(dt);
 
   const pace = difficultyProfile();
   // Blend speed between waves rather than abruptly changing existing hazards.
@@ -1310,10 +1378,10 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
         levelRun.finishCrossed=true;completeLevel();return;
       }
     }
-    if(atFinish()){metres+=speed*dt/20;return;}
+    if(atFinish()){metres+=speed*dt/20;tickMultipliers(dt);return;}
   }
   tickLoot(dt,speed);
-  if(jet)return;
+  if(jet){tickMultipliers(dt);return;}
   for (let i = sparks.length - 1; i >= 0; i--) {
     const s = sparks[i];
     s.y += speed * 0.78 * dt;
@@ -1323,10 +1391,10 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     const dy = Math.abs(s.y - player.y);
 
     if (dx < 25 && dy < 25) {
-      score += 50;
+      const sparkPoints=50*scoreFactor();score += sparkPoints;
       addParticles(laneX(s.lane), s.y, "#62eaff", 18);
       popups.push({
-        text: "SPARK +50",
+        text: "SPARK +"+sparkPoints,
         x: laneX(s.lane),
         y: player.y - 40,
         life: 1
@@ -1338,7 +1406,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     if (s.y > H + 30) sparks.splice(i, 1);
   }
 
-  tickFeedback(dt);
+  tickMultipliers(dt);tickFeedback(dt);
 }
 
 // The original black background stays fixed at every score and distance.
@@ -1447,6 +1515,30 @@ function drawSpark(s) {
   ctx.restore();
 }
 
+function strokeTrail(c,points,colors,scale=1){
+ if(!colors.length||points.length<2)return;
+ c.save();c.lineCap="round";c.lineJoin="round";
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],fade=Math.max(.02,1-b.age/TRAIL_LIFE);
+  const color=colors[Math.min(colors.length-1,Math.floor(b.age/TRAIL_LIFE*colors.length))];
+  c.strokeStyle=color;c.globalAlpha=fade*.52;c.lineWidth=(2+6*fade)*scale;
+  c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+  c.globalAlpha=fade*.88;c.strokeStyle=color;c.lineWidth=(1+2.2*fade)*scale;
+  c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+ }
+ c.restore();
+}
+function drawNeonTrail(){
+ const colors=trailCatalog[profile.trail][2];if(!colors.length)return;
+ const length=Math.min(H*.23,150);
+ const points=[{x:playerX(),y:player.y,age:0},...trailHistory.slice().reverse().map(p=>({x:p.x*W,y:player.y+p.age/TRAIL_LIFE*length,age:p.age}))];
+ strokeTrail(ctx,points,colors);
+}
+function drawTrailPreview(c,item){
+ const points=Array.from({length:23},(_,i)=>({x:50+12*Math.sin(i/22*5),y:15+i*2.6,age:i/22*TRAIL_LIFE}));
+ strokeTrail(c,points,item[2],1.55);
+ c.save();c.shadowColor=item[2][0]||"#70eaff";c.shadowBlur=9;c.fillStyle="#effcff";c.beginPath();c.arc(50,15,6,0,Math.PI*2);c.fill();c.restore();
+}
 function drawPlayer() {
   if(profile.skin!==0){drawAvatar(ctx,playerX(),player.y,profile.skin);return;}
   const x = playerX();
@@ -1507,6 +1599,10 @@ function drawHUD() {
   if(shield>0||coinRush>0){
     ctx.fillStyle=shield>0?"#72d6ff":"#ffd34e";ctx.font="bold 13px Arial";
     ctx.fillText(shield>0?"SHIELD "+Math.ceil(shield)+"s":"COIN RUSH "+Math.ceil(coinRush)+"s",W/2,111);
+  }
+  if(doubleCoins>0||doubleScore>0){
+    const labels=[];if(doubleCoins>0)labels.push("2× COINS "+Math.ceil(doubleCoins)+"s");if(doubleScore>0)labels.push("2× SCORE "+Math.ceil(doubleScore)+"s");
+    ctx.fillStyle="#e9d49a";ctx.font="bold 11px Arial";ctx.fillText(labels.join("  ·  "),W/2,133);
   }
   if(shield>0){
     ctx.strokeStyle="#72d6ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(playerX(),player.y,20,0,Math.PI*2);ctx.stroke();
@@ -1577,7 +1673,7 @@ function draw() {
   if(state==="celebrating"){drawCelebration();return;}
   // Put the decorative orb light behind hazards so silhouettes stay crisp.
   const runVisible=state==="playing"||state==="paused";
-  if (runVisible) {drawAura();if(jet)drawWarp()}
+  if (runVisible) {drawAura();if(jet)drawWarp();drawNeonTrail()}
 
   if(runVisible){drawLoot();drawFinishGate();}
   for (const o of obstacles) drawObstacle(o);
