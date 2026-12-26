@@ -95,4 +95,11 @@ r('bankCoin({x:.5,y:player.y});setSetting("reducedMotion")');eq(r('pendingCoinVi
 r('bankCoin({x:.5,y:player.y})');eq(r('visualCoinBalance()'),107);eq(r('coinFlights.length'),0);
 r('setSetting("reducedMotion");bankCoin({x:.5,y:player.y});gameOver(true)');eq(r('profile.coins'),109);eq(r('coinFlights.length'),0);ck(b.ids.runWallet.classList.contains("hidden"));
 r('startGame()');eq(r('visualCoinBalance()'),109);eq(r('visualRunCoinCount()'),0);
+
+// Ordinary menu navigation and settings should never make a click or haptic cue.
+b=boot("2026-12-26T09:00:00Z");r=b.run;r('let menuSounds=[],menuHaptics=[];playCue=kind=>menuSounds.push(kind);tactile=kind=>menuHaptics.push(kind)');
+function tap(go){b.ids.overlay.handlers.click({target:{closest:()=>({disabled:false,dataset:{go}})}});}
+for(const go of ["shop","trails","powers","tasks","profile","achievements","rewards","levels","guide","settings","setting-music","setting-sound","setting-haptics","setting-reducedMotion"]){tap(go);eq(r('menuSounds.length'),0,go);eq(r('menuHaptics.length'),0,go);}
+b.ids.overlay.handlers.input({target:{dataset:{volume:"soundVolume"},value:"50"}});eq(r('settings.soundVolume'),50);eq(r('menuSounds.length'),0);
+tap("back");r('startGame();bankCoin({x:player.xRatio,y:player.y});gameOver(true)');eq(r('menuSounds'),["coin","impact"]);eq(r('menuHaptics'),["impact"]);
 console.log(count+' premium polish assertions passed.');
