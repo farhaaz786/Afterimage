@@ -1,7 +1,15 @@
-# AFTERIMAGE — Master development checklist
+# NOVA STREAK — Master development checklist
 
 Primary release: Apple App Store. Android / Google Play expansion follows iOS.
 Core concept: a full-visibility neon arcade survival game with unrestricted horizontal movement, variable hazard waves, sparks and precision-dodging bonuses.
+
+## Private Nova Streak campaign and rebrand candidate
+- [x] Rebranded the home/loading screens, share text, campaign names, achievements, profiles and combo rewards. Existing save identifiers and GitHub Pages URL remain compatible.
+- [x] Expanded to 50 levels with 25 deterministic new routes, longer waves, higher speed and tighter spacing. Existing level IDs, rewards and authored layouts are retained. All new stages preserve the finish line and unique first-clear reward.
+- [x] Hyperdrive is Endless-only: no level spawn, button, activation or inventory deduction. The remaining level power-ups are unchanged.
+- [x] Added Basketball (1,600 coins), Football (2,200), UFO (6,200) and four additional trails. Existing ownership, stock, prices and selection persist; Ion Stream stays free and default. Rocket remains the most expensive purchasable character.
+- [x] 1,738 passing current automated assertions, including 75 completed driving/collision simulations for stages 26–50 on 320×568, 390×844 and 430×932 viewports. Older test suites using the outdated shared mock DOM already fail at initialisation on the previous main version; no new failures are attributed to the change.
+- [ ] Founder iPhone review and release approval. Name choice is not formal trademark clearance.
 
 ## Approved Endless balance refinement
 - [x] Gentler Endless opening only: about 80% gentle first-wave selection weight, longer reaction windows, shorter demanding streaks, and a smoother speed ramp. All patterns remain eligible with no timed unlocks; long runs still grow more difficult. The 25 levels are unchanged.
@@ -165,7 +173,7 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [ ] Balance optional rewarded boosts against fair competitive scoring
 
 ## 6. Monetisation
-- [ ] Rewarded ad — second chance with safe revival (AFTERIMAGE RESCUE; keep score and progress; initially one revival per run)
+- [ ] Rewarded ad — second chance with safe revival (NOVA STREAK RESCUE; keep score and progress; initially one revival per run)
 - [ ] Rewarded ad — double coin earnings
 - [ ] Rewarded ad — temporary premium skin trial
 - [ ] Rewarded ad — starting power-up (350m Hyperdrive or coin magnet)
