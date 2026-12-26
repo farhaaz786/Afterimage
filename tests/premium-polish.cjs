@@ -44,4 +44,14 @@ r('startGame();profile.stock.shield=1;usePower("shield");pauseGame();showPanel("
 r('let beforeShield=shield;update(5);setSetting("music");showPausePanel()');eq(r('shield'),r('beforeShield'));eq(r('page'),"pause");ck(r('resumeGame()'));eq(r('state'),"playing");eq(r('page'),"");
 r('showHome();showPanel("guide")');ck(r('overlay.innerHTML.includes("25")')||r('overlay.innerHTML.includes("finish line")'));
 r('startGame();audioUnlock();playCue("coin");syncGameAudio()');eq(r('state'),"playing"); // No WebAudio on this device; gameplay still works.
+
+// Founder-selected collision and collection audio must never fire on shielded impacts.
+r=boot("2026-12-26T09:00:00Z").run;
+r('let heard=[];playCue=kind=>heard.push(kind);startGame();profile.stock.shield=1;usePower("shield");heard=[];obstacles=[{type:"triangle",xRatio:player.xRatio,y:player.y,size:20,passed:false}];updateStep(.001)');
+eq(r('state'),"playing");eq(r('heard.includes("impact")'),false);eq(r('heard.includes("shield")'),false);eq(r('obstacles.length'),0);
+r('shield=0;heard=[];obstacles=[{type:"triangle",xRatio:player.xRatio,y:player.y,size:20,passed:false}];updateStep(.001)');
+eq(r('state'),"over");eq(r('heard.filter(c=>c==="impact").length'),1);
+r('gameOver(true)');eq(r('heard.filter(c=>c==="impact").length'),1);
+r('startGame();heard=[];bankCoin({x:player.xRatio,y:player.y});');eq(r('heard'),["coin"]);
+
 console.log(count+' premium polish assertions passed.');
