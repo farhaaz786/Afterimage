@@ -56,8 +56,8 @@ ck(!r('buyUpgrade("rush",0)'));ck(!r('buyUpgrade("unknown",0)'));
 let b2=boot('2026-12-26T12:00:00Z',null,b.storage);r=b2.run;eq(r('powerValue("boost")'),500);eq(r('powerValue("magnet")'),15);eq(r('powerValue("shield")'),15);eq(r('powerValue("doubleCoins")'),45);eq(r('powerValue("doubleScore")'),45);
 // Stored and random power-ups use the same limits and update progress rings.
 r('startGame();usePower("boost")');eq(r('jet.distance'),500);ck(r('jet.duration>2.35'));eq(r('profile.stock.boost'),2);eq(b2.ids.useBoost.style['--remaining'],'100%');
-r('let startingMetres=jet.start;tickJet(jet.duration/2)');ck(r('metres>startingMetres&&metres<startingMetres+500'));
-r('tickJet(10)');eq(r('metres-startingMetres'),500);eq(r('jet'),null);ck(r('popups.some(p=>p.text==="+500 m")'));
+r('let startingMetres=jet.start,startingScore=score;tickJet(jet.duration/2)');ck(r('metres>startingMetres&&metres<startingMetres+500'));eq(r('score-startingScore'),250);
+r('tickJet(10)');eq(r('metres-startingMetres'),500);eq(r('jet'),null);ck(r('popups.some(p=>p.text==="+500 POINTS")'));eq(r('score-startingScore'),500);
 r('resetGame(null);collectDrop({kind:"magnet"})');eq(r('magnet'),15);eq(b2.ids.useMagnet.style['--remaining'],'100%');r('tickMagnet(7.5);renderPowerTimers()');eq(b2.ids.useMagnet.style['--remaining'],'50%');
 r('resetGame(null);collectDrop({kind:"shield"})');eq(r('shield'),15);eq(b2.ids.useShield.style['--remaining'],'100%');
 r('resetGame(null);collectDrop({kind:"doubleCoins"});collectDrop({kind:"doubleScore"})');eq(r('doubleCoins'),45);eq(r('doubleScore'),45);
