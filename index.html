@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>AFTERIMAGE</title>
+<title>NOVA STREAK</title>
 <style>
 * {
   box-sizing: border-box;
@@ -120,7 +120,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .loginGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.loginDay{padding:13px 4px;border-radius:11px;border:1px solid #2c465b;background:#101e30;color:#a7c0d1;font-size:13px}.loginDay strong{display:block;color:#ffd96b;font-size:18px;margin:7px 0 3px}.loginDay small{font-size:11px;color:#a7c0d1}.loginDay.current{border-color:#70eaff;box-shadow:inset 0 0 15px #70eaff12}.loginDay.collected{border-color:#547c6c}.loginDay.collected small{color:#83e5d2}.loginDay.grand{grid-column:1/-1}
 .runProgress{color:#b6d7e2;font-size:13px;line-height:1.7;margin:0 0 15px}.runProgress strong{color:#70eaff;font-size:16px}
 #runTools{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(96vw,360px);gap:2px;z-index:2;pointer-events:none}
-#runTools button{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 0;background:transparent;border:0;min-width:0;min-height:54px;color:var(--power-ink);box-shadow:none;letter-spacing:0;touch-action:manipulation}
+#runTools.levelTools{grid-template-columns:repeat(4,minmax(0,1fr))}#runTools button{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 0;background:transparent;border:0;min-width:0;min-height:54px;color:var(--power-ink);box-shadow:none;letter-spacing:0;touch-action:manipulation}
 #runTools .powerIcon{position:relative;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--power-ink);border-radius:50%;background:#081827b0;font-size:22px}
 #runTools .powerIcon::before{content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;opacity:0;background:conic-gradient(var(--power-ink) var(--remaining,0%),rgba(190,210,230,.18) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
 #runTools .powerCount{position:absolute;right:-5px;top:-5px;background:#24313d;color:white;border-radius:10px;min-width:16px;height:16px;padding:0 3px;font-size:10px;line-height:16px;text-align:center}
@@ -243,9 +243,9 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 <div id="overlay">
   <div class="panel">
     <canvas id="homeAvatar" width="196" height="164" aria-hidden="true"></canvas>
-    <h1 class="homeBrand">AFTERIMAGE</h1>
+    <h1 class="homeBrand">NOVA STREAK</h1>
     <div class="homeTag">WEAVE THROUGH THE GAPS</div>
-    <div class="modeButtons"><button id="startButton">ENDLESS<span>Beat your best</span></button><button class="secondary" data-go="levels">LEVELS<span>25 stages</span></button></div>
+    <div class="modeButtons"><button id="startButton">ENDLESS<span>Beat your best</span></button><button class="secondary" data-go="levels">LEVELS<span>50 stages</span></button></div>
     <div class="best" id="menuBest">ENDLESS BEST: 0</div><div id="friendChallenge" class="hidden"></div><div id="homeNav"></div>
   </div>
 </div>
@@ -261,7 +261,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 <div id="runBest" class="hidden" aria-label="Endless personal best"><span>BEST</span><strong id="runBestValue">0</strong></div>
 <div id="milestoneToast" class="hidden" role="status"><span id="milestoneIcon" class="milestoneIcon" aria-hidden="true"></span><div><strong id="milestoneTitle"></strong><small id="milestoneDetail"></small></div></div>
 <button id="pauseButton" class="hidden" aria-label="Pause game">Ⅱ</button>
-<noscript><style>#bootSplash{display:none}</style></noscript><div id="bootSplash" role="status" aria-label="Loading AFTERIMAGE"><div><div class="bootMark" aria-hidden="true"></div><div class="bootWord">AFTERIMAGE</div><div class="bootTag">LOADING</div></div></div>
+<noscript><style>#bootSplash{display:none}</style></noscript><div id="bootSplash" role="status" aria-label="Loading NOVA STREAK"><div><div class="bootMark" aria-hidden="true"></div><div class="bootWord">NOVA STREAK</div><div class="bootTag">LOADING</div></div></div>
 <div id="presentationLayer"><div id="rewardFlight" aria-hidden="true"></div><div id="rewardBadge" role="status"></div><div id="unlockToast" role="status" class="hidden"></div></div>
 <script src="audio-assets.js"></script>
 <script>
@@ -354,10 +354,10 @@ async function shareScore(){
  if(state!=="over"||page!=="result"||levelRun)return false;
  const target=Math.floor(score),url=friendChallengeURL(target);
  if(!url)return false;
- const text="I scored "+numberLabel(target)+" in AFTERIMAGE. Can you beat me?";
+ const text="I scored "+numberLabel(target)+" in NOVA STREAK. Can you beat me?";
  const nav=window.navigator;
  if(nav?.share){
-  try{await nav.share({title:"AFTERIMAGE",text,url});return true;}catch(error){if(error?.name==="AbortError")return false;}
+  try{await nav.share({title:"NOVA STREAK",text,url});return true;}catch(error){if(error?.name==="AbortError")return false;}
  }
  try{if(nav?.clipboard?.writeText){await nav.clipboard.writeText(text+" "+url);shareFeedback("Challenge link copied. Send it to a friend.");return true;}}catch{}
  shareFeedback("Copy this link to challenge a friend.",url);return true;
@@ -674,7 +674,7 @@ function updateLiveRecord(dt=0,celebrate=true){
 window.addEventListener?.("pagehide",flushPersonalBest);
 let weave = 0, bestWeave = 0, lastSide = 0;
 const WEAVE_COIN_BONUS=5,WEAVE_SCORE_BONUS=100,STARTER_DISTANCE=100,STARTER_COIN_BONUS=40;
-const weaveTitles=["","CLOSE CALL","DOUBLE WEAVE","PRECISION","HIGH VOLTAGE","AFTERIMAGE"];
+const weaveTitles=["","CLOSE CALL","DOUBLE WEAVE","PRECISION","HIGH VOLTAGE","NOVA STREAK"];
 function rewardPerfectWeave(){
  runStreaks++;addStat("weaveStreaks");
  const amount=WEAVE_COIN_BONUS;
@@ -729,7 +729,8 @@ const catalog = [
  ["Phantom",2600,"#b693ff","ghost"],["Solar Drake",3400,"#ffb143","drake"],
  ["Cyber Manta",4200,"#65b9ff","manta"],["Nebula Crown",5000,"#e9a1ff","crown"],
  ["Starship Rocket",7500,"#ffc664","rocket"],
- ["Ghostblade",null,"#a9faff","ghostblade"],["Apex Prism",null,"#fd9cff","prism"],["Vanguard",null,"#84ffd1","vanguard"],["Ascendant",null,"#ffe49a","ascendant"]
+ ["Ghostblade",null,"#a9faff","ghostblade"],["Apex Prism",null,"#fd9cff","prism"],["Vanguard",null,"#84ffd1","vanguard"],["Ascendant",null,"#ffe49a","ascendant"],
+ ["Basketball",1600,"#ff963f","basketball"],["Football",2200,"#e8f5ff","football"],["UFO",6200,"#80fbd7","ufo"]
 ];
 // Cosmetic-only trails, selected independently of the character.
 const trailCatalog=[
@@ -741,10 +742,12 @@ const trailCatalog=[
  ["Plasma Arc",2400,["#529bff","#c2e5ff"]],
  ["Solar Flare",3500,["#ffd568","#ff8848","#ff5368"]],
  ["Aurora Veil",5000,["#70f5ba","#61dbff","#a47bff"]],
- ["Prismatic Nova",9000,["#f4e8ff","#ff7cce","#a28bff","#65dfff","#9cffaa","#ffd776"]]
+ ["Prismatic Nova",9000,["#f4e8ff","#ff7cce","#a28bff","#65dfff","#9cffaa","#ffd776"]],
+ ["Ice Comet",1800,["#e7fcff","#69cfff"]],["Rose Voltage",3200,["#ffb7df","#ff69aa","#bd91ff"]],
+ ["Cosmic Gold",6500,["#fff3c3","#ffd46c","#f59b45"]],["Nova Crown",12000,["#f4fcff","#87edff","#9a9dff","#ffd976","#fff5e0"]]
 ];
 const powerCatalog={
- boost:{name:"Hyperdrive",short:"Boost",tag:"350 m",symbol:"↑",color:"#91ffa4",price:350,desc:"Fly 350 m and steer along a flowing coin trail."},
+ boost:{name:"Hyperdrive",short:"Boost",tag:"350 m",symbol:"↑",color:"#91ffa4",price:350,desc:"Endless only: fly 350 m and steer along a flowing coin trail."},
  magnet:{name:"Coin Magnet",short:"Magnet",tag:"MAGNET",symbol:"M",color:"#ff9dea",price:200,desc:"Pull nearby coins toward you for 8 seconds."},
  shield:{name:"Shield",short:"Shield",tag:"10s SHIELD",symbol:"S",color:"#72d6ff",price:450,desc:"Become immune to every hazard for 10 seconds."},
  rush:{name:"Coin Rush",short:"Rush",tag:"15s RUSH",symbol:"C",color:"#ffd34e",price:null,desc:"Rare free pickup: 15 hazard-free seconds of flowing coins."},
@@ -764,7 +767,7 @@ function powerValue(kind,p=profile){return upgradeCatalog[kind].values[p.upgrade
 function abilityText(kind,value){return value+" "+upgradeCatalog[kind].unit;}
 function upgradedDescription(kind){
  const v=powerValue(kind);
- return {boost:"Fly "+v+" m and steer along a flowing coin trail.",magnet:"Pull nearby coins toward you for "+v+" seconds.",shield:"Become immune to every hazard for "+v+" seconds.",doubleCoins:"Double every collected coin for "+v+" seconds.",doubleScore:"Double survival, spark and near-miss points for "+v+" seconds."}[kind];
+ return {boost:"Endless only: fly "+v+" m and steer along a flowing coin trail.",magnet:"Pull nearby coins toward you for "+v+" seconds.",shield:"Become immune to every hazard for "+v+" seconds.",doubleCoins:"Double every collected coin for "+v+" seconds.",doubleScore:"Double survival, spark and near-miss points for "+v+" seconds."}[kind];
 }
 const MAX_PLAYER_LEVEL=50;
 const rankNames=[[1,"Cadet"],[5,"Runner"],[10,"Vanguard"],[20,"Elite"],[35,"Legend"],[50,"Ascendant"]];
@@ -780,7 +783,7 @@ const achievements=[
  {skin:16,label:"Close Call Specialist",goal:50,description:"Make 50 close calls",progress:p=>p.stats.nearMisses},
  {skin:17,label:"Rising Star",goal:10,description:"Reach player level 10",progress:p=>playerRank(p.xp).level},
  {skin:18,label:"Campaign Veteran",goal:10,description:"Clear 10 campaign levels",progress:p=>p.clearedLevels},
- {skin:19,label:"Master of AFTERIMAGE",goal:25,description:"Clear all 25 campaign levels",progress:p=>p.clearedLevels}
+ {skin:19,label:"Nova Streak Veteran",goal:25,description:"Clear the first 25 campaign levels",progress:p=>p.clearedLevels}
 ];
 function unlockAchievements(p){
  const unlocked=[];
@@ -839,7 +842,7 @@ function progressionRunEnded(completedLevel=false,first=false){
 }
 function runProgressSummary(){
  const rank=playerRank(profile.xp),earned=Math.max(0,profile.xp-runStartXP);
- return '<div class="runProgress"><strong>+'+numberLabel(earned)+' XP</strong> · Level '+rank.level+' · '+rank.rank+(rank.level>runStartRank?'<br><strong>LEVEL UP!</strong>':'')+(runUnlocks.length?'<br>Unlocked: '+runUnlocks.map(i=>catalog[i][0]).join(" · "):'')+(runStreaks?'<br>AFTERIMAGE streaks: '+runStreaks:'')+(runStarterReward?'<br><strong>+'+runStarterReward+' coins · First 100 m reward</strong>':'')+'</div>';
+ return '<div class="runProgress"><strong>+'+numberLabel(earned)+' XP</strong> · Level '+rank.level+' · '+rank.rank+(rank.level>runStartRank?'<br><strong>LEVEL UP!</strong>':'')+(runUnlocks.length?'<br>Unlocked: '+runUnlocks.map(i=>catalog[i][0]).join(" · "):'')+(runStreaks?'<br>Nova Streak combos: '+runStreaks:'')+(runStarterReward?'<br><strong>+'+runStarterReward+' coins · First 100 m reward</strong>':'')+'</div>';
 }
 function nextRunGoal(){
  const rank=playerRank(profile.xp),nextXP=rank.level<MAX_PLAYER_LEVEL?numberLabel(rank.target-profile.xp)+" XP to level "+(rank.level+1):"Maximum player level";
@@ -872,7 +875,7 @@ const campaign=[
  ["Neon Drift",140,"ZGNDPB|FGNCBMZ|XCGFBXD"],
  ["Prism Storm",160,"BMDGZP|CFNBXPD|XFCGBXFD"],
  ["Event Horizon",190,"GBZMDN|PCFXBGND|XCFXGBCD"],
- ["Afterimage",250,"MBDGNZP|FXNCBGMD|XCBFXGCFD"],
+ ["Nova Surge",250,"MBDGNZP|FXNCBGMD|XCBFXGCFD"],
  ["Null Circuit",275,"DZGPBNM|FCXGDBNMP|XFCBXGCFD"],
  ["Glass Tempest",300,"GDBNMPZ|CXFBNGDXP|XCFXBDGCFD"],
  ["Vector Clash",325,"PDMBZGN|FXCBDNGXP|CXFXGBXCFD"],
@@ -885,10 +888,25 @@ const campaign=[
  ["Void Engine",500,"CFXDBGNMPZ|XFCBGXNDFMP|XCFXGBXCFXFD"],
  ["Singularity",525,"XFDGBNMPZC|CXFXBGNDXFMP|XCFXGBXCFXCFD"],
  ["Final Orbit",550,"FXCBGNMDPZ|XCFXBGNDXFMP|XCFXGBXCFXCFXD"],
- ["Afterimage Ascendant",600,"XCFDBGNMPZ|XCFXBGNDXFCMP|XCFXGBXCFXCFXFD"]
+ ["Nova Ascendant",600,"XCFDBGNMPZ|XCFXBGNDXFCMP|XCFXGBXCFXCFXFD"]
 ];
+// New levels append to the original 25 IDs. Routes are fixed, not random on retry.
+const extendedNames=["Solar Passage","Orbit Breaker","Shatterfield","Nova Crossing","Comet Chamber","Astral Gate","Neon Labyrinth","Rift Runner","Gravity Forge","Solar Eclipse","Stormbreaker","Celestial Weave","Vector Abyss","Phantom Circuit","Dark Matter","Ion Overload","Comet Tempest","Prism Gauntlet","Nova Vortex","Quantum Surge","Supernova Gate","Astral Cataclysm","Void Collapse","Cosmic Ascension","Nova Streak"];
+const advancedMotifs=["XCFDBGNMPZ","FGBXNDCPMZ","CGXBFNDMPZ","XGCFMBNDPZ","BFXCGNDMPZ"];
+const finaleMotifs=["XCFXBGCFXFD","FCXBGXCFXGD","XGCFXBCFXFD","CFXGBCFXGXD","XFCBXGCFXFD"];
+function extendedRoute(i){
+ const count=39+i;
+ // Grow from an advanced opening into alternating multi-row formations.
+ // Regular single/zigzag waves still offer a breather; no timed unlock.
+ const start=advancedMotifs[i%advancedMotifs.length],end=finaleMotifs[i%finaleMotifs.length];
+ const middlePool=["CXBGFNDXMP","FXGBXCDNMP","XCFBGXNDMP","GXCBDXFNMP","CBFXGXDNMP"];
+ let route=start;
+ while(route.length<count-end.length)route+=middlePool[(i+Math.floor(route.length/10))%middlePool.length];
+ return route.slice(0,count-end.length)+end;
+}
+extendedNames.forEach((name,i)=>campaign.push([name,650+i*35,extendedRoute(i)]));
 const levels=campaign.map(([name,reward,route],i)=>({
- name,reward,speed:280+5*i,interval:.84-.009*i,
+ name,reward,speed:i<25?280+5*i:402+38*(i-25)/24,interval:i<25?.84-.009*i:.620-.065*(i-25)/24,
  route:[...route.replace(/\|/g,"")].map(c=>routeCodes[c])
 }));
 let levelRun=null;
@@ -1030,7 +1048,7 @@ function buyUpgrade(kind,expectedLevel){
 const atFinish=()=>!!levelRun&&levelRun.cleared===levels[levelRun.index].route.length;
 // One major effect at a time; magnet may overlap any active coin flow.
 function canActivate(kind){
- if(state!=="playing"||!Object.hasOwn(powerCatalog,kind)||atFinish())return false;
+ if(state!=="playing"||!Object.hasOwn(powerCatalog,kind)||atFinish()||(levelRun&&kind==="boost"))return false;
  if(kind==="doubleCoins")return doubleCoins<=0;
  if(kind==="doubleScore")return doubleScore<=0;
  if(jet)return false;
@@ -1038,7 +1056,7 @@ function canActivate(kind){
  return shield<=0&&coinRush<=0;
 }
 function updateRunTools(){
- if(runTools){runTools.classList[state==="playing"?"remove":"add"]("hidden");}renderRunWallet();renderRunBest();renderRunMilestone();
+ if(runTools){runTools.classList[state==="playing"?"remove":"add"]("hidden");runTools.classList.toggle("levelTools",!!levelRun);}runPowerButtons.boost.classList.toggle("hidden",!!levelRun);renderRunWallet();renderRunBest();renderRunMilestone();
  if(pauseButton)pauseButton.classList[state==="playing"?"remove":"add"]("hidden");
  for(const [kind,view] of Object.entries(powerViews)){
   const stock=profile.stock[kind];
@@ -1279,7 +1297,7 @@ function tickLoot(dt,speed){
  if(nextTrail<=0)addTrail();
  if(nextSingle<=0)addSingleCoin();
  if(rareAt<=0){
-  const roll=Math.random(),kind=roll<.35?"boost":roll<.55?"shield":roll<.70?"rush":"magnet";
+  const roll=Math.random(),kind=levelRun?(roll<.32?"shield":roll<.55?"rush":"magnet"):(roll<.35?"boost":roll<.55?"shield":roll<.70?"rush":"magnet");
   const candidates=Array.from({length:5},()=>.28+.44*Math.random());
   const x=candidates.find(v=>!obstacles.some(o=>Math.abs(o.y+22)<55&&hitsObstacle(o,v*W,-22,22)));
   if(x!==undefined&&canActivate(kind)){loot.push({kind,x,y:-22});rareAt=20+Math.random()*18}
@@ -1350,6 +1368,33 @@ function drawAvatar(c,x,y,i,scale=1){
   if(shape==="prism"){poly([[0,-11],[9,-5],[9,5],[0,11],[-9,5],[-9,-5]],color);c.shadowBlur=0;poly([[0,-9],[0,9],[-8,4],[-8,-4]],"#b7edff");poly([[0,-9],[8,-4],[0,1]],"#fff1f9");poly([[0,1],[8,-4],[8,4],[0,9]],"#8b64fc");}
   if(shape==="vanguard"){poly([[0,-11],[10,-6],[8,5],[0,11],[-8,5],[-10,-6]],color);c.shadowBlur=0;poly([[0,-7],[6,-4],[4,4],[0,7],[-4,4],[-6,-4]],"#153044");poly([[0,-6],[5,1],[0,5],[-5,1]],"#e5fff6");}
   if(shape==="ascendant"){poly([[0,-11],[4,-5],[10,-6],[7,1],[10,6],[3,5],[0,11],[-3,5],[-10,6],[-7,1],[-10,-6],[-4,-5]],color);c.shadowBlur=0;poly([[0,-7],[5,0],[0,7],[-5,0]],"#fff9dc");c.fillStyle="#784f2b";c.beginPath();c.arc(0,0,2,0,Math.PI*2);c.fill();}
+  c.restore();return;
+ }
+ if(shape==="basketball"||shape==="football"||shape==="ufo"){
+  // Original, orb-sized cosmetic silhouettes with shared collision radius.
+  const circle=(px,py,r,fill)=>{c.fillStyle=fill;c.beginPath();c.arc(px,py,r,0,Math.PI*2);c.fill()};
+  const poly=(pts,fill)=>{c.fillStyle=fill;c.beginPath();c.moveTo(...pts[0]);for(const pt of pts.slice(1))c.lineTo(...pt);c.closePath();c.fill()};
+  c.shadowColor=color;c.shadowBlur=15;
+  if(shape==="basketball"){
+   circle(0,0,11,"#ffd290");c.shadowBlur=0;circle(0,0,10,"#f58a29");
+   c.save();c.beginPath();c.arc(0,0,10,0,Math.PI*2);c.clip();c.strokeStyle="#4e281f";c.lineWidth=1.45;
+   c.beginPath();c.moveTo(-11,0);c.lineTo(11,0);c.moveTo(0,-11);c.lineTo(0,11);
+   c.moveTo(-7,-10);c.quadraticCurveTo(3,0,-7,10);c.moveTo(7,-10);c.quadraticCurveTo(-3,0,7,10);c.stroke();c.restore();
+  }else if(shape==="football"){
+   circle(0,0,11,"#bcecff");c.shadowBlur=0;circle(0,0,10,"#f8fcff");
+   c.save();c.beginPath();c.arc(0,0,10,0,Math.PI*2);c.clip();
+   const pentagon=(cx,cy,r,rot)=>Array.from({length:5},(_,j)=>[cx+Math.cos(rot+j*Math.PI*2/5)*r,cy+Math.sin(rot+j*Math.PI*2/5)*r]);
+   const pts=pentagon(0,0,4.1,-Math.PI/2);poly(pts,"#152335");
+   for(let j=0;j<5;j++){const a=-Math.PI/2+j*Math.PI*2/5,px=10*Math.cos(a),py=10*Math.sin(a);
+    poly(pentagon(px,py,3.6,a+Math.PI),"#152335");c.strokeStyle="#8293a2";c.lineWidth=.6;c.beginPath();c.moveTo(...pts[j]);c.lineTo(px,py);c.stroke();}
+   c.restore();
+  }else{
+   c.fillStyle="#d8fff8";c.beginPath();c.ellipse(0,1.5,11,5,0,0,Math.PI*2);c.fill();
+   c.shadowBlur=0;c.fillStyle="#4d9bb4";c.beginPath();c.ellipse(0,-3,6.4,6,0,0,Math.PI*2);c.fill();
+   c.fillStyle="#aaf4ff";c.beginPath();c.ellipse(-1.4,-4.5,3.4,3.3,0,0,Math.PI*2);c.fill();
+   c.fillStyle="#466578";c.beginPath();c.ellipse(0,3,10,3.5,0,0,Math.PI*2);c.fill();
+   for(const dx of [-6,0,6])circle(dx,3,1.35,"#a5ffca");
+  }
   c.restore();return;
  }
  if(shape==="rocket"){
@@ -1444,7 +1489,7 @@ function profileTabs(tab){
  return '<div class="profileTabs"><button class="'+(tab==="profile"?"current":"")+'" data-go="profile">Statistics</button><button class="'+(tab==="achievements"?"current":"")+'" data-go="achievements">Achievements</button></div>';
 }
 function statsMarkup(){
- const a=profile.stats,rows=[["Total XP",profile.xp],["Runs finished",a.runs],["Endless runs",a.endlessRuns],["Campaign attempts",a.levelAttempts],["Campaign levels cleared",profile.clearedLevels+" / "+levels.length],["Level finishes",a.levelClears],["Total distance",numberLabel(a.totalDistance)+" m"],["Longest run",numberLabel(profile.longest)+" m"],["Coins collected",profile.total],["Close calls",a.nearMisses],["AFTERIMAGE streaks",a.weaveStreaks],["Sparks collected",a.sparks],["Power-ups used",a.powerUses],["Boosts completed",profile.jets],["Best weave","×"+profile.chain],["Best score · any mode",profile.high],["Best Endless score",best],["Normal challenges claimed",a.normalClaims],["Daily challenges claimed",a.dailyClaims],["Daily rewards claimed",profile.login.claims],["Characters owned",profile.owned.length+" / "+catalog.length]];
+ const a=profile.stats,rows=[["Total XP",profile.xp],["Runs finished",a.runs],["Endless runs",a.endlessRuns],["Campaign attempts",a.levelAttempts],["Campaign levels cleared",profile.clearedLevels+" / "+levels.length],["Level finishes",a.levelClears],["Total distance",numberLabel(a.totalDistance)+" m"],["Longest run",numberLabel(profile.longest)+" m"],["Coins collected",profile.total],["Close calls",a.nearMisses],["Nova Streak combos",a.weaveStreaks],["Sparks collected",a.sparks],["Power-ups used",a.powerUses],["Boosts completed",profile.jets],["Best weave","×"+profile.chain],["Best score · any mode",profile.high],["Best Endless score",best],["Normal challenges claimed",a.normalClaims],["Daily challenges claimed",a.dailyClaims],["Daily rewards claimed",profile.login.claims],["Characters owned",profile.owned.length+" / "+catalog.length]];
  return rankMarkup()+'<div class="statGrid">'+rows.map(([label,v])=>'<div class="statTile"><strong>'+ (typeof v==="number"?numberLabel(v):v)+'</strong><span>'+label+'</span></div>').join("")+'</div><p class="mini">New lifetime totals such as runs, distance and close calls are tracked from this update. Existing records and collected coins are preserved.</p>';
 }
 function achievementsMarkup(){
@@ -1493,7 +1538,7 @@ function settingsMarkup(){
  return items.map(([key,label,hint])=>'<div class="settingRow"><div><strong>'+label+'</strong><p>'+hint+'</p></div><button data-go="setting-'+key+'" aria-label="'+label+'" aria-pressed="'+settings[key]+'">'+(settings[key]?"ON":"OFF")+'</button></div>'+(key==="music"?volumeMarkup("musicVolume","Music volume"):key==="sound"?volumeMarkup("soundVolume","Sound effect volume"):"")).join("");
 }
 function guideMarkup(){
- return '<div class="guideItem"><strong>1. Move</strong><p>Drag anywhere across the play field to move left or right. You can travel from edge to edge. On a keyboard, use A/D or the arrow keys.</p></div><div class="guideItem"><strong>2. Weave</strong><p>Avoid hazards. Alternate close calls to build your weave streak. Five unshielded close calls in a row earn 100 bonus points and 5 extra coins.</p></div><div class="guideItem"><strong>3. Collect</strong><p>Follow gold coin trails and collect sparks for points. Rare power-ups appear during runs.</p></div><div class="guideItem"><strong>4. Use power-ups</strong><p>Tap a labelled power-up at the bottom to use a stored item. Buy more in the shop. Pause at any time.</p></div><div class="guideItem"><strong>5. Choose your mode</strong><p>Endless gradually gets harder. Levels have a finish line; clear all waves to unlock the next stage.</p></div>';
+ return '<div class="guideItem"><strong>1. Move</strong><p>Drag anywhere across the play field to move left or right. You can travel from edge to edge. On a keyboard, use A/D or the arrow keys.</p></div><div class="guideItem"><strong>2. Weave</strong><p>Avoid hazards. Alternate close calls to build your weave streak. Five unshielded close calls in a row earn 100 bonus points and 5 extra coins.</p></div><div class="guideItem"><strong>3. Collect</strong><p>Follow gold coin trails and collect sparks for points. Rare power-ups appear during runs.</p></div><div class="guideItem"><strong>4. Use power-ups</strong><p>Tap a labelled power-up at the bottom to use a stored item. Buy more in the shop. Hyperdrive is only available in Endless. Pause at any time.</p></div><div class="guideItem"><strong>5. Choose your mode</strong><p>Endless gradually gets harder. Levels have a finish line; clear all waves to unlock the next stage.</p></div>';
 }
 function showPanel(tab){
  if(rewardVisual)finishRewardVisual();page=tab;overlay.classList.remove("impactReveal");
@@ -1511,14 +1556,14 @@ function showPanel(tab){
   content+=shopTabs(tab)+lockerPreviewMarkup(name,owned,profile.skin===selection)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+verb+'</button>';
   if(exclusive&&!owned){const a=achievements.find(a=>a.skin===selection);content+='<p class="lockedHint">'+a.description+' · '+Math.min(a.goal,a.progress(profile))+' / '+a.goal+'</p>';}
   const tiles=catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected ':'')+(price===null&&!profile.owned.includes(i)?'locked':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':price===null?'Achievement':'◉ '+numberLabel(price))+'</small></button>');
-  content+='<div class="tiles">'+tiles.slice(0,16).join("")+'</div><h3 class="sectionTitle">Achievement exclusives</h3><div class="tiles">'+tiles.slice(16).join("")+'</div><button class="wide" data-go="achievements">VIEW ACHIEVEMENTS</button>';
+  content+='<div class="tiles">'+catalog.map((item,i)=>({price:item[1],tile:tiles[i]})).filter(item=>item.price!==null).sort((a,b)=>a.price-b.price).map(item=>item.tile).join("")+'</div><h3 class="sectionTitle">Achievement exclusives</h3><div class="tiles">'+tiles.filter((_,i)=>catalog[i][1]===null).join("")+'</div><button class="wide" data-go="achievements">VIEW ACHIEVEMENTS</button>';
  }else if(tab==="trails"){
   const [name,cost]=trailCatalog[trailSelection],owned=profile.ownedTrails.includes(trailSelection);
   const disabled=profile.trail===trailSelection||(!owned&&profile.coins<cost);
   content+=shopTabs(tab)+lockerPreviewMarkup(name,owned,profile.trail===trailSelection)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
-  content+='<div class="tiles">'+trailCatalog.map(([label,price,colors],i)=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':'◉ '+numberLabel(price))+'</small></button>').join("")+'</div>';
+  content+='<div class="tiles">'+trailCatalog.map((item,i)=>({item,i})).sort((a,b)=>a.item[1]-b.item[1]).map(({item:[label,price,colors],i})=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':'◉ '+numberLabel(price))+'</small></button>').join("")+'</div>';
  }else if(tab==="powers"){
-  content+=shopTabs(tab)+'<p class="mini">Buy with earned coins, then tap the stored item during any run. Random pickups are free. Coin Rush can only be found during a run.</p>';
+  content+=shopTabs(tab)+'<p class="mini">Buy with earned coins and tap stored items while playing. Hyperdrive is Endless only. Other random pickups are free; Coin Rush is pickup-only.</p>';
   for(const [kind,item] of Object.entries(powerCatalog)){
    if(!Number.isSafeInteger(item.price)||item.price<=0)continue;
    const stock=profile.stock[kind],full=stock>=MAX_STOCK,poor=profile.coins<item.price;
@@ -1529,7 +1574,7 @@ function showPanel(tab){
   content+=levels.map((l,i)=>{
    const done=i<profile.clearedLevels,open=levelUnlocked(i);
    return '<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+l.name+'</strong><small>'+l.route.length+' waves · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
-  }).join("")+'</div><p class="mini">Hyperdrive clears the screen, but any unfinished waves return after landing.</p>';
+  }).join("")+'</div><p class="mini">Hyperdrive is unavailable in levels: clear every wave yourself and cross the finish line.</p>';
  }else if(tab==="profile"){
   content+=profileTabs(tab)+statsMarkup();
  }else if(tab==="achievements"){
@@ -1967,7 +2012,7 @@ function spawnObstacle() {
     levelRng=null;
     for(let i=before;i<obstacles.length;i++){
       const o=obstacles[i];o.levelWave=wave;
-      if(o.type==="wall")o.gapScale=1-.12*(levelRun.index/(levels.length-1))-.10*(wave/Math.max(1,l.route.length-1));
+      if(o.type==="wall")o.gapScale=1-.12*(Math.min(24,levelRun.index)/24)-.035*(Math.max(0,levelRun.index-24)/25)-.10*(wave/Math.max(1,l.route.length-1));
     }
     if(levelRun.next===l.route.length)levelRun.finishY=Math.min(...obstacles.slice(before).map(o=>o.y))-compoundSpacing();
     spawnedWaves=levelRun.next;
@@ -2517,7 +2562,7 @@ function drawHUD() {
   if (weave) {
     ctx.fillStyle = weave===5?"#ffe098":"#70eaff";
     ctx.font = "bold 13px Arial";
-    ctx.fillText(weave===5?"AFTERIMAGE ×5":"WEAVE ×"+weave, W-22, levelRun?74:63);
+    ctx.fillText(weave===5?"NOVA STREAK ×5":"WEAVE ×"+weave, W-22, levelRun?74:63);
     ctx.font = "11px Arial";
     ctx.fillText(lastSide > 0 ? "NEXT  ← LEFT" : "NEXT  RIGHT →", W-22, levelRun?87:80);
   }
