@@ -96,6 +96,13 @@ button:disabled{opacity:.63;box-shadow:none;cursor:default}
 .task{text-align:left;border-top:1px solid #233045;padding:12px 0;font-size:14px}.task>div{flex:1}
 .task button:not(:disabled){background:#76f5d0;color:#041b23}
 progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
+.challengeHeading{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;margin:18px 0 8px}
+.challengeHeading h3{font-size:18px;margin:0;color:#dbf6ff}.challengeHeading>span{font-size:13px;color:#8fdcce}
+.challengeReset{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 10px;border:1px solid #29465b;border-radius:10px;background:#0c1a2c;color:#a7c0d1;font-size:12px;text-align:left}
+.challengeReset strong{font-size:17px;font-variant-numeric:tabular-nums;color:#70eaff}
+.challengeTask{gap:8px}.challengeTask strong{font-size:14px;line-height:1.4}.challengeTask small{font-size:12px;color:#9db5c7}.challengeReward{color:#ffd96b}
+.challengeTask button{min-width:86px;min-height:44px;padding:10px 7px;font-size:12px}
+.challengeHint{text-align:left;color:#9db5c7;font-size:12px;line-height:1.45;margin:6px 0 14px}.normalHeading{border-top:1px solid #29465b;padding-top:18px;margin-top:20px}
 .modeButtons{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modeButtons button{padding:18px 5px;letter-spacing:1px}.modeButtons button.secondary{background:#10263a;color:#caf4ff;box-shadow:none}
 .shopTabs{display:flex;gap:8px;margin:0 0 14px}.shopTabs button{flex:1;padding:12px 5px;border-color:#29465b;background:#0c1a2c;color:#b4d6e5;box-shadow:none}.shopTabs .current{border-color:#70eaff;color:#70eaff}
 .shopAction{margin:0 0 12px}.tile{min-height:94px;font-size:12px;line-height:1.25}.tile canvas{width:62px;height:52px}.levelList{display:grid;gap:8px;text-align:left}
@@ -216,7 +223,7 @@ function awardPass(o) {
   lastSide = side;
   bestWeave = Math.max(bestWeave, weave);
   const bonus = 25 * weave * scoreFactor();
-  score += bonus;
+  score += bonus;challengeEvent("near");
   const x = Math.max(82, Math.min(W-82,playerX()));
   popups.push({text: weave === 1 ? "CLOSE CALL +"+bonus : "WEAVE ×" + weave + "  +" + bonus,
     x, y:player.y - 42, life:.8});
@@ -313,13 +320,76 @@ const missions = [
  ["Reach a ×3 weave","chain",3,75],["Complete a 350 m boost","jets",1,40],
  ["Collect 250 coins","total",250,100],["Score 1,500 in one run","high",1500,125]
 ];
+// Challenge definitions and local calendar are independent of rendering.
+const challengeClock=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
+function londonDay(now=Date.now()){
+ const parts=Object.fromEntries(challengeClock.formatToParts(now).map(p=>[p.type,p.value]));
+ return parts.year+"-"+parts.month+"-"+parts.day;
+}
+let daySecond=-1,dayCache="",midnightCache={day:"",time:0};
+function currentChallengeDay(now=Date.now()){
+ const second=Math.floor(now/1000);
+ if(second!==daySecond){daySecond=second;dayCache=londonDay(now);}
+ return dayCache;
+}
+function nextLondonMidnight(now=Date.now()){
+ const day=londonDay(now);
+ if(midnightCache.day===day)return midnightCache.time;
+ // A London calendar day can last 23, 24 or 25 hours. Search for the
+ // first millisecond with a different London date, not a fixed UTC time.
+ let lo=Math.floor(now),hi=lo+26*3600000;
+ while(hi-lo>1){const mid=Math.floor((lo+hi)/2);if(londonDay(mid)===day)lo=mid;else hi=mid;}
+ midnightCache={day,time:hi};return hi;
+}
+function dailyDefinitions(day){
+ const n=Math.floor(Date.parse(day+"T00:00:00Z")/86400000);
+ const coins=20+5*(n%4),skill=n%2===0?["near",3+n%4,"Make "+(3+n%4)+" close calls"]:["sparks",4+n%4,"Collect "+(4+n%4)+" sparks"];
+ const endurance=n%3===0?["runs",2,"Finish 2 runs of 100 m or more","sum"]:n%3===1?["distance",350+50*(n%4),"Travel "+(350+50*(n%4))+" m in one run","max"]:["score",350+50*(n%4),"Score "+(350+50*(n%4))+" in one run","max"];
+ return [{metric:"coins",goal:coins,label:"Collect "+coins+" coins",reward:25+5*(n%4),mode:"sum"},
+ {metric:skill[0],goal:skill[1],label:skill[2],reward:35,mode:"sum"},
+ {metric:endurance[0],goal:endurance[1],label:endurance[2],reward:45,mode:endurance[3]}];
+}
+const repeatChallengeTypes=[
+ ["near",4,2,30,"sum",n=>"Make "+n+" close calls"],
+ ["coins",40,15,30,"sum",n=>"Collect "+n+" coins"],
+ ["sparks",6,2,35,"sum",n=>"Collect "+n+" sparks"],
+ ["runs",3,1,40,"sum",n=>"Finish "+n+" runs of 100 m or more"],
+ ["distance",450,100,50,"max",n=>"Travel "+n+" m in one run"],
+ ["levels",2,1,50,"sum",n=>"Complete "+n+" levels"],
+ ["score",600,150,50,"max",n=>"Score "+n+" in one run"],
+ ["boosts",1,1,40,"sum",n=>"Complete "+n+" Hyperdrive boost"+(n===1?"":"s")]
+];
+const firstRepeatType=[0,1,2,3,4,5];
+function normalDefinition(slot,tier){
+ if(tier===0){const [label,key,goal,reward]=missions[slot];return {label,key,goal,reward,mode:"legacy"};}
+ const [metric,base,step,reward,mode,label]=repeatChallengeTypes[(firstRepeatType[slot]+tier-1)%repeatChallengeTypes.length];
+ const difficulty=Math.min(8,Math.floor((tier-1)/repeatChallengeTypes.length));
+ const goal=base+step*difficulty;
+ return {metric,label:label(goal),goal,reward:reward+5*difficulty,mode};
+}
+function freshDaily(day){return {day,progress:[0,0,0],claimed:[false,false,false]};}
+function validDay(day){return typeof day==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(Date.parse(day+"T00:00:00Z"))&&new Date(day+"T00:00:00Z").toISOString().slice(0,10)===day;}
+function boundedInt(value,max){return Number.isSafeInteger(value)&&value>=0?Math.min(value,max):0;}
+function restoreChallenges(p,v){
+ // Legacy claimed IDs are retained for backwards compatibility; never repay them.
+ p.normal=missions.map((_,i)=>{
+  const old=v?.normal?.[i];
+  const tier=Math.max(p.claimed.includes(i)?1:0,boundedInt(old?.tier,Number.MAX_SAFE_INTEGER-1));
+  return {tier,progress:tier&&old?.tier===tier?boundedInt(old.progress,normalDefinition(i,tier).goal):0};
+ });
+ const saved=v?.daily;
+ if(validDay(saved?.day)){
+  const defs=dailyDefinitions(saved.day);
+  p.daily={day:saved.day,progress:defs.map((d,i)=>boundedInt(saved.progress?.[i],d.goal)),claimed:defs.map((_,i)=>saved.claimed?.[i]===true)};
+ }else p.daily=freshDaily(currentChallengeDay());
+}
 const walletKey="afterimage.progress.v1";
 let savedOK=true;
 function readProfile(){
  const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,owned:[0],skin:0,ownedTrails:[0],trail:0,claimed:[],stock:{boost:0,magnet:0,shield:0,rush:0,doubleCoins:0,doubleScore:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
  try{
   const v=JSON.parse(localStorage.getItem(walletKey)||"null");
-  if(!v)return p;
+  if(!v){restoreChallenges(p,null);return p;}
   for(const k of ["coins","total","longest","chain","jets","high"])
    if(Number.isSafeInteger(v[k])&&v[k]>=0)p[k]=v[k];
   for(const [k,list] of [["owned",catalog],["claimed",missions]])
@@ -330,7 +400,8 @@ function readProfile(){
   if(Number.isSafeInteger(v.clearedLevels)&&v.clearedLevels>=0)p.clearedLevels=Math.min(levels.length,v.clearedLevels);
   if(Array.isArray(v.levelBest))for(let i=0;i<levels.length;i++)if(Number.isSafeInteger(v.levelBest[i])&&v.levelBest[i]>=0)p.levelBest[i]=v.levelBest[i];
   for(const kind of Object.keys(powerCatalog))if(Number.isSafeInteger(v.stock?.[kind])&&v.stock[kind]>=0)p.stock[kind]=Math.min(MAX_STOCK,v.stock[kind]);
- }catch(e){savedOK=false}
+  restoreChallenges(p,v);
+ }catch(e){savedOK=false;restoreChallenges(p,null);}
  return p;
 }
 const profile=readProfile();
@@ -415,11 +486,55 @@ function resumeGame(){
 }
 if(pauseButton)pauseButton.addEventListener("click",pauseGame);
 document.addEventListener?.("visibilitychange",()=>{if(document.hidden)pauseGame()});
-function claim(i){
- if(!Number.isInteger(i)||!missions[i]||profile.claimed.includes(i))return false;
- const [,key,goal,amount]=missions[i];
- if(profile[key]<goal)return false;
- profile.claimed.push(i);profile.coins+=amount;saveProfile();return true;
+function syncDaily(now=Date.now()){
+ const day=currentChallengeDay(now);
+ // Refuse backwards date rotation: turning the clock back cannot re-open
+ // previous daily rewards. Production purchases will need server time.
+ if(day<=profile.daily.day)return false;
+ profile.daily=freshDaily(day);saveProfile();return true;
+}
+function normalProgress(i){
+ const item=profile.normal[i],def=normalDefinition(i,item.tier);
+ return Math.min(def.goal,def.mode==="legacy"?profile[def.key]:item.progress);
+}
+function challengeEvent(metric,amount=1,save=true){
+ if(!Number.isFinite(amount)||amount<=0)return;
+ syncDaily();amount=Math.floor(amount);let changed=false;
+ function advance(def,value){return Math.min(def.goal,def.mode==="max"?Math.max(value,amount):value+amount);}
+ for(let i=0;i<profile.normal.length;i++){
+  const item=profile.normal[i],def=normalDefinition(i,item.tier);
+  if(def.metric!==metric)continue;
+  const next=advance(def,item.progress);
+  if(next!==item.progress){item.progress=next;changed=true;}
+ }
+ dailyDefinitions(profile.daily.day).forEach((def,i)=>{
+  if(profile.daily.claimed[i]||def.metric!==metric)return;
+  const next=advance(def,profile.daily.progress[i]);
+  if(next!==profile.daily.progress[i]){profile.daily.progress[i]=next;changed=true;}
+ });
+ if(changed&&save)saveProfile();
+}
+function claimNormal(i,tier){
+ if(!Number.isInteger(i)||!profile.normal[i]||profile.normal[i].tier!==tier)return false;
+ const def=normalDefinition(i,tier);
+ if(normalProgress(i)<def.goal||!Number.isSafeInteger(profile.coins+def.reward))return false;
+ if(tier===0&&!profile.claimed.includes(i))profile.claimed.push(i);
+ profile.coins+=def.reward;
+ profile.normal[i]={tier:tier+1,progress:0};
+ saveProfile();return true;
+}
+function claimDaily(i,day){
+ syncDaily();
+ if(day!==profile.daily.day||!Number.isInteger(i)||i<0||i>=3||profile.daily.claimed[i])return false;
+ const def=dailyDefinitions(day)[i];
+ if(profile.daily.progress[i]<def.goal||!Number.isSafeInteger(profile.coins+def.reward))return false;
+ profile.daily.claimed[i]=true;profile.coins+=def.reward;saveProfile();return true;
+}
+function challengeRunEnded(completedLevel=false){
+ if(metres>=100)challengeEvent("runs",1,false);
+ challengeEvent("distance",Math.floor(metres),false);
+ challengeEvent("score",Math.floor(score),false);
+ if(completedLevel)challengeEvent("levels",1,false);
 }
 // Inert adapter callbacks, for future verified ad-provider integration.
 const rewardCallbacks={onRewardedAdComplete(){},onRewardedAdFailed(){},onReviveReward(){},onDoubleCoinsReward(){},onPowerUpTrialReward(){}};
@@ -474,7 +589,7 @@ function rewindUnfinishedWaves(){
  obstacles=[];sparks=[];loot=[];popups=[];particles=[];
 }
 function bankCoin(d,save=true){
- const amount=doubleCoins>0?2:1;runCoins+=amount;profile.total+=amount;profile.coins+=amount;if(save)saveProfile();
+ const amount=doubleCoins>0?2:1;runCoins+=amount;profile.total+=amount;profile.coins+=amount;challengeEvent("coins",amount,false);if(save)saveProfile();
  addParticles(d.x*W,d.y,"#ffda52",4);
 }
 function tickMagnet(dt){
@@ -539,7 +654,7 @@ function tickJet(dt){
  metres=jet.start+350*t*t*(3-2*t);
  if(t>=1){
   metres=jet.start+350;jet=null;loot=[];spawnTimer=.9;sparkTimer=1;nextTrail=levelRun?1.6:.7;nextSingle=levelRun?2.5:1.3;burst=.7;updateRunTools();
-  profile.jets++;recordRun();
+  profile.jets++;challengeEvent("boosts",1,false);recordRun();
   addParticles(playerX(),player.y,"#9dfaff",24);
   popups.push({text:"+350 m",x:W/2,y:player.y-55,life:1});
  }
@@ -682,7 +797,29 @@ function drawAvatar(c,x,y,i,scale=1){
  }
  c.restore();
 }
-function readyCount(){return missions.filter((m,i)=>profile[m[1]]>=m[2]&&!profile.claimed.includes(i)).length}
+function readyCount(){
+ syncDaily();
+ return profile.normal.filter((item,i)=>normalProgress(i)>=normalDefinition(i,item.tier).goal).length+
+ dailyDefinitions(profile.daily.day).filter((d,i)=>!profile.daily.claimed[i]&&profile.daily.progress[i]>=d.goal).length;
+}
+function resetCountdown(){
+ const remaining=Math.max(0,Math.ceil((nextLondonMidnight()-Date.now())/1000));
+ const pad=n=>String(n).padStart(2,"0");
+ return pad(Math.floor(remaining/3600))+":"+pad(Math.floor(remaining/60)%60)+":"+pad(remaining%60);
+}
+function challengeRow(def,value,action,claimed=false){
+ const ready=value>=def.goal&&!claimed;
+ return '<div class="task challengeTask"><div><strong>'+def.label+'</strong><small>'+numberLabel(value)+' / '+numberLabel(def.goal)+' · <span class="challengeReward">◉ '+def.reward+'</span></small><progress aria-label="'+def.label+'" value="'+value+'" max="'+def.goal+'"></progress></div><button data-go="'+action+'" '+(!ready?'disabled':'')+'>'+(claimed?'Claimed':ready?'Claim':'In progress')+'</button></div>';
+}
+function challengeMarkup(){
+ syncDaily();
+ const defs=dailyDefinitions(profile.daily.day);
+ const count=profile.daily.claimed.filter(Boolean).length;
+ return '<div class="challengeHeading"><h3>Daily challenges</h3><span>'+count+' / 3</span></div><div class="challengeReset"><span>Resets at midnight UK time</span><strong id="dailyCountdown">'+resetCountdown()+'</strong></div>'+
+ defs.map((d,i)=>challengeRow(d,profile.daily.progress[i],"claim-daily-"+profile.daily.day+"-"+i,profile.daily.claimed[i])).join("")+
+ '<p class="challengeHint">Claim daily rewards before the reset.</p><div class="challengeHeading normalHeading"><h3>Normal challenges</h3></div><p class="challengeHint">Claim a reward to unlock a fresh challenge.</p>'+
+ profile.normal.map((item,i)=>challengeRow(normalDefinition(i,item.tier),normalProgress(i),"claim-normal-"+i+"-"+item.tier)).join("");
+}
 function navMarkup(){
  const n=readyCount();
  return '<div class="wallet">◉ '+numberLabel(profile.coins)+' coins</div><div class="nav"><button data-go="shop">Shop</button><button data-go="tasks">Challenges'+(n?' · '+n:'')+'</button></div>'+
@@ -721,10 +858,7 @@ function showPanel(tab){
    return '<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+l.name+'</strong><small>'+l.route.length+' waves · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
   }).join("")+'</div><p class="mini">Hyperdrive clears the screen, but any unfinished waves return after landing.</p>';
  }else{
-  content+=missions.map(([label,key,goal,prize],i)=>{
-   const done=profile.claimed.includes(i),v=Math.min(goal,profile[key]);
-   return '<div class="task"><div>'+label+'<small>'+v+' / '+goal+' · '+prize+' coins</small><progress value="'+v+'" max="'+goal+'"></progress></div><button data-go="claim'+i+'" '+(done||v<goal?'disabled':'')+'>'+(done?'Claimed':v<goal?'Locked':'Claim')+'</button></div>';
-  }).join("");
+  content+=challengeMarkup();
  }
  overlay.innerHTML=content+(savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>')+'</div>';
  overlay.scrollTop=0;
@@ -758,10 +892,26 @@ overlay.addEventListener("click",e=>{
  if(action==="buy-trail"&&page==="trails"){equipTrail(trailSelection);showPanel("trails")}
  if(action==="buy"&&page==="shop"){equip(selection);showPanel("shop")}
  if(action.startsWith("power-")&&page==="powers"){buyPower(action.slice(6));showPanel("powers")}
- if(action.startsWith("claim")&&page==="tasks"){claim(Number(action.slice(5)));showPanel("tasks")}
+ if(page==="tasks"){
+  const normal=/^claim-normal-(\d+)-(\d+)$/.exec(action),daily=/^claim-daily-(\d{4}-\d{2}-\d{2})-(\d+)$/.exec(action);
+  if(normal||daily){
+   const scroll=overlay.scrollTop;
+   if(normal)claimNormal(Number(normal[1]),Number(normal[2]));
+   else claimDaily(Number(daily[2]),daily[1]);
+   showPanel("tasks");overlay.scrollTop=scroll;
+  }
+ }
 });
 const homeTemplate=overlay.innerHTML;
 const homeNav=document.getElementById("homeNav");if(homeNav)homeNav.innerHTML=navMarkup();
+function refreshChallengeClock(){
+ const changed=syncDaily();
+ if(changed&&page==="tasks"&&state!=="playing"){const scroll=overlay.scrollTop;showPanel("tasks");overlay.scrollTop=scroll;}
+ else if(changed&&state==="menu"&&!page){const nav=document.getElementById("homeNav");if(nav)nav.innerHTML=navMarkup();}
+ const timer=document.getElementById("dailyCountdown");if(timer)timer.textContent=resetCountdown();
+}
+if(typeof setInterval==="function")setInterval(refreshChallengeClock,1000);
+document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)refreshChallengeClock()});
 
 function resetGame(levelIndex=null) {
   if(levelIndex!==null&&!levelUnlocked(levelIndex))return false;
@@ -1255,7 +1405,7 @@ function completeLevel(){
  if(state!=="playing"||!levelRun||!levelRun.finishCrossed||levelRun.cleared!==levels[levelRun.index].route.length)return false;
  const i=levelRun.index,l=levels[i],first=i===profile.clearedLevels;
  if(first){profile.clearedLevels++;profile.coins+=l.reward;}
- profile.levelBest[i]=Math.max(profile.levelBest[i],Math.floor(score));recordRun();
+ profile.levelBest[i]=Math.max(profile.levelBest[i],Math.floor(score));challengeRunEnded(true);recordRun();
  state="celebrating";page="result";clearMovementInput();updateRunTools();
  celebration={time:0,index:i,first};
  return true;
@@ -1270,7 +1420,7 @@ function showLevelResult(){
 }
 function gameOver() {
   if(state!=="playing")return;
-  recordRun();
+  challengeRunEnded();recordRun();
   state = "over";page="result";
   clearMovementInput();updateRunTools();
 
@@ -1420,7 +1570,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     const dy = Math.abs(s.y - player.y);
 
     if (dx < 25 && dy < 25) {
-      const sparkPoints=50*scoreFactor();score += sparkPoints;
+      const sparkPoints=50*scoreFactor();score += sparkPoints;challengeEvent("sparks");
       addParticles(laneX(s.lane), s.y, "#62eaff", 18);
       popups.push({
         text: "SPARK +"+sparkPoints,
