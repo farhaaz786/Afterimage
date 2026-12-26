@@ -256,3 +256,8 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Preserve the existing best across repeated runs, backgrounding, pause, reload and overlapping browser tabs; campaign records remain independent.
 - [x] Automated regression tests: 651 premium polish assertions, 238 progression, 491 daily/replacement challenges, 186 toolbar, 231 extended campaign traversal, plus 59 sandbox record assertions. These use mocked browser/canvas and simulated gameplay, not a physical iPhone.
 - [ ] Founder iPhone retest and approval before merging to main.
+
+## NOVA STREAK — single-score HUD (private candidate)
+- [x] One prominent live points score centred; personal best top right, no competing distance counter in gameplay or run results. Distance still recorded for progression and statistics.
+- [x] Verified 672 premium-polish, 238 progression, 491 daily, 186 toolbar and 231 campaign traversal assertions, plus 80 sandbox HUD/record assertions and 23 isolated 100-point demo assertions. Physical iPhone playtest pending.
+- [ ] Founder approval before main-branch release.
