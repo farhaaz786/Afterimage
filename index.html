@@ -547,7 +547,6 @@ function resetGame(levelIndex=null) {
   levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0};
   levelRng=null;
   resetLoot();page="";
-  resetNeon();
   player = {
     xRatio: 0.5,
     targetXRatio: 0.5,
@@ -769,9 +768,9 @@ const HARD_PATTERNS = new Set(["wall","pair","mixed","switchback","sweepgate","m
 // Hard waves are common immediately, but pressure and recovery vary with the
 // random wave sequence, not the clock. Every family remains eligible early.
 function patternWeights() {
-  const progress = 1 - Math.exp(-spawnedWaves / 7);
+  const progress = 1 - Math.exp(-spawnedWaves / 32);
   const early = [8,10,9,15,11,10,10,10,10,7];
-  const late  = [5,9,8,14,11,11,12,12,11,7];
+  const late  = [2,5,4,16,15,16,18,16,16,5];
   return PATTERNS.map((type,i) => {
     if (recoveryWaves > 0 && HARD_PATTERNS.has(type)) return 0;
     let weight = early[i] + (late[i] - early[i]) * progress;
@@ -803,7 +802,11 @@ function recordWave(pattern) {
     gentleStreak = 0;
     // Short, occasional recovery waves. A hard streak is bounded, but two
     // or three demanding patterns can now arrive in succession.
-    if (pressureStreak >= 3 || Math.random() < .12) recoveryWaves = 1;
+    // Increase the length of demanding sequences gradually, retaining a
+    // guaranteed recovery wave even on very long Endless runs.
+    const longRun = 1 - Math.exp(-spawnedWaves / 55);
+    const streakLimit = 3 + Math.floor(longRun * 2);
+    if (pressureStreak >= streakLimit || Math.random() < .12-.05*longRun) recoveryWaves = 1;
   } else {
     pressureStreak = 0;
     gentleStreak++;
@@ -821,7 +824,7 @@ function difficultyProfile(waves = spawnedWaves) {
   const longRun = 1 - Math.exp(-waves/40);
   return {
     speed: BASE_FALL_SPEED + 160*progress + 50*longRun,
-    interval: .90 - .28*progress
+    interval: .90 - .28*progress - .10*Math.pow(1-Math.exp(-waves/55),2)
   };
 }
 
@@ -1037,7 +1040,6 @@ function update(dt) {
   // Small simulation steps prevent fast movement from skipping narrow hazards.
   const steps = Math.max(1, Math.ceil(dt * 120));
   for (let i = 0; i < steps && state === "playing"; i++) updateStep(dt / steps);
-  updateNeon(dt);
 }
 
 function updateStep(dt) {
@@ -1146,48 +1148,8 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
   }
 }
 
-// Neon light spills in from the sides, keeping the play area clear.
-const NEON = [[255,23,189],[125,48,255],[0,125,255],[0,255,194],
-  [170,255,0],[255,166,0],[0,220,255],[255,70,54]];
-let neon;
-function resetNeon() {
-  neon = { band:0, index:-1, rgb:[0,0,0], fade:1, paint:null };
-}
-resetNeon();
-
-function updateNeon(dt) {
-  const band = Math.floor(score / 400);
-  if (band !== neon.band) {
-    const previous = neon.index;
-    // Sample uniformly from all colours except the last, without retries.
-    const pick = Math.floor(Math.random() * (NEON.length - (previous >= 0 ? 1 : 0)));
-    neon.index = previous >= 0 && pick >= previous ? pick + 1 : pick;
-    neon.from = neon.rgb;
-    neon.band = band;
-    neon.fade = 0;
-  }
-  if (neon.fade >= 1) return;
-  neon.fade = Math.min(1, neon.fade + dt / .8);
-  const t = neon.fade * neon.fade * (3 - 2 * neon.fade);
-  neon.rgb = NEON[neon.index].map((v,i)=>Math.round(neon.from[i]*(1-t)+v*t));
-  neon.paint = null;
-}
-
-function backgroundPaint() {
-  if (!neon.band) return "#03060c";
-  if (!neon.paint || neon.width !== W || neon.dpr !== DPR) {
-    const g = ctx.createLinearGradient(0,0,W,0);
-    for (const [stop,strength] of [[0,.92],[.025,.64],[.12,.37],[.24,.22],
-      [.50,.10],[.76,.22],[.88,.37],[.975,.64],[1,.92]]) {
-      const rgb = neon.rgb.map((v,i)=>Math.min(255,[3,6,12][i]+Math.round(v*strength)));
-      g.addColorStop(stop,"rgb("+rgb.join(",")+")");
-    }
-    neon.paint = g;
-    neon.width = W;
-    neon.dpr = DPR;
-  }
-  return neon.paint;
-}
+// The original black background stays fixed at every score and distance.
+function backgroundPaint(){return "#03060c";}
 
 function drawBackground() {
   ctx.fillStyle = backgroundPaint();
@@ -1222,29 +1184,16 @@ function drawBackground() {
 }
 
 
-// Each environment gets a contrasting hazard palette. Keep the cyan sparks
-// and player recognisable, even while the background transitions.
+// Original neon hazards remain consistently visible on black.
 const DEFAULT_HAZARDS = { main:"#ff3656", twist:"#ff8745", edge:"#ffd2dc" };
-const HAZARD_PALETTES = [
-  {main:"#ffe34a",twist:"#b9ff53",edge:"#fff5bc"}, // pink
-  {main:"#ffda48",twist:"#ff9e45",edge:"#fff2bc"}, // violet
-  {main:"#ffad36",twist:"#ffec65",edge:"#fff0c2"}, // blue
-  {main:"#ff4c9b",twist:"#dca0ff",edge:"#ffd4ec"}, // mint
-  {main:"#da8bff",twist:"#ff5eca",edge:"#f6d3ff"}, // lime
-  {main:"#ed82ff",twist:"#abb1ff",edge:"#f6d6ff"}, // amber
-  {main:"#ff446e",twist:"#ffe04a",edge:"#ffccdc"}, // cyan
-  {main:"#ceff53",twist:"#ffe65c",edge:"#f6ffbf"}  // coral
-];
-function hazardPalette() {
-  return HAZARD_PALETTES[neon.index] || DEFAULT_HAZARDS;
-}
+function hazardPalette(){return DEFAULT_HAZARDS;}
 
 function drawPolygon(vertices, scale = 1) {
   ctx.beginPath();
   ctx.moveTo(vertices[0][0]*scale, vertices[0][1]*scale);
   for (let i = 1; i < vertices.length; i++) ctx.lineTo(vertices[i][0]*scale,vertices[i][1]*scale);
   ctx.closePath();
-  // Dark perimeter remains readable even against the brightest neon edge.
+  // Dark perimeter remains readable even against the fixed black background.
   ctx.strokeStyle = "#0c0916";
   ctx.lineWidth = 3;
   ctx.lineJoin = "round";

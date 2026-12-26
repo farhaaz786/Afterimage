@@ -136,7 +136,7 @@ test("difficulty ramps faster from the opening yet is bounded and spacing stays 
   assert.ok(g.run("difficultyProfile(10).speed")>390);
   assert.ok(g.run("difficultyProfile(25).speed")>g.run("difficultyProfile(10).speed"));
   assert.ok(g.run("difficultyProfile(1000).speed")<=485);
-  assert.ok(g.run("difficultyProfile(1000).interval")>=.62);
+  assert.ok(g.run("difficultyProfile(1000).interval")>=.52-1e-9);
   g.run("spawnedWaves=10;update(1/60)");
   assert.ok(g.run("fallSpeed")>275 && g.run("fallSpeed")<g.run("difficultyProfile(10).speed"));
 });
@@ -162,8 +162,9 @@ test("seeded varied runs include every obstacle early and preserve later easy wa
   let streak=0;
   for(let i=0;i<sequence.length;i++){
     streak=hard.has(sequence[i])?streak+1:0;
-    assert.ok(streak<=3,"hard wave streak "+streak);
-    if(streak===3 && i+1<sequence.length) assert.equal(hard.has(sequence[i+1]),false);
+    const limit=3+Math.floor((1-Math.exp(-(i+1)/55))*2);
+    assert.ok(streak<=limit,"hard wave streak "+streak);
+    if(streak===limit && i+1<sequence.length) assert.equal(hard.has(sequence[i+1]),false);
   }
 });
 test("individual hazards use continuous horizontal spawn positions",()=>{

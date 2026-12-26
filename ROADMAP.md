@@ -9,6 +9,12 @@ Core concept: a full-visibility neon arcade survival game with unrestricted hori
 - [x] Removed visibility mask, energy drain and energy deaths. Sparks give points only. Added optional alternating near-miss bonuses up to ×5 and separate prototype records. 33 mocked checks passed.
 - [ ] Founder iPhone review of visibility, bonus clarity and overall enjoyment. The full-visibility direction supersedes the earlier darkness and illumination mechanics.
 
+## Private original-colours and Endless progression candidate
+- [x] Restored original character colours, glow, hazard colours, particle effects, menus and boost animations from the levels and economy candidate. No background or hazard recolouring at score or distance milestones.
+- [x] Endless progressively favours harder combinations, reduces wave intervals and allows longer demanding streaks, with a guaranteed recovery wave and unchanged 485 px/s speed cap. Authored levels, economy and cosmetics remain unchanged.
+- [x] All 68 automated checks passed, including progression, spacing/recovery, 48 authored-level traversal simulations and fixed-colour checks.
+- [ ] Founder iPhone review and explicit approval before merging into main.
+
 ## Private levels and economy rebalance candidate
 - [x] Endless retains the existing score, neon, weave, and progression systems, with a 275 px/s initial hazard speed and 485 px/s maximum (previously 330 and 590), slower diagonal spinners, and calmer wave cadence.
 - [x] Three new hazard patterns: moving gap gates, formations of two rotating mines with a safe route, and oscillating zigzag blades. All ten Endless wave types are eligible immediately with varied recovery.
