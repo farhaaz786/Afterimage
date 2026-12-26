@@ -783,17 +783,17 @@ const trailCatalog=[
  ["Cosmic Gold",6500,["#fff3c3","#ffd46c","#f59b45"]],["Nova Crown",12000,["#f4fcff","#87edff","#9a9dff","#ffd976","#fff5e0"]]
 ];
 const powerCatalog={
- boost:{name:"Hyperdrive",short:"Boost",tag:"350 m",symbol:"↑",color:"#91ffa4",price:350,desc:"Endless only: fly 350 m and steer along a flowing coin trail."},
+ boost:{name:"Hyperdrive",short:"Boost",tag:"+350 pts",symbol:"↑",color:"#91ffa4",price:350,desc:"Endless only: earn 350 points as you boost along a flowing coin trail."},
  magnet:{name:"Coin Magnet",short:"Magnet",tag:"MAGNET",symbol:"M",color:"#ff9dea",price:200,desc:"Pull nearby coins toward you for 8 seconds."},
  shield:{name:"Shield",short:"Shield",tag:"10s SHIELD",symbol:"S",color:"#72d6ff",price:450,desc:"Become immune to every hazard for 10 seconds."},
  rush:{name:"Coin Rush",short:"Rush",tag:"15s RUSH",symbol:"C",color:"#ffd34e",price:null,desc:"Rare free pickup: 15 hazard-free seconds of flowing coins."},
  doubleCoins:{name:"2× Coin Booster",short:"Coins",tag:"2× COINS",symbol:"2×",color:"#ffcf6b",price:200,desc:"Double every collected coin for 30 seconds."},
- doubleScore:{name:"2× Score Booster",short:"Score",tag:"2× SCORE",symbol:"2×",color:"#91c4ff",price:200,desc:"Double survival, spark and near-miss points for 30 seconds."}
+ doubleScore:{name:"2× Score Booster",short:"Score",tag:"2× SCORE",symbol:"2×",color:"#91c4ff",price:200,desc:"Double survival, spark, near-miss and Hyperdrive points for 30 seconds."}
 };
 const MAX_STOCK=9;
 // Upgrade levels are permanent, independent of purchased consumable stock.
 const upgradeCatalog={
- boost:{values:[350,380,410,440,470,500],costs:[450,800,1250,1850,2700],unit:"m"},
+ boost:{values:[350,380,410,440,470,500],costs:[450,800,1250,1850,2700],unit:"pts"},
  magnet:{values:[8,9,10,12,13,15],costs:[300,550,900,1400,2100],unit:"s"},
  shield:{values:[10,11,12,13,14,15],costs:[550,900,1400,2100,3000],unit:"s"},
  doubleCoins:{values:[30,33,36,39,42,45],costs:[350,600,950,1450,2200],unit:"s"},
@@ -803,7 +803,7 @@ function powerValue(kind,p=profile){return upgradeCatalog[kind].values[p.upgrade
 function abilityText(kind,value){return value+" "+upgradeCatalog[kind].unit;}
 function upgradedDescription(kind){
  const v=powerValue(kind);
- return {boost:"Endless only: fly "+v+" m and steer along a flowing coin trail.",magnet:"Pull nearby coins toward you for "+v+" seconds.",shield:"Become immune to every hazard for "+v+" seconds.",doubleCoins:"Double every collected coin for "+v+" seconds.",doubleScore:"Double survival, spark and near-miss points for "+v+" seconds."}[kind];
+ return {boost:"Endless only: earn "+v+" points as you boost along a flowing coin trail.",magnet:"Pull nearby coins toward you for "+v+" seconds.",shield:"Become immune to every hazard for "+v+" seconds.",doubleCoins:"Double every collected coin for "+v+" seconds.",doubleScore:"Double survival, spark, near-miss and Hyperdrive points for "+v+" seconds."}[kind];
 }
 const MAX_PLAYER_LEVEL=50;
 const rankNames=[[1,"Cadet"],[5,"Runner"],[10,"Vanguard"],[20,"Elite"],[35,"Legend"],[50,"Ascendant"]];
@@ -1279,7 +1279,7 @@ function collectDrop(d){
  }else if(d.kind==="boost"){
   rewindUnfinishedWaves();
   const distance=powerValue("boost");
-  jet={start:metres,time:0,speed:0,distance,duration:2.35*distance/350};jet.speed=jetTrail(jet.duration);
+  jet={start:metres,time:0,speed:0,distance,duration:2.35*distance/350,basePoints:0,points:0};jet.speed=jetTrail(jet.duration);
  }else if(d.kind==="rush"){
   rewindUnfinishedWaves();coinRush=15;rushPhase=0;rushTimer=.18;
   for(let y=25;y<player.y-55;y+=48)rushRow(y);
@@ -1298,19 +1298,33 @@ function advanceCoinFlow(dt,speed){
  }
  if(collected)saveProfile();
 }
+function boostProgress(t){return t*t*(3-2*t)}
+function boostBasePoints(distance,time,duration){
+ return time>=duration?distance:Math.floor(distance*boostProgress(time/duration)+1e-9);
+}
 function tickJet(dt){
- const duration=jet.duration,distance=jet.distance;
- const step=Math.min(dt,duration-jet.time);
+ const duration=jet.duration,distance=jet.distance,previousTime=jet.time;
+ const step=Math.min(dt,duration-previousTime);
  advanceCoinFlow(step,jet.speed);tickMagnet(step);
- jet.time=Math.min(duration,jet.time+step);
+ jet.time=Math.min(duration,previousTime+step);
  if(duration-jet.time<1e-8)jet.time=duration;
  const t=jet.time/duration;
- metres=jet.start+distance*t*t*(3-2*t);
+ metres=jet.start+distance*boostProgress(t);
+ // Award only newly traversed boost points; integer cumulative progress ensures
+ // exactly the advertised reward regardless of frame rate or pause/resume.
+ const base=boostBasePoints(distance,jet.time,duration);
+ const normal=base-jet.basePoints;
+ // Double Score applies only to the portion advanced while it is active.
+ const multipliedUntil=Math.min(jet.time,previousTime+doubleScore);
+ const extra=doubleScore>0?Math.max(0,Math.min(base,boostBasePoints(distance,multipliedUntil,duration))-jet.basePoints):0;
+ const earned=normal+extra;
+ score+=earned;jet.basePoints=base;jet.points+=earned;
  if(t>=1){
+  const points=jet.points;
   metres=jet.start+distance;jet=null;loot=[];spawnTimer=.9;sparkTimer=1;nextTrail=levelRun?1.6:.7;nextSingle=levelRun?2.5:1.3;burst=.7;updateRunTools();
   profile.jets++;grantXP(10);challengeEvent("boosts",1,false);recordRun();
   addParticles(playerX(),player.y,"#9dfaff",24);
-  popups.push({text:"+"+distance+" m",x:W/2,y:player.y-55,life:1});
+  popups.push({text:"+"+points+" POINTS",x:W/2,y:player.y-55,life:1});
  }
 }
 function tickCoinRush(dt,speed){
@@ -1365,7 +1379,7 @@ function drawLoot(){
   if(coin){ctx.fillRect(x-1.7,y-4,3.4,8);ctx.fillStyle="#fff6b7";ctx.fillRect(x-4,y-6,5,1.6)}
   else{
    ctx.font="bold 17px Arial";ctx.fillText(powerCatalog[d.kind].symbol,x,y);
-   ctx.font="bold 11px Arial";ctx.fillText(d.kind==="boost"?powerValue("boost")+" m":d.kind==="shield"?powerValue("shield")+"s SHIELD":powerCatalog[d.kind].tag,x,y-26);
+   ctx.font="bold 11px Arial";ctx.fillText(d.kind==="boost"?"+"+powerValue("boost")+" pts":d.kind==="shield"?powerValue("shield")+"s SHIELD":powerCatalog[d.kind].tag,x,y-26);
   }
  }
  ctx.restore();
@@ -1391,7 +1405,9 @@ function drawWarp(){
   ctx.beginPath();ctx.moveTo(x+k*6,y);ctx.lineTo(x+k*19,H);ctx.stroke();
  }
  ctx.globalAlpha=1;ctx.textAlign="center";ctx.fillStyle="white";ctx.font="bold 16px Arial";ctx.fillText("HYPERDRIVE",W/2,H*.28);
- ctx.font="bold 38px Arial";ctx.fillText("+"+Math.floor(metres-jet.start)+" m",W/2,H*.35);
+ // Keep the main centred SCORE as the only live numerical counter.
+ ctx.fillStyle="#183143";ctx.fillRect(W*.28,H*.31,W*.44,4);
+ ctx.fillStyle="#9dfaff";ctx.fillRect(W*.28,H*.31,W*.44*t,4);
  ctx.restore();
 }
 function drawAvatar(c,x,y,i,scale=1){
@@ -1574,7 +1590,7 @@ function settingsMarkup(){
  return items.map(([key,label,hint])=>'<div class="settingRow"><div><strong>'+label+'</strong><p>'+hint+'</p></div><button data-go="setting-'+key+'" aria-label="'+label+'" aria-pressed="'+settings[key]+'">'+(settings[key]?"ON":"OFF")+'</button></div>'+(key==="music"?volumeMarkup("musicVolume","Music volume"):key==="sound"?volumeMarkup("soundVolume","Sound effect volume"):"")).join("");
 }
 function guideMarkup(){
- return '<div class="guideItem"><strong>1. Move</strong><p>Drag anywhere across the play field to move left or right. You can travel from edge to edge. On a keyboard, use A/D or the arrow keys.</p></div><div class="guideItem"><strong>2. Weave</strong><p>Avoid hazards. Alternate close calls to build your weave streak. Five unshielded close calls in a row earn 100 bonus points and 5 extra coins.</p></div><div class="guideItem"><strong>3. Collect</strong><p>Follow gold coin trails and collect sparks for points. Rare power-ups appear during runs.</p></div><div class="guideItem"><strong>4. Use power-ups</strong><p>Tap a labelled power-up at the bottom to use a stored item. Buy more in the shop. Hyperdrive is only available in Endless. Pause at any time.</p></div><div class="guideItem"><strong>5. Choose your mode</strong><p>Endless gradually gets harder. Levels have a finish line; clear all waves to unlock the next stage.</p></div>';
+ return '<div class="guideItem"><strong>1. Move</strong><p>Drag anywhere across the play field to move left or right. You can travel from edge to edge. On a keyboard, use A/D or the arrow keys.</p></div><div class="guideItem"><strong>2. Weave</strong><p>Avoid hazards. Alternate close calls to build your weave streak. Five unshielded close calls in a row earn 100 bonus points and 5 extra coins.</p></div><div class="guideItem"><strong>3. Collect</strong><p>Follow gold coin trails and collect sparks for points. Rare power-ups appear during runs.</p></div><div class="guideItem"><strong>4. Use power-ups</strong><p>Tap a labelled power-up at the bottom to use a stored item. Buy more in the shop. Hyperdrive earns points and is only available in Endless. Pause at any time.</p></div><div class="guideItem"><strong>5. Choose your mode</strong><p>Endless gradually gets harder. Levels have a finish line; clear all waves to unlock the next stage.</p></div>';
 }
 function showPanel(tab){
  if(rewardVisual)finishRewardVisual();page=tab;overlay.classList.remove("impactReveal");
