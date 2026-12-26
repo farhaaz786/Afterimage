@@ -734,7 +734,7 @@ const catalog = [
 // Cosmetic-only trails, selected independently of the character.
 const trailCatalog=[
  ["No Trail",0,[]],
- ["Ion Stream",300,["#70eaff"]],
+ ["Ion Stream",0,["#70eaff"]],
  ["Ember Stream",600,["#ff7650"]],
  ["Toxic Surge",1000,["#95ff54"]],
  ["Void Trace",1600,["#b87bff"]],
@@ -968,7 +968,7 @@ function restoreChallenges(p,v){
 const walletKey="afterimage.progress.v1";
 let savedOK=true;
 function readProfile(){
- const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,starter100Claimed:false,owned:[0],skin:0,ownedTrails:[0],trail:0,claimed:[],stock:{boost:0,magnet:0,shield:0,rush:0,doubleCoins:0,doubleScore:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
+ const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,starter100Claimed:false,owned:[0],skin:0,ownedTrails:[0,1],trail:1,claimed:[],stock:{boost:0,magnet:0,shield:0,rush:0,doubleCoins:0,doubleScore:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
  try{
   const v=JSON.parse(localStorage.getItem(walletKey)||"null");
   if(!v){restoreChallenges(p,null);restoreProgression(p,null);return p;}
@@ -978,7 +978,7 @@ function readProfile(){
   for(const [k,list] of [["owned",catalog],["claimed",missions]])
    if(Array.isArray(v[k]))p[k]=[...new Set([...p[k],...v[k].filter(i=>Number.isInteger(i)&&list[i])])];
   if(p.owned.includes(v.skin))p.skin=v.skin;
-  if(Array.isArray(v.ownedTrails))p.ownedTrails=[...new Set([0,...v.ownedTrails.filter(i=>Number.isInteger(i)&&trailCatalog[i])])];
+  if(Array.isArray(v.ownedTrails))p.ownedTrails=[...new Set([...p.ownedTrails,...v.ownedTrails.filter(i=>Number.isInteger(i)&&trailCatalog[i])])];
   if(p.ownedTrails.includes(v.trail))p.trail=v.trail;
   if(Number.isSafeInteger(v.clearedLevels)&&v.clearedLevels>=0)p.clearedLevels=Math.min(levels.length,v.clearedLevels);
   if(Array.isArray(v.levelBest))for(let i=0;i<levels.length;i++)if(Number.isSafeInteger(v.levelBest[i])&&v.levelBest[i]>=0)p.levelBest[i]=v.levelBest[i];
