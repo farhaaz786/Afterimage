@@ -305,7 +305,7 @@ const settings=readSettings();
 overlay.classList.toggle("reduceMotion",settings.reducedMotion);
 let audioContext=null,musicSource=null,musicGain=null,sfxBus=null,audioReady=false,audioLoading=false,activeFX=0,musicOffset=0,musicStarted=0;
 const audioBuffers={},lastCue={};
-const cueAsset={coin:"coin",spark:"success",near:"success",power:"success",reward:"success",finish:"boost",boost:"boostActivation",magnet:"magnetActivation",shield:"shieldActivation",rush:"rushActivation",doubleCoins:"success",doubleScore:"success",impact:"impact",click:"click"};
+const cueAsset={coin:"coin",spark:"success",near:"success",power:"success",reward:"success",finish:"boost",boost:"boostActivation",magnet:"magnetActivation",shield:"shieldActivation",rush:"rushActivation",doubleCoins:"success",doubleScore:"success",impact:"impact"};
 const powerCueKinds=new Set(["boost","magnet","shield","rush","doubleCoins","doubleScore"]);
 function syncAudioVolumes(){
  if(musicGain)musicGain.gain.value=.30*(settings.music?settings.musicVolume/100:0);
@@ -316,7 +316,7 @@ function setVolume(key,value){
  if(!["musicVolume","soundVolume"].includes(key)||!Number.isFinite(value))return false;
  settings[key]=Math.round(Math.max(0,Math.min(100,value)));saveSettings();syncAudioVolumes();return true;
 }
-const cueGap={coin:.15,near:.16,spark:.16,power:.15,click:.12,reward:.2,finish:.2,boost:.2,impact:.15};
+const cueGap={coin:.15,near:.16,spark:.16,power:.15,reward:.2,finish:.2,boost:.2,impact:.15};
 function syncGameAudio(){
  if(!audioContext)return;
  const wants=settings.music&&state==="playing"&&!document.hidden&&audioContext.state==="running"&&audioBuffers.music;
@@ -346,7 +346,7 @@ function playCue(kind){
  const now=ac.currentTime;
  if(now-(lastCue[kind]??-Infinity)<(cueGap[kind]??.15))return;
  try{const source=ac.createBufferSource(),gain=ac.createGain();source.buffer=buffer;
-  gain.gain.value=kind==="coin"?.16:kind==="click"?.12:kind==="impact"?.40:powerCueKinds.has(kind)?.30:.27;
+  gain.gain.value=kind==="coin"?.16:kind==="impact"?.40:powerCueKinds.has(kind)?.30:.27;
   if(kind==="near")source.playbackRate.value=1.18;
   if(kind==="spark")source.playbackRate.value=1.08;
   if(kind==="doubleCoins")source.playbackRate.value=1.28;
@@ -1369,16 +1369,15 @@ function showHome(){
  overlay.scrollTop=0;presentReward();renderNotice();
 }
 overlay.addEventListener("input",e=>{const key=e.target?.dataset?.volume;if(page!=="settings"||!key)return;if(setVolume(key,Number(e.target.value))){const value=document.getElementById(key+"Value");if(value)value.textContent=settings[key]+"%";}});
-overlay.addEventListener("change",e=>{if(page==="settings"&&e.target?.dataset?.volume==="soundVolume"){audioUnlock();playCue("click");}});
 overlay.addEventListener("click",e=>{
  const btn=e.target.closest("button[data-go]");if(!btn||btn.disabled||state==="playing")return;
  const action=btn.dataset.go;
  if(action.startsWith("claim-")&&typeof btn.getBoundingClientRect==="function"){const box=btn.getBoundingClientRect();rewardOrigin={x:box.left+box.width/2,y:box.top+box.height/2};}
  audioUnlock();
- if(action.startsWith("setting-")&&page==="settings"){setSetting(action.slice(8));playCue("click");showPanel("settings");return;}
- if(action==="settings"){playCue("click");showPanel("settings");return;}
+ if(action.startsWith("setting-")&&page==="settings"){setSetting(action.slice(8));showPanel("settings");return;}
+ if(action==="settings"){showPanel("settings");return;}
  if(action==="pause-back"&&state==="paused"){showPausePanel();return;}
- playCue("click");
+ // Menu navigation is silent. Reward and gameplay cues remain independent.
  if(state==="paused"){
   if(action==="resume")resumeGame();
   if(action==="end-run"){state="playing";gameOver();showHome()}
