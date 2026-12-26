@@ -250,3 +250,9 @@ Checked items below indicate working prototype features or completed steps; unfi
 
 ## Next milestone
 Continue real-iPhone playtesting of the approved progression and higher-difficulty build. Balance coin prices, relative rarity and power-up animation based on feedback. Make future updates on separate branches and seek approval for further public releases. Future stages: permanent upgrades, daily challenges and polish, monetisation, iOS packaging and beta. Real purchases, online accounts, publication and marketing depend on further external setup and release approvals.
+
+## NOVA STREAK personal-best counter — private test candidate
+- [x] Clarified the live BEST SCORE readout; removed the stale record-celebration number.
+- [x] Preserve the existing best across repeated runs, backgrounding, pause, reload and overlapping browser tabs; campaign records remain independent.
+- [x] Automated regression tests: 651 premium polish assertions, 238 progression, 491 daily/replacement challenges, 186 toolbar, 231 extended campaign traversal, plus 59 sandbox record assertions. These use mocked browser/canvas and simulated gameplay, not a physical iPhone.
+- [ ] Founder iPhone retest and approval before merging to main.
