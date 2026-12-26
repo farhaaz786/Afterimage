@@ -250,8 +250,8 @@ const settings=readSettings();
 overlay.classList.toggle("reduceMotion",settings.reducedMotion);
 let audioContext=null,musicSource=null,audioReady=false,audioLoading=false,activeFX=0,musicOffset=0,musicStarted=0;
 const audioBuffers={},lastCue={};
-const cueAsset={coin:"coin",spark:"success",near:"success",power:"success",reward:"success",finish:"boost",boost:"boost",impact:"impact",click:"click",shield:"click"};
-const cueGap={coin:.15,near:.16,spark:.16,power:.15,shield:.25,click:.12,reward:.2,finish:.2,boost:.2,impact:.15};
+const cueAsset={coin:"coin",spark:"success",near:"success",power:"success",reward:"success",finish:"boost",boost:"boost",impact:"impact",click:"click"};
+const cueGap={coin:.15,near:.16,spark:.16,power:.15,click:.12,reward:.2,finish:.2,boost:.2,impact:.15};
 function syncGameAudio(){
  if(!audioContext)return;
  const wants=settings.music&&state==="playing"&&!document.hidden&&audioContext.state==="running"&&audioBuffers.music;
@@ -277,7 +277,7 @@ function audioUnlock(){
 }
 function playCue(kind){
  const ac=audioContext,key=cueAsset[kind],buffer=audioBuffers[key];
- if(!settings.sound||!ac||ac.state!=="running"||document.hidden||!buffer||activeFX>=5)return;
+ if(!settings.sound||!ac||ac.state!=="running"||document.hidden||!buffer||(activeFX>=5&&kind!=="impact"))return;
  const now=ac.currentTime;
  if(now-(lastCue[kind]??-Infinity)<(cueGap[kind]??.15))return;
  try{const source=ac.createBufferSource(),gain=ac.createGain();source.buffer=buffer;
@@ -1820,7 +1820,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
 
     const x = o.type === "wall" ? playerX() : obstacleX(o);
     if (hitsObstacle(o, playerX(), player.y, player.radius)) {
-      if(shield>0){addParticles(playerX(),o.y,"#72d6ff",10);pulse(playerX(),player.y,"#72d6ff",32);playCue("shield");obstacles.splice(i,1);continue;}
+      if(shield>0){addParticles(playerX(),o.y,"#72d6ff",10);pulse(playerX(),player.y,"#72d6ff",32);obstacles.splice(i,1);continue;}
       addParticles(x, o.y, "#ff405e", 18);
       gameOver(true);
       return;
