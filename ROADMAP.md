@@ -3,6 +3,11 @@
 Primary release: Apple App Store. Android / Google Play expansion follows iOS.
 Core concept: a full-visibility neon arcade survival game with unrestricted horizontal movement, variable hazard waves, sparks and precision-dodging bonuses.
 
+## Private Endless balance refinement
+- [x] Slightly gentler Endless mode only: more easy waves, shorter hazard streaks, wider reaction windows, and a slightly slower speed ramp. Every pattern remains available; long runs still grow more difficult.
+- [x] 30 paired seeded 12-second spawn simulations (collisions disabled for counting) averaged 17.7 vs 20.5 hazards and 6.1 vs 7.2 hard waves; these are simulated counts, not real-player difficulty measurements.
+- [ ] Founder iPhone review and release approval.
+ 
 ## Private neon trails, multipliers and full-screen steering candidate
 - [x] Eight purchasable neon trails from 300 to 9,000 coins, independently equipped with any character; persistent ownership and a free no-trail option.
 - [x] Double-coin and double-score inventory items, 200 coins each, 30 gameplay seconds, simultaneous activation allowed; pause freezes both. Fixed challenge/level payouts and distance are unchanged.

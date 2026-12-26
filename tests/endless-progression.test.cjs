@@ -10,7 +10,7 @@ test("Endless pace gets progressively harder over long runs without increasing t
   assert.ok(p.speed>previous.speed);
   assert.ok(p.interval<previous.interval);
   assert.ok(p.speed<=485);
-  assert.ok(p.interval>=.48-1e-9);
+  assert.ok(p.interval>=.55-1e-9);
   previous=p;
  }
 });
@@ -32,9 +32,19 @@ test("authored level difficulty ramps and Endless resets on restart",()=>{
  const original=g.run("JSON.stringify(levels)");
  g.run("spawnedWaves=150;resetGame()");
  assert.equal(g.run("difficultyProfile().speed"),275);
- assert.equal(g.run("difficultyProfile().interval"),.76);
+ assert.equal(g.run("difficultyProfile().interval"),.83);
  g.run("state='menu';startLevel(0)");
  assert.equal(g.run("JSON.stringify(levels)"),original);
  assert.equal(g.run("difficultyProfile(0).speed"),g.run("levels[0].speed"));
  assert.equal(g.run("difficultyProfile(levels[0].route.length).interval"),g.run("levels[0].interval-.14"));
+});
+test("slightly gentler Endless has more opening breathing room and retains long-run pressure",()=>{
+ const g=boot();g.setup();
+ assert.equal(g.run("difficultyProfile(0).speed"),275);
+ assert.ok(g.run("difficultyProfile(10).speed")<380);
+ assert.ok(g.run("difficultyProfile(10).interval")>.71);
+ assert.ok(g.run("difficultyProfile(1000).speed")>470);
+ assert.ok(g.run("difficultyProfile(1000).interval")<.56);
+ const hardShare=g.run("(()=>{const w=patternWeights();return w.reduce((s,v,i)=>s+(HARD_PATTERNS.has(PATTERNS[i])?v:0),0)/w.reduce((a,b)=>a+b,0)})()");
+ assert.ok(hardShare>.65&&hardShare<.75);
 });

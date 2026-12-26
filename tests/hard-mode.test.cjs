@@ -9,14 +9,14 @@ test("the harder opening has no time gates and starts spawning in the first half
   g.advance(.2);assert.equal(g.run("spawnedWaves"),1);
   assert.ok(g.run("obstacles.length>0"));
   assert.ok(g.run("HARD_PATTERNS.has(recentPatterns[0])"));
-  assert.ok(g.run("difficultyProfile(7).speed>=365"));
+  assert.ok(g.run("difficultyProfile(7).speed>=350"));
 });
 
 test("demanding waves have most of the opening weight and still allow easier waves", () => {
   const g=boot();g.setup();
   const base=g.run("PATTERNS.reduce((sum,p,i)=>sum+(HARD_PATTERNS.has(p)?patternWeights()[i]:0),0)");
-  assert.ok(base>=100);
-  g.run("gentleStreak=2");
+  assert.ok(base>=85 && base<=95);
+  g.run("gentleStreak=3");
   assert.ok(g.run("PATTERNS.reduce((sum,p,i)=>sum+(HARD_PATTERNS.has(p)?patternWeights()[i]:0),0)")>base*2);
   assert.ok(g.run("patternWeights().slice(0,3).every(w=>w>0)"));
   g.run("Math.random=()=>.99;recordWave('wall');recordWave('pair');recordWave('switchback');recordWave('wall')");
@@ -74,6 +74,6 @@ test("the opening consistently delivers high obstacle density with measured vert
     hazards+=g.run("nHaz");hard+=g.run("nHard");
     assert.ok(g.run("minSeparation>=200"),"seed "+seed);
   }
-  assert.ok(hazards/20>=13,"opening hazard count "+hazards/20);
-  assert.ok(hard/20>=5,"opening hard wave count "+hard/20);
+  assert.ok(hazards/20>=10,"opening hazard count "+hazards/20);
+  assert.ok(hard/20>=4,"opening hard wave count "+hard/20);
 });

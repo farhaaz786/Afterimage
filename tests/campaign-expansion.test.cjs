@@ -49,7 +49,7 @@ test("all four new formations have proper collisions, row separation and safe pa
   for(const p of ["bladebank","cascade","gauntlet","trigate"]){
    g.run("obstacles=[];spawnPattern('"+p+"');draw()");
    assert.ok(g.run("obstacles.length>=3"),p);
-   assert.ok(g.run("(()=>{let rows=[...new Set(obstacles.map(o=>o.y))];return rows.every(y=>Array.from({length:121},(_,i)=>W*(.2+.6*i/120)).some(x=>obstacles.filter(o=>o.y===y).every(o=>!hitsObstacle(o,x,y,11))))})()"),p+" "+w);
+   assert.ok(g.run("(()=>{let rows=[...new Set(obstacles.map(o=>o.y))];return rows.every(y=>Array.from({length:121},(_,i)=>W*corridorX(i/120)).some(x=>obstacles.filter(o=>o.y===y).every(o=>!hitsObstacle(o,x,y,11))))})()"),p+" "+w);
    assert.ok(g.run("(()=>{let rows=[...new Set(obstacles.map(o=>o.y))].sort((a,b)=>a-b);return rows.slice(1).every((y,i)=>y-rows[i]>=compoundSpacing()-.001)})()"));
   }
  }

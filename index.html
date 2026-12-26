@@ -477,7 +477,7 @@ function collectDrop(d){
  if(d.kind==="doubleCoins"){
   doubleCoins=30;popups.push({text:"2× COINS 30s",x:W/2,y:player.y-55,life:1});
  }else if(d.kind==="doubleScore"){
-  doubleScore=30;popups.push({text:"2× SCORE 30s",x:W/2,y:player.y-55,life:1});
+  doubleScore=30;popups.push({text:"2× SCORE 30s",x:W/2,y:player.y-78,life:1});
  }else if(d.kind==="magnet"){
   magnet=8;popups.push({text:"MAGNET  8s",x:W/2,y:player.y-55,life:1});
  }else if(d.kind==="shield"){
@@ -989,16 +989,16 @@ const HARD_PATTERNS = new Set(["wall","pair","mixed","switchback","sweepgate","m
 // Hard waves are common immediately, but pressure and recovery vary with the
 // random wave sequence, not the clock. Every family remains eligible early.
 function patternWeights() {
-  const progress = 1 - Math.exp(-spawnedWaves / 32);
-  const early = [4,6,5,12,12,8,8,10,12,7,18,11,9,6];
-  const late  = [1,3,3,12,13,11,14,13,15,5,26,24,20,17];
+  const progress = 1 - Math.exp(-spawnedWaves / 42);
+  const early = [8,10,8,12,12,8,7,9,10,10,15,8,7,4];
+  const late  = [2,4,4,12,13,11,13,12,14,7,24,21,17,15];
   return PATTERNS.map((type,i) => {
     if (recoveryWaves > 0 && HARD_PATTERNS.has(type)) return 0;
     let weight = early[i] + (late[i] - early[i]) * progress;
     if (recentPatterns[recentPatterns.length - 1] === type) weight *= .16;
     else if (recentPatterns.includes(type)) weight *= .65;
     if (recoveryWaves > 0 && type === "triangle") weight *= 1.6;
-    if (recoveryWaves === 0 && gentleStreak >= 2 && HARD_PATTERNS.has(type)) weight *= 3;
+    if (recoveryWaves === 0 && gentleStreak >= 3 && HARD_PATTERNS.has(type)) weight *= 2.4;
     return weight;
   });
 }
@@ -1026,8 +1026,8 @@ function recordWave(pattern) {
     // Increase the length of demanding sequences gradually, retaining a
     // guaranteed recovery wave even on very long Endless runs.
     const longRun = 1 - Math.exp(-spawnedWaves / 55);
-    const streakLimit = 4 + Math.floor(longRun * 2);
-    if (pressureStreak >= streakLimit || Math.random() < .08-.04*longRun) recoveryWaves = 1;
+    const streakLimit = 3 + Math.floor(longRun * 2);
+    if (pressureStreak >= streakLimit || Math.random() < .12-.06*longRun) recoveryWaves = 1;
   } else {
     pressureStreak = 0;
     gentleStreak++;
@@ -1041,11 +1041,11 @@ function difficultyProfile(waves = spawnedWaves) {
     const ramp=Math.min(1,waves/l.route.length);
     return {speed:Math.min(MAX_FALL_SPEED,l.speed+45*ramp),interval:l.interval-.14*ramp};
   }
-  const progress = 1 - Math.exp(-waves/9);
-  const longRun = 1 - Math.exp(-waves/40);
+  const progress = 1 - Math.exp(-waves/11);
+  const longRun = 1 - Math.exp(-waves/44);
   return {
-    speed: BASE_FALL_SPEED + 160*progress + 50*longRun,
-    interval: .76 - .18*progress - .10*Math.pow(1-Math.exp(-waves/55),2)
+    speed: BASE_FALL_SPEED + 155*progress + 45*longRun,
+    interval: .83 - .18*progress - .10*Math.pow(1-Math.exp(-waves/55),2)
   };
 }
 

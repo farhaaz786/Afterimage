@@ -93,7 +93,7 @@ test("mixed threats can be used immediately and are further staggered",()=>{
 
 test("wave timing adds clearance after a two-row switchback and records a hard wave",()=>{
   const g=boot();g.setup(.2);
-  g.run("Math.random=()=>.40;spawnTimer=0;update(1/120)");
+  g.run("let weights=patternWeights();let k=PATTERNS.indexOf('switchback');let ratio=(weights.slice(0,k).reduce((a,b)=>a+b,0)+weights[k]/2)/weights.reduce((a,b)=>a+b,0);Math.random=()=>ratio;spawnTimer=0;update(1/120)");
   assert.equal(g.run("obstacles.length"),2);
   assert.ok(g.run("spawnTimer")>1.7);
   assert.equal(g.run("pressureStreak"),1);
@@ -133,8 +133,8 @@ test("restart resets wave rhythm and offscreen hazards are removed",()=>{
 test("difficulty ramps faster from the opening yet is bounded and spacing stays positive",()=>{
   const g=boot();g.setup();
   assert.equal(g.run("difficultyProfile(0).speed"),275);
-  assert.ok(g.run("difficultyProfile(5).speed")>345);
-  assert.ok(g.run("difficultyProfile(10).speed")>390);
+  assert.ok(g.run("difficultyProfile(5).speed")>330);
+  assert.ok(g.run("difficultyProfile(10).speed")>375);
   assert.ok(g.run("difficultyProfile(25).speed")>g.run("difficultyProfile(10).speed"));
   assert.ok(g.run("difficultyProfile(1000).speed")<=485);
   assert.ok(g.run("difficultyProfile(1000).interval")>=.48-1e-9);
@@ -163,7 +163,7 @@ test("seeded varied runs include every obstacle early and preserve later easy wa
   let streak=0;
   for(let i=0;i<sequence.length;i++){
     streak=hard.has(sequence[i])?streak+1:0;
-    const limit=4+Math.floor((1-Math.exp(-(i+1)/55))*2);
+    const limit=3+Math.floor((1-Math.exp(-(i+1)/55))*2);
     assert.ok(streak<=limit,"hard wave streak "+streak);
     if(streak===limit && i+1<sequence.length) assert.equal(hard.has(sequence[i+1]),false);
   }
