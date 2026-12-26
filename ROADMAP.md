@@ -4,18 +4,18 @@ Primary release: Apple App Store. Android / Google Play expansion follows iOS.
 Core concept: a full-visibility neon arcade survival game with unrestricted horizontal movement, variable hazard waves, sparks and precision-dodging bonuses.
 
 ## Approved full-visibility release
-- [x] Random neon background every 400 points with no immediate repeats. All eight backgrounds have contrasting hazard palettes and clear outlines. The glow is drawn behind hazards. 39 mocked checks passed.
+- [x] Historical release: random neon background every 400 points with no immediate repeats (superseded by the fixed black background in the current founder-approved release). All eight backgrounds have contrasting hazard palettes and clear outlines. The glow is drawn behind hazards. 39 mocked checks passed.
 - [x] Founder explicitly approved the full-visibility release with random neon backgrounds and contrasting hazards; released to main before this candidate.
 - [x] Removed visibility mask, energy drain and energy deaths. Sparks give points only. Added optional alternating near-miss bonuses up to ×5 and separate prototype records. 33 mocked checks passed.
 - [ ] Founder iPhone review of visibility, bonus clarity and overall enjoyment. The full-visibility direction supersedes the earlier darkness and illumination mechanics.
 
-## Private original-colours and Endless progression candidate
+## Founder-approved original-colours and Endless progression release
 - [x] Restored original character colours, glow, hazard colours, particle effects, menus and boost animations from the levels and economy candidate. No background or hazard recolouring at score or distance milestones.
 - [x] Endless progressively favours harder combinations, reduces wave intervals and allows longer demanding streaks, with a guaranteed recovery wave and unchanged 485 px/s speed cap. Authored levels, economy and cosmetics remain unchanged.
 - [x] All 68 automated checks passed, including progression, spacing/recovery, 48 authored-level traversal simulations and fixed-colour checks.
-- [ ] Founder iPhone review and explicit approval before merging into main.
+- [x] Founder approved the corrected private playtest for promotion to main and the original public link on 26 December 2026. Further device and balance feedback remains welcome.
 
-## Private levels and economy rebalance candidate
+## Founder-approved levels and economy rebalance
 - [x] Endless retains the existing score, neon, weave, and progression systems, with a 275 px/s initial hazard speed and 485 px/s maximum (previously 330 and 590), slower diagonal spinners, and calmer wave cadence.
 - [x] Three new hazard patterns: moving gap gates, formations of two rotating mines with a safe route, and oscillating zigzag blades. All ten Endless wave types are eligible immediately with varied recovery.
 - [x] Four-to-six coin trails with greater spacing and independently timed random coins. Twenty seeded 30-second spawn-count simulations (no collisions/rewards) averaged 47.3 coin opportunities vs 249.9 previously; actual collection and pricing require player feedback.
@@ -25,7 +25,7 @@ Core concept: a full-visibility neon arcade survival game with unrestricted hori
 - [x] 67 automated tests passed; includes all previous regression coverage adjusted for intentional pace and economy changes, plus 48 complete level traversal simulations (12 levels x four iPhone screen sizes) using actual movement and collision checks, power-up purchase/consume, save compatibility, and first-clear reward tests.
 - [x] Desktop browser validated the demo character and power-up purchases, Hyperdrive activation, and locked level selection in the normal build.
 - [ ] Founder iPhone review of slower pace, difficulty, collection rate, pricing, level durations and controls; automated tests are not real-player balance measurements.
-- [ ] Founder approval to merge this build and deploy to the original public link. The test-only demo has isolated saves, test coins and unlocked levels.
+- [x] Founder approval to merge this build and deploy to the original public link as part of the corrected original-colours release. The test-only demo has isolated saves, test coins and unlocked levels.
 - [ ] Permanent upgrade levels, daily challenges, real-money purchases, online validation and cloud saves remain future work.
 
 ## Approved higher-difficulty build
