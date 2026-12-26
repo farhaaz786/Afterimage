@@ -71,7 +71,7 @@ for(const kind of ["boost","magnet","shield","rush","doubleCoins","doubleScore"]
  r('resetGame(null);sounds=[];collectDrop("'+kind+'"==="rush"?{kind:"rush"}:{kind:"'+kind+'"})');
  eq(r('sounds'),[kind],kind);ck(r('powerFlashes.some(f=>f.kind==="'+kind+'")'));r('drawPowerEffects();tickPolish(.7)');eq(r('powerFlashes.length'),0);
 }
-r('resetGame(null);for(let i=0;i<50;i++)bankCoin({x:.5,y:player.y},false)');eq(r('coinFlights.length'),10);eq(r('runCoins'),50);r('tickPolish(.4)');eq(r('coinFlights.length'),0);
+r('resetGame(null);for(let i=0;i<50;i++)bankCoin({x:.5,y:player.y},false)');eq(r('coinFlights.length'),8);eq(r('runCoins'),50);eq(r('pendingCoinVisuals()'),50);r('tickPolish(.7)');eq(r('coinFlights.length'),0);eq(r('visualRunCoinCount()'),50);
 r('setSetting("reducedMotion");resetGame(null);collectDrop({kind:"magnet"});bankCoin({x:.5,y:player.y});');eq(r('powerFlashes.length'),0);eq(r('coinFlights.length'),0);
 r('showHome();let firstCost=catalog[1][1],firstBalance=profile.coins;noticeQueue=[];equip(1)');eq(r('profile.coins'),r('firstBalance-firstCost'));eq(r('noticeQueue.filter(n=>n.label==="PURCHASE COMPLETE").length'),1);
 r('equip(1)');eq(r('noticeQueue.filter(n=>n.label==="PURCHASE COMPLETE").length'),1);
@@ -82,4 +82,17 @@ r('finishBoot()');ck(r('bootShown'));r('finishBoot()');ck(r('bootShown'));
 const assets=JSON.parse(fs.readFileSync("audio-assets.js","utf8").split("window.AFTERIMAGE_AUDIO=")[1].trim().replace(/;$/,""));
 for(const k of ["boostActivation","magnetActivation","shieldActivation","rushActivation"])ck(typeof assets[k]==="string"&&assets[k].startsWith("data:audio/mpeg;base64,")&&assets[k].length>1000);
 eq(new Set(["boostActivation","magnetActivation","shieldActivation","rushActivation"].map(k=>assets[k])).size,4);
+
+// A coin is banked and saved immediately; the visible wallet counts it only on arrival.
+b=boot("2026-12-26T09:00:00Z");r=b.run;r('profile.coins=100;saveProfile();startGame();bankCoin({x:.5,y:player.y})');
+eq(r('profile.coins'),101);eq(JSON.parse(b.storage.get("afterimage.progress.v1")).coins,101);
+eq(r('visualCoinBalance()'),100);eq(r('visualRunCoinCount()'),0);eq(b.ids.runWalletBalance.textContent,"100");eq(b.ids.runWalletEarned.textContent,"+0");
+r('tickPolish(.32)');eq(r('visualCoinBalance()'),100);r('tickPolish(.34)');eq(r('visualCoinBalance()'),101);eq(b.ids.runWalletBalance.textContent,"101");eq(b.ids.runWalletEarned.textContent,"+1");ck(b.ids.runWallet.classList.contains("coinArrival"));
+r('collectDrop({kind:"doubleCoins"});bankCoin({x:.5,y:player.y})');eq(r('profile.coins'),103);eq(r('pendingCoinVisuals()'),2);eq(r('visualCoinBalance()'),101);
+r('pauseGame();tickPolish(1)');eq(r('pendingCoinVisuals()'),2);ck(b.ids.runWallet.classList.contains("hidden"));
+r('resumeGame();tickPolish(.7)');eq(r('visualCoinBalance()'),103);eq(r('visualRunCoinCount()'),3);
+r('bankCoin({x:.5,y:player.y});setSetting("reducedMotion")');eq(r('pendingCoinVisuals()'),0);eq(r('visualCoinBalance()'),105);
+r('bankCoin({x:.5,y:player.y})');eq(r('visualCoinBalance()'),107);eq(r('coinFlights.length'),0);
+r('setSetting("reducedMotion");bankCoin({x:.5,y:player.y});gameOver(true)');eq(r('profile.coins'),109);eq(r('coinFlights.length'),0);ck(b.ids.runWallet.classList.contains("hidden"));
+r('startGame()');eq(r('visualCoinBalance()'),109);eq(r('visualRunCoinCount()'),0);
 console.log(count+' premium polish assertions passed.');
