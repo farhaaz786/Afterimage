@@ -183,7 +183,7 @@ eq(r('friendTarget'),50);ck(b.ids.friendChallenge.innerHTML.includes("Beat 50"))
 eq(r('friendChallengeURL(123)'),"https://farhaaz786.github.io/Afterimage/?challenge=123");
 eq(r('friendChallengeURL(123,"https://example.test/record-test-15.html?challenge=777")'),"https://example.test/?challenge=123");
 for(const v of ["?challenge=-10","?challenge=0","?challenge=1000000000000","?challenge=<script>","?challenge=10.5","?notchallenge=5"])eq(r('parseFriendTarget('+JSON.stringify(v)+')'),0);
-r('startGame();score=50;gameOver()');ck(r('overlay.innerHTML.includes("1 more point to beat")'));ck(r('overlay.innerHTML.includes("CHALLENGE A FRIEND")'));eq(r('profile.coins'),0);
+r('startGame();score=50;gameOver()');ck(r('overlay.innerHTML.includes("1 more point to beat")'));ck(r('overlay.innerHTML.includes("CHALLENGE A FRIEND")'));ck(r('overlay.innerHTML.indexOf("TRY AGAIN")<overlay.innerHTML.indexOf("nextRunGoal")'));eq(r('profile.coins'),0);
 r('retryRun();score=51;gameOver()');ck(r('overlay.innerHTML.includes("Friend challenge beaten!")'));eq(r('profile.coins'),0);
 r('showHome();clearFriendTarget()');eq(r('friendTarget'),0);ck(b.ids.friendChallenge.classes.has("hidden"));
 r('startLevel(0);score=200;gameOver()');ck(!r('overlay.innerHTML.includes("CHALLENGE A FRIEND")'));
