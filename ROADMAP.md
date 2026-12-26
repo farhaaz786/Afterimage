@@ -9,16 +9,16 @@ Core concept: a full-visibility neon arcade survival game with unrestricted hori
 - [x] Removed visibility mask, energy drain and energy deaths. Sparks give points only. Added optional alternating near-miss bonuses up to ×5 and separate prototype records. 33 mocked checks passed.
 - [ ] Founder iPhone review of visibility, bonus clarity and overall enjoyment. The full-visibility direction supersedes the earlier darkness and illumination mechanics.
 
-## Private higher-difficulty candidate
+## Approved higher-difficulty build
 - [x] Faster opening: initial hazard speed 330 instead of 230 CSS px/s; smooth wave-driven ramp to 590 rather than 440.
 - [x] Shorter intervals, faster diagonal spinners and rotation, more frequent walls and mixed waves, and narrower wall openings.
 - [x] New two-gate switchback with alternating left/right openings. Every hazard family can appear immediately; occasional easier waves interrupt hard streaks, not a timed schedule.
 - [x] 56 automated checks passed, including all previous gameplay/economy coverage updated for the intentional tuning, switchback steering at maximum speed across four common iPhone dimensions and a widescreen desktop viewport, and seeded opening-density checks.
 - [x] 40-seed simulated comparison (collisions disabled for spawn counting): average 16.9 vs 10.8 spawned hazards and 7.1 vs 3.1 demanding waves in the first 12 seconds. These are simulated spawn counts, not real-player difficulty results.
 - [ ] Founder and testers to verify difficulty, touch responsiveness, challenge rewards and coin accessibility on iPhone.
-- [ ] Merge/release only after founder approval; main and the prior progression branch remain unchanged.
+- [x] Founder confirmed they liked the harder playtest and explicitly approved promoting the full build to main and the original live link (25 December 2026).
 
-## Private progression candidate — coins, cosmetics and power-ups
+## Approved progression build — coins, cosmetics and power-ups
 - [x] Curving coin trails and scattered individual coins; persistent local wallet and run coin count.
 - [x] Shop with six orb designs (including free Ion) and three character designs; earn, buy and equip with coins only. Cosmetic ownership and selection persist.
 - [x] Random Hyperdrive pickup: exactly +350 m with cinematic hyperspace streaks, distance animation and protected landing.
@@ -27,8 +27,8 @@ Core concept: a full-visibility neon arcade survival game with unrestricted hori
 - [x] Provider-independent, inert advertising callbacks; no real ads or purchases.
 - [x] 51 automated tests passed (39 existing, 12 progression checks); desktop browser verified cosmetic purchase, saved wallet and boost challenge reward.
 - [ ] Founder iPhone review of coin routes, power-up frequency, prices, animation and balance.
-- [ ] Founder approval to merge candidate into main. Public game is unchanged.
-- [x] Six permanent challenges with one-time coin rewards — private candidate; automated and browser checks passed; iPhone review pending
+- [x] Founder approved releasing the complete version with progression and the higher difficulty to main.
+- [x] Six permanent challenges with one-time coin rewards — approved build; automated and browser checks passed; iPhone review pending
 - [ ] Daily challenges, upgrades, cloud saves, real-money purchases and online validation remain future work. Test demo uses an independent wallet.
 
 ## Status and release gates
@@ -43,7 +43,7 @@ Core concept: a full-visibility neon arcade survival game with unrestricted hori
 - [x] Founder requested a much brighter surrounding light. Brighter cyan-white aura implemented on `feature/brighter-illumination`, preserving energy-driven sight radius and dark outer edge; 33 mocked tests passed.
 - [x] Founder explicitly approved release of the variable-difficulty, brighter-illumination version to main (25 December 2026), requesting removal of the experimental 400-point background colours.
 - [ ] Further real-device playtesting and fine-tuning of individual hazards and illumination; automated checks are not a substitute for a device quality review.
-- Release rule: review and merge only with founder approval; the previous approvals apply to the released gameplay through the full-visibility neon version, not future features.
+- Release rule: review and merge only with founder approval; the current approval applies to the progression and higher-difficulty build, not future features.
 
 Checked items below indicate working prototype features or completed steps; unfinished features remain unchecked. Mocked/automated logic testing does not establish real-device quality. Every feature should be implemented, regression-tested and reviewed before release. Use separate branches, preserve all backups, and never merge into main or deploy without approval.
 
@@ -72,7 +72,7 @@ Checked items below indicate working prototype features or completed steps; unfi
 
 ## 2. Power-ups
 - Retired: Light Burst (full visibility)
-- [x] 350m Hyperdrive boost — implemented and automated/browser-tested in private candidate; iPhone review pending
+- [x] 350m Hyperdrive boost — implemented and automated/browser-tested in approved build; iPhone review pending
 - [x] Randomised rare power-up appearances — automated tests passed; iPhone review pending
 - [x] Coin magnet — eight seconds, automated tests passed; iPhone review pending
 - Retired: energy refill (no energy depletion)
@@ -89,18 +89,18 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [ ] Save purchases and upgrades reliably; prevent double-spending
 
 ## 3. Coins and shop
-- [x] Collect coins during gameplay — private candidate implemented and tested; iPhone review pending
-- [x] Persistent coin balance — private candidate implemented and tested; iPhone review pending
-- [x] In-game shop — private candidate implemented and tested; iPhone review pending
-- [x] Purchasable cosmetic skins — private candidate implemented and tested; iPhone review pending
-- [x] Fiery orange skin — private candidate implemented and tested; iPhone review pending
-- [x] Void purple and black skin — private candidate implemented and tested; iPhone review pending
-- [x] Electric blue Plasma skin — private candidate implemented and tested; iPhone review pending
-- [x] Neon green Toxic skin — private candidate implemented and tested; iPhone review pending
-- [x] Eclipse skin — private candidate implemented and tested; iPhone review pending
-- [x] Three unlockable original character designs: Nova Fox, Pixel Bot, Luna Cat — private candidate; iPhone review pending
+- [x] Collect coins during gameplay — approved build implemented and tested; iPhone review pending
+- [x] Persistent coin balance — approved build implemented and tested; iPhone review pending
+- [x] In-game shop — approved build implemented and tested; iPhone review pending
+- [x] Purchasable cosmetic skins — approved build implemented and tested; iPhone review pending
+- [x] Fiery orange skin — approved build implemented and tested; iPhone review pending
+- [x] Void purple and black skin — approved build implemented and tested; iPhone review pending
+- [x] Electric blue Plasma skin — approved build implemented and tested; iPhone review pending
+- [x] Neon green Toxic skin — approved build implemented and tested; iPhone review pending
+- [x] Eclipse skin — approved build implemented and tested; iPhone review pending
+- [x] Three unlockable original character designs: Nova Fox, Pixel Bot, Luna Cat — approved build; iPhone review pending
 - [ ] Additional rare achievement-only skins
-- [x] Equip owned skins and save selections; cosmetics must not confer unfair advantages — private candidate implemented and tested; iPhone review pending
+- [x] Equip owned skins and save selections; cosmetics must not confer unfair advantages — approved build implemented and tested; iPhone review pending
 - [ ] Coin rewards for performance and achievements, with balanced earning rates
 
 ## 4. Visuals and polish
@@ -118,10 +118,10 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [ ] Gameplay tutorial
 
 ## 5. Progression and retention
-- [x] Distance travelled in metres (track separately from score) — private candidate implemented and tested; iPhone review pending
+- [x] Distance travelled in metres (track separately from score) — approved build implemented and tested; iPhone review pending
 - [ ] Player levels and XP
 - [ ] Achievements
-- [x] Six permanent challenges with one-time coin rewards — private candidate; automated and browser checks passed; iPhone review pending
+- [x] Six permanent challenges with one-time coin rewards — approved build; automated and browser checks passed; iPhone review pending
 - [ ] Daily challenges
 - [ ] Daily login rewards
 - [ ] Personal statistics
@@ -139,7 +139,7 @@ Checked items below indicate working prototype features or completed steps; unfi
 - [ ] Purchasable coin packs
 - [ ] Premium cosmetic purchases
 - [ ] Optional ad-free purchase (£2.99–£4.99 proposed; removes forced ads, not optional rewarded ads)
-- [x] Placeholder ad callback functions independent of game logic — private candidate implemented and tested; iPhone review pending
+- [x] Placeholder ad callback functions independent of game logic — approved build implemented and tested; iPhone review pending
 - [ ] Integrate real advertising SDK
 - [ ] Apple in-app purchase integration
 - [ ] Purchase restoration
@@ -208,4 +208,4 @@ Checked items below indicate working prototype features or completed steps; unfi
 - Test organic engagement and retention before committing significant marketing or infrastructure expenditure.
 
 ## Next milestone
-Founder iPhone test of the private progression candidate. Balance coin prices, relative rarity and power-up animation before requesting approval to merge. Keep the public game unchanged until approved. Future stages: permanent upgrades, daily challenges and polish, monetisation, iOS packaging and beta. Real purchases, online accounts, publication and marketing depend on further external setup and release approvals.
+Continue real-iPhone playtesting of the approved progression and higher-difficulty build. Balance coin prices, relative rarity and power-up animation based on feedback. Make future updates on separate branches and seek approval for further public releases. Future stages: permanent upgrades, daily challenges and polish, monetisation, iOS packaging and beta. Real purchases, online accounts, publication and marketing depend on further external setup and release approvals.
