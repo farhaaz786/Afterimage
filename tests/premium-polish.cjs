@@ -246,9 +246,32 @@ r('showLevelResult()');ck(r('overlay.innerHTML.includes("NEXT LEVEL")'));ck(r('l
 r('showHome();startGame()');ck(!b.ids.useBoost.classes.has("hidden"));ck(!b.ids.runTools.classes.has("levelTools"));ck(r('usePower("boost")'));eq(r('profile.stock.boost'),2);ck(r('jet!==null'));r('tickJet(10);gameOver();showHome()');
 r('profile.coins=50000;saveProfile()');for(const [i,name,cost] of [[20,"Basketball",1600],[21,"Football",2200],[22,"UFO",6200]]){eq(r('catalog['+i+'].slice(0,2)'),[name,cost]);r('let cBefore'+i+'=profile.coins');ck(r('equip('+i+')'));eq(r('profile.coins'),r('cBefore'+i+'-'+cost));r('drawAvatar(ctx,50,50,'+i+');startGame()');eq(r('player.radius'),11);r('drawPlayer();gameOver();showHome()')}
 r('showPanel("shop")');for(const label of ["Basketball","Football","UFO"])ck(r('overlay.innerHTML.includes("'+label+'")'));ck(r('overlay.innerHTML.indexOf("id=\\"look22\\"")<overlay.innerHTML.indexOf("id=\\"look15\\"")'));eq(r('catalog[15][0]'),"Starship Rocket");
-eq(r('trailCatalog.length'),13);
+eq(r('trailCatalog.length'),15);
 for(const [i,cost] of [[9,1800],[10,3200],[11,6500],[12,12000]]){r('let trailBefore'+i+'=profile.coins');ck(r('equipTrail('+i+')'));eq(r('profile.coins'),r('trailBefore'+i+'-'+cost));r('drawTrailPreview(ctx,trailCatalog['+i+']);startGame();tickTrail(.04);tickTrail(.04);drawNeonTrail();gameOver();showHome()')}
 let switched=boot("2026-12-26T09:00:00Z",null,b.storage);eq(switched.run('profile.skin'),22);eq(switched.run('profile.trail'),12);eq(switched.run('profile.clearedLevels'),26);eq(switched.run('profile.levelBest[0]'),100);eq(switched.run('profile.stock.boost'),2);
+
+// Newly released sports characters and premium effects use append-only cosmetic IDs.
+b=boot("2026-12-26T23:52:00Z",{coins:100000,owned:[0,15,22],skin:22,ownedTrails:[0,1,12],trail:12});r=b.run;
+eq(r('catalog.length'),25);eq(r('trailCatalog.length'),15);eq(r('profile.skin'),22);eq(r('profile.trail'),12);
+for(const [i,name,cost] of [[23,"Tennis Ball",1500],[24,"Baseball",1900]]){
+ eq(r('catalog['+i+'].slice(0,2)'),[name,cost]);const before=r('profile.coins');
+ ck(r('equip('+i+')'));eq(r('profile.coins'),before-cost);ck(r('equip('+i+')'));eq(r('profile.coins'),before-cost);
+ r('drawAvatar(ctx,50,50,'+i+',3.5);startGame();drawPlayer()');eq(r('player.radius'),11);r('gameOver();showHome()');
+}
+eq(r('catalog[15][0]'),"Starship Rocket");eq(r('catalog[15][1]'),7500);
+r('showPanel("shop")');ck(r('overlay.innerHTML.includes("Tennis Ball")'));ck(r('overlay.innerHTML.includes("Baseball")'));
+for(const [i,name,cost,style] of [[13,"Fire Trail",15000,"fire"],[14,"Snow Trail",18000,"snow"]]){
+ eq(r('[trailCatalog['+i+'][0],trailCatalog['+i+'][1],trailCatalog['+i+'][3]]'),[name,cost,style]);
+ ck(r('trailCatalog['+i+'][1]>Math.max(...trailCatalog.slice(0,13).map(t=>t[1]))'));
+ const before=r('profile.coins');ck(r('equipTrail('+i+')'));eq(r('profile.coins'),before-cost);
+ ck(r('equipTrail('+i+')'));eq(r('profile.coins'),before-cost);
+ r('drawTrailPreview(ctx,trailCatalog['+i+']);startGame();for(let k=0;k<20;k++)tickTrail(.04);drawNeonTrail();settings.reducedMotion=true;drawNeonTrail();settings.reducedMotion=false;gameOver();showHome()');
+}
+r('showPanel("trails")');ck(r('overlay.innerHTML.includes("Fire Trail")'));ck(r('overlay.innerHTML.includes("Snow Trail")'));
+let cosmeticReload=boot("2026-12-26T23:53:00Z",null,b.storage);
+eq(cosmeticReload.run('profile.skin'),24);eq(cosmeticReload.run('profile.trail'),14);
+ck(cosmeticReload.run('profile.owned.includes(23)&&profile.owned.includes(24)&&profile.ownedTrails.includes(13)&&profile.ownedTrails.includes(14)'));
+b=boot("2026-12-26T23:53:00Z");r=b.run;ck(!r('equip(23)'));ck(!r('equipTrail(13)'));ck(!r('equipTrail(14)'));eq(r('profile.coins'),0);
 
 // Free Ion Stream starter trail: equip on first launch, preserve saved selections and wallet.
 b=boot("2026-12-26T09:00:00Z");r=b.run;
