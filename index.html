@@ -109,6 +109,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .resultActions{display:grid;gap:10px}.resultActions button{padding:14px 8px}.resultActions button.secondary{background:#0d2031;color:#bfefff;box-shadow:none}
 @media(max-height:660px){.subtitle{margin-bottom:14px}.description{margin-bottom:14px}.wallet{margin:13px auto 10px}}
 
+#runTools{grid-template-columns:repeat(5,minmax(0,1fr));width:min(96vw,360px);gap:2px;bottom:max(8px,env(safe-area-inset-bottom))}#runTools button,#runTools button:not(:disabled){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 0;background:transparent;border:0;min-height:54px;color:var(--power-ink);box-shadow:none;letter-spacing:0}#runTools .powerIcon{position:relative;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--power-ink);border-radius:50%;background:#081827b0;font-size:22px}#runTools .powerCount{position:absolute;right:-5px;top:-5px;background:#24313d;color:white;border-radius:10px;min-width:16px;height:16px;font-size:10px;line-height:16px;text-align:center}#runTools .powerLabel{font-size:clamp(9px,2.8vw,11px);color:#dce5ee;white-space:nowrap}#runTools button:disabled{opacity:.38}
 </style>
 </head>
 <body>
@@ -121,7 +122,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
     <div class="subtitle">WEAVE THROUGH THE GAPS</div>
     <div class="description">
       Drag left or right to avoid obstacles.<br>
-      Follow gold trails and weave for bonus points.<br>↑ Boost · M Magnet · S Shield · C Coin Rush.
+      Follow gold trails and weave for bonus points.<br>Tap a labelled power-up to activate it.
     </div>
     <div class="modeButtons"><button id="startButton">ENDLESS</button><button class="secondary" data-go="levels">LEVELS</button></div>
     <div class="best" id="menuBest">ENDLESS BEST: 0</div><div id="homeNav"></div>
@@ -129,12 +130,11 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 </div>
 
 <div id="runTools" class="hidden" aria-label="Power-up inventory">
-  <button id="useBoost" aria-label="Activate stored Hyperdrive">↑ Boost · 0</button>
-  <button id="useMagnet" aria-label="Activate stored coin magnet">M Magnet · 0</button>
-  <button id="useShield" aria-label="Activate stored shield">S Shield · 0</button>
-  <button id="useRush" aria-label="Activate stored coin rush">C Rush · 0</button>
-  <button id="useDoubleCoins" aria-label="Activate double coins">2× Coins · 0</button>
-  <button id="useDoubleScore" aria-label="Activate double score">2× Score · 0</button>
+  <button id="useBoost" aria-label="Activate Boost" style="--power-ink:#ff9944"><span class="powerIcon"><span aria-hidden="true">↑</span><span class="powerCount">0</span></span><span class="powerLabel">Boost</span></button>
+  <button id="useMagnet" aria-label="Activate Magnet" style="--power-ink:#ff6688"><span class="powerIcon"><span aria-hidden="true">∩</span><span class="powerCount">0</span></span><span class="powerLabel">Magnet</span></button>
+  <button id="useShield" aria-label="Activate Shield" style="--power-ink:#55ccff"><span class="powerIcon"><span aria-hidden="true">⬡</span><span class="powerCount">0</span></span><span class="powerLabel">Shield</span></button>
+  <button id="useDoubleCoins" aria-label="Activate 2× Coins" style="--power-ink:#ffda55"><span class="powerIcon"><span aria-hidden="true">2×</span><span class="powerCount">0</span></span><span class="powerLabel">2× Coins</span></button>
+  <button id="useDoubleScore" aria-label="Activate 2× Score" style="--power-ink:#bb88ff"><span class="powerIcon"><span aria-hidden="true">2×</span><span class="powerCount">0</span></span><span class="powerLabel">2× Score</span></button>
 </div>
 <button id="pauseButton" class="hidden" aria-label="Pause game">Ⅱ</button>
 <script>
@@ -144,7 +144,7 @@ const overlay = document.getElementById("overlay");
 const startButton = document.getElementById("startButton");
 const menuBest = document.getElementById("menuBest");
 const runTools = document.getElementById("runTools");
-const runPowerButtons={boost:document.getElementById("useBoost"),magnet:document.getElementById("useMagnet"),shield:document.getElementById("useShield"),rush:document.getElementById("useRush"),doubleCoins:document.getElementById("useDoubleCoins"),doubleScore:document.getElementById("useDoubleScore")};
+const runPowerButtons={boost:document.getElementById("useBoost"),magnet:document.getElementById("useMagnet"),shield:document.getElementById("useShield"),doubleCoins:document.getElementById("useDoubleCoins"),doubleScore:document.getElementById("useDoubleScore")};
 const pauseButton=document.getElementById("pauseButton");
 
 let W = 0;
@@ -364,11 +364,11 @@ function canActivate(kind){
  return shield<=0&&coinRush<=0;
 }
 function updateRunTools(){
- if(runTools){runTools.classList[state==="playing"?"remove":"add"]("hidden");runTools.classList[profile.stock.rush>0?"remove":"add"]("pickup-only-rush");}
+ if(runTools){runTools.classList[state==="playing"?"remove":"add"]("hidden");}
  if(pauseButton)pauseButton.classList[state==="playing"?"remove":"add"]("hidden");
  for(const [kind,btn] of Object.entries(runPowerButtons))if(btn){
-  const item=powerCatalog[kind];btn.textContent=item.symbol+" "+item.short+" · "+profile.stock[kind];
-  if(kind==="rush")btn.classList[profile.stock.rush>0?"remove":"add"]("hidden");
+  const count=btn.querySelector(".powerCount");if(count)count.textContent=profile.stock[kind];
+  btn.setAttribute("aria-label",btn.querySelector(".powerLabel").textContent+", "+profile.stock[kind]+" available");
   btn.disabled=!canActivate(kind)||profile.stock[kind]===0;
  }
 }
