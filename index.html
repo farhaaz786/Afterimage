@@ -135,6 +135,37 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .resultActions{display:grid;gap:10px}.resultActions button{padding:14px 8px}.resultActions button.secondary{background:#0d2031;color:#bfefff;box-shadow:none}
 @media(max-height:660px){.subtitle{margin-bottom:14px}.description{margin-bottom:14px}.wallet{margin:13px auto 10px}}
 
+/* Phase 4: calm, legible arcade polish. */
+#overlay{padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 22%,rgba(14,31,48,.82),rgba(2,5,10,.96) 72%)}
+#overlay:not(.reduceMotion) .panel{animation:panelEnter .20s ease-out both}
+@keyframes panelEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#overlay.impactReveal{animation:impactReveal .32s .23s ease-out both}
+@keyframes impactReveal{from{opacity:0}to{opacity:1}}
+#homeAvatar{width:98px;height:82px;margin:0 auto 4px}
+.homeBrand{font-size:clamp(29px,8.6vw,42px);letter-spacing:.13em;text-shadow:0 0 22px #4bdfff66;margin:0 0 8px}
+.homeTag{font-size:11px;letter-spacing:2.5px;color:#adc5d0;margin-bottom:22px}
+.modeButtons button{min-height:62px;border-radius:14px;letter-spacing:.09em}
+.modeButtons button span{display:block;letter-spacing:0;font-size:11px;font-weight:normal;margin-top:5px;opacity:.8}
+.best{margin-top:15px;font-size:11px;letter-spacing:1px}
+.utilityNav button{font-size:12px;padding:10px 6px}
+.rankCard{margin:12px 0 8px}.wallet{margin:12px 0}
+.resultHero{margin:8px 0 16px;border:1px solid #24465b;border-radius:16px;padding:19px 10px;background:linear-gradient(150deg,#132b40,#091523)}
+.resultHero .scoreLabel{color:#b5cdd8;font-size:12px;letter-spacing:1.7px}
+.resultHero .bigScore{font-size:46px;line-height:1.2;color:#8ae6f6;font-weight:bold;font-variant-numeric:tabular-nums}
+.recordTag{display:inline-block;border:1px solid #8a7135;border-radius:20px;padding:5px 10px;font-size:12px;color:#ffd96b;margin:8px 0 0}
+.resultMeta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.resultMeta>div{border:1px solid #2a4053;border-radius:10px;padding:10px 4px;color:#e0f5fc;font-weight:bold;font-variant-numeric:tabular-nums}
+.resultMeta small{color:#aec5d1;font-weight:normal;font-size:11px}
+.settingRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border-bottom:1px solid #2a4053;padding:15px 2px}
+.settingRow strong{font-size:15px}
+.settingRow p{font-size:12px;color:#a7bfcc;margin:4px 0 0;line-height:1.45}
+.settingRow button{min-width:84px;min-height:44px;padding:10px;background:#102336;color:#b4c9d6;border-color:#345064;box-shadow:none}
+.settingRow button[aria-pressed=true]{color:#061b21;background:#7fddce;border-color:#7fddce}
+.guideItem{text-align:left;padding:14px;border:1px solid #28475c;background:#0c1a29;border-radius:12px;margin:10px 0;line-height:1.5}
+.guideItem p{font-size:13px;color:#adc6d4;margin:5px 0 0}
+.reduceMotion button:active{transform:none}
+@media(prefers-reduced-motion:reduce){#overlay,#overlay .panel{animation:none!important}button:active{transform:none}}
+@media(max-height:660px){#homeAvatar{width:74px;height:62px}.homeTag{margin-bottom:12px}.modeButtons button{min-height:54px;padding:10px 5px}.rankCard{padding:10px}}
 </style>
 </head>
 <body>
@@ -143,13 +174,10 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 
 <div id="overlay">
   <div class="panel">
-    <h1>AFTERIMAGE</h1>
-    <div class="subtitle">WEAVE THROUGH THE GAPS</div>
-    <div class="description">
-      Drag left or right to avoid obstacles.<br>
-      Follow gold trails and weave for bonus points.<br>Tap a labelled power-up to activate it.
-    </div>
-    <div class="modeButtons"><button id="startButton">ENDLESS</button><button class="secondary" data-go="levels">LEVELS</button></div>
+    <canvas id="homeAvatar" width="196" height="164" aria-hidden="true"></canvas>
+    <h1 class="homeBrand">AFTERIMAGE</h1>
+    <div class="homeTag">WEAVE THROUGH THE GAPS</div>
+    <div class="modeButtons"><button id="startButton">ENDLESS<span>Beat your best</span></button><button class="secondary" data-go="levels">LEVELS<span>25 stages</span></button></div>
     <div class="best" id="menuBest">ENDLESS BEST: 0</div><div id="homeNav"></div>
   </div>
 </div>
@@ -162,6 +190,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
   <button id="useDoubleScore" aria-label="Activate 2× Score" style="--power-ink:#bb88ff"><span class="powerIcon"><span class="powerGlyph" aria-hidden="true">2×</span><span class="powerCount">0</span></span><span class="powerLabel">2× Score</span></button>
 </div>
 <button id="pauseButton" class="hidden" aria-label="Pause game">Ⅱ</button>
+<script src="audio-assets.js"></script>
 <script>
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -209,6 +238,94 @@ const clampPlayerX = x => Math.max(PLAY_LEFT, Math.min(PLAY_RIGHT, x));
 const playerX = () => W * player.xRatio;
 
 let state = "menu";
+// Audio, accessibility and tactile feedback are independent of gameplay.
+const SETTINGS_KEY="afterimage.settings.v1";
+const settingsDefaults={music:true,sound:true,haptics:true,reducedMotion:!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches};
+function readSettings(){
+ const result={...settingsDefaults};
+ try{const saved=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");for(const key of Object.keys(result))if(typeof saved?.[key]==="boolean")result[key]=saved[key]}catch{}
+ return result;
+}
+const settings=readSettings();
+overlay.classList.toggle("reduceMotion",settings.reducedMotion);
+let audioContext=null,musicSource=null,audioReady=false,audioLoading=false,activeFX=0,musicOffset=0,musicStarted=0;
+const audioBuffers={},lastCue={};
+const cueAsset={coin:"coin",spark:"success",near:"success",power:"success",reward:"success",finish:"boost",boost:"boost",impact:"impact",click:"click",shield:"click"};
+const cueGap={coin:.15,near:.16,spark:.16,power:.15,shield:.25,click:.12,reward:.2,finish:.2,boost:.2,impact:.15};
+function syncGameAudio(){
+ if(!audioContext)return;
+ const wants=settings.music&&state==="playing"&&!document.hidden&&audioContext.state==="running"&&audioBuffers.music;
+ if(!wants&&musicSource){musicOffset=(musicOffset+Math.max(0,audioContext.currentTime-musicStarted))%musicSource.buffer.duration;try{musicSource.stop()}catch{}musicSource=null;}
+ if(wants&&!musicSource){
+  try{const src=audioContext.createBufferSource(),gain=audioContext.createGain();src.buffer=audioBuffers.music;src.loop=true;gain.gain.value=.30;src.connect(gain);gain.connect(audioContext.destination);src.start(0,musicOffset%src.buffer.duration);musicStarted=audioContext.currentTime;musicSource=src;}catch{}
+ }
+}
+function audioUnlock(){
+ if(!settings.music&&!settings.sound)return;
+ const AC=window.AudioContext||window.webkitAudioContext, assets=window.AFTERIMAGE_AUDIO;
+ if(!AC||!assets)return;
+ try{
+  if(!audioContext)audioContext=new AC();
+  if(audioContext.state!=="running")Promise.resolve(audioContext.resume()).then(syncGameAudio).catch(()=>{});
+  if(!audioLoading&&!audioReady){
+   audioLoading=true;
+   Promise.all(Object.entries(assets).map(async ([name,data])=>{
+    try{const binary=atob(data.split(",")[1]),bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));audioBuffers[name]=await audioContext.decodeAudioData(bytes.buffer);}catch{}
+   })).then(()=>{audioReady=true;audioLoading=false;syncGameAudio()}).catch(()=>{audioLoading=false});
+  }else syncGameAudio();
+ }catch{}
+}
+function playCue(kind){
+ const ac=audioContext,key=cueAsset[kind],buffer=audioBuffers[key];
+ if(!settings.sound||!ac||ac.state!=="running"||document.hidden||!buffer||activeFX>=5)return;
+ const now=ac.currentTime;
+ if(now-(lastCue[kind]??-Infinity)<(cueGap[kind]??.15))return;
+ try{const source=ac.createBufferSource(),gain=ac.createGain();source.buffer=buffer;
+  gain.gain.value=kind==="coin"?.16:kind==="click"?.12:kind==="impact"?.40:.27;
+  if(kind==="near")source.playbackRate.value=1.18;
+  if(kind==="spark")source.playbackRate.value=1.08;
+  source.connect(gain);gain.connect(ac.destination);source.onended=()=>{activeFX=Math.max(0,activeFX-1)};source.start();activeFX++;lastCue[kind]=now;
+ }catch{}
+}
+let lastHaptic=-Infinity;
+function tactile(kind){
+ if(!settings.haptics||document.hidden)return;
+ const now=Date.now();if(now-lastHaptic<160&&kind!=="impact")return;lastHaptic=now;
+ try{
+  const native=window.Capacitor?.Plugins?.Haptics;
+  if(native?.impact){Promise.resolve(native.impact({style:kind==="impact"?"HEAVY":"LIGHT"})).catch(()=>{});return;}
+  window.navigator?.vibrate?.(kind==="impact"?45:kind==="finish"?[15,35,15]:12);
+ }catch{}
+}
+function setSetting(key){
+ if(!Object.hasOwn(settings,key))return false;
+ settings[key]=!settings[key];try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}catch{}
+ overlay.classList.toggle("reduceMotion",settings.reducedMotion);
+ if(settings.reducedMotion){pulseRings=[];deathFx=null;particles=particles.slice(-70);overlay.classList.remove("impactReveal");}
+ audioUnlock();syncGameAudio();return true;
+}
+document.addEventListener?.("pointerup",audioUnlock);
+document.addEventListener?.("click",audioUnlock);
+document.addEventListener?.("visibilitychange",syncGameAudio);
+let pulseRings=[],deathFx=null;
+function pulse(x,y,color,radius=32){
+ if(settings.reducedMotion)return;
+ if(pulseRings.length>=16)pulseRings.shift();
+ pulseRings.push({x,y,color,radius,life:.34});
+}
+function tickPolish(dt){
+ if(state==="playing"){
+  for(const ring of pulseRings)ring.life-=dt;
+  pulseRings=pulseRings.filter(r=>r.life>0);
+ }
+ if(state==="over"&&deathFx){deathFx.life-=dt;tickFeedback(dt);if(deathFx.life<=0){deathFx=null;particles=[];popups=[];}}
+}
+function drawPolish(){
+ ctx.save();
+ for(const ring of pulseRings){if(state!=="playing")break;const t=1-ring.life/.34;ctx.globalAlpha=.55*(1-t);ctx.strokeStyle=ring.color;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(ring.x,ring.y,8+t*ring.radius,0,Math.PI*2);ctx.stroke();}
+ if(deathFx){const t=1-deathFx.life/.65;ctx.strokeStyle="#ff7184";ctx.globalAlpha=.68*(1-t);ctx.lineWidth=2;for(let i=0;i<2;i++){ctx.beginPath();ctx.arc(deathFx.x,deathFx.y,12+t*(58+i*22),0,Math.PI*2);ctx.stroke();}}
+ ctx.restore();
+}
 let player;
 let obstacles = [];
 let spawnedWaves = 0;
@@ -238,7 +355,7 @@ function awardPass(o) {
   const x = Math.max(82, Math.min(W-82,playerX()));
   popups.push({text: weave === 1 ? "CLOSE CALL +"+bonus : "WEAVE ×" + weave + "  +" + bonus,
     x, y:player.y - 42, life:.8});
-  addParticles(playerX(),player.y,"#70eaff",7);
+  addParticles(playerX(),player.y,"#70eaff",7);pulse(playerX(),player.y,"#70eaff",40);playCue("near");tactile("near");
 }
 let spawnTimer = 0;
 let sparkTimer = 0;
@@ -345,7 +462,7 @@ function claimLogin(day){
  const status=loginStatus();
  if(!status.available||day!==status.day||!Number.isSafeInteger(profile.coins+loginRewards[status.step-1]))return false;
  profile.coins+=loginRewards[status.step-1];profile.login.lastDay=day;profile.login.streak=status.streak;
- profile.login.claims=Math.min(Number.MAX_SAFE_INTEGER,profile.login.claims+1);saveProfile();return true;
+ profile.login.claims=Math.min(Number.MAX_SAFE_INTEGER,profile.login.claims+1);saveProfile();playCue("reward");return true;
 }
 function addStat(key,amount=1){
  if(!statsKeys.includes(key)||!Number.isFinite(amount)||amount<=0)return;
@@ -578,12 +695,17 @@ for(const [kind,btn] of Object.entries(runPowerButtons))if(btn)btn.addEventListe
 function pauseGame(){
  if(state!=="playing")return false;
  state="paused";clearMovementInput();player.targetXRatio=player.xRatio;updateRunTools();
- overlay.innerHTML='<div class="panel"><h1>PAUSED</h1><div class="description">Your run and power-up timers are frozen.</div><div class="resultActions"><button data-go="resume">RESUME</button><button class="secondary" data-go="end-run">END RUN</button></div></div>';
- overlay.classList.remove("hidden");overlay.scrollTop=0;return true;
+ syncGameAudio();showPausePanel();return true;
+}
+function showPausePanel(){
+ page="pause";
+ overlay.classList.remove("impactReveal");
+ overlay.innerHTML='<div class="panel"><h1>PAUSED</h1><div class="description">Your run and power-up timers are frozen.</div><div class="resultActions"><button data-go="resume">RESUME</button><button class="secondary" data-go="settings">SETTINGS</button><button class="secondary" data-go="end-run">END RUN</button></div></div>';
+ overlay.classList.remove("hidden");overlay.scrollTop=0;
 }
 function resumeGame(){
  if(state!=="paused")return false;
- state="playing";lastTime=0;overlay.classList.add("hidden");updateRunTools();return true;
+ state="playing";page="";lastTime=0;overlay.classList.add("hidden");updateRunTools();audioUnlock();syncGameAudio();return true;
 }
 if(pauseButton)pauseButton.addEventListener("click",pauseGame);
 document.addEventListener?.("visibilitychange",()=>{if(document.hidden)pauseGame()});
@@ -622,14 +744,14 @@ function claimNormal(i,tier){
  if(tier===0&&!profile.claimed.includes(i))profile.claimed.push(i);
  profile.coins+=def.reward;
  profile.normal[i]={tier:tier+1,progress:0};
- addStat("normalClaims");grantXP(20);saveProfile();return true;
+ addStat("normalClaims");grantXP(20);saveProfile();playCue("reward");return true;
 }
 function claimDaily(i,day){
  syncDaily();
  if(day!==profile.daily.day||!Number.isInteger(i)||i<0||i>=3||profile.daily.claimed[i])return false;
  const def=dailyDefinitions(day)[i];
  if(profile.daily.progress[i]<def.goal||!Number.isSafeInteger(profile.coins+def.reward))return false;
- profile.daily.claimed[i]=true;profile.coins+=def.reward;addStat("dailyClaims");grantXP(15);saveProfile();return true;
+ profile.daily.claimed[i]=true;profile.coins+=def.reward;addStat("dailyClaims");grantXP(15);saveProfile();playCue("reward");return true;
 }
 function challengeRunEnded(completedLevel=false){
  if(metres>=100)challengeEvent("runs",1,false);
@@ -691,7 +813,7 @@ function rewindUnfinishedWaves(){
 }
 function bankCoin(d,save=true){
  const amount=doubleCoins>0?2:1;runCoins+=amount;profile.total+=amount;profile.coins+=amount;grantXP(amount);challengeEvent("coins",amount,false);if(save)saveProfile();
- addParticles(d.x*W,d.y,"#ffda52",4);
+ addParticles(d.x*W,d.y,"#ffda52",4);playCue("coin");
 }
 function tickMagnet(dt){
  const active=magnet>0;magnet=Math.max(0,magnet-dt);
@@ -733,7 +855,7 @@ function collectDrop(d){
   rewindUnfinishedWaves();coinRush=15;rushPhase=0;rushTimer=.18;
   for(let y=25;y<player.y-55;y+=48)rushRow(y);
  }
- addStat("powerUses");saveProfile();updateRunTools();return true;
+ addStat("powerUses");saveProfile();updateRunTools();pulse(playerX(),player.y,powerCatalog[d.kind].color,54);playCue(d.kind==="boost"?"boost":"power");tactile("power");return true;
 }
 // Collect coins using actual player position. No pre-awarded or duplicate rewards.
 function advanceCoinFlow(dt,speed){
@@ -822,7 +944,7 @@ function drawLoot(){
 function drawWarp(){
  const t=jet.time/jet.duration,p=Math.sin(Math.PI*t),x=playerX(),y=player.y;
  ctx.save();ctx.lineCap="round";
- for(let i=0;i<68;i++){
+ for(let i=0;i<(settings.reducedMotion?10:40);i++){
   const a=i*2.39996,z=(i*.618+t*2.5)%1;
   const dx=Math.cos(a)*W,dy=Math.sin(a)*H;
   ctx.strokeStyle=i%3?"#60faff":"#ab75ff";ctx.lineWidth=.5+z*2;
@@ -830,11 +952,11 @@ function drawWarp(){
   ctx.lineTo(x+dx*z*z*1.38,H*.33+dy*z*z*1.38);ctx.stroke();
  }
  ctx.strokeStyle="#bfffff";ctx.lineWidth=2;
- for(let j=0;j<4;j++){
+ for(let j=0;j<(settings.reducedMotion?0:2);j++){
   const q=(j/4+t*2)%1;ctx.globalAlpha=p*(1-q);
   ctx.beginPath();ctx.arc(x,y,16+q*W*.55,0,Math.PI*2);ctx.stroke();
  }
- ctx.globalAlpha=p;ctx.shadowColor="#28eaff";ctx.shadowBlur=20;
+ ctx.globalAlpha=p*(settings.reducedMotion?.22:.75);ctx.shadowColor="#28eaff";ctx.shadowBlur=settings.reducedMotion?4:14;
  for(let k=-1;k<=1;k++){
   ctx.strokeStyle=k?"#7f80ff":"white";ctx.lineWidth=k?4:7;
   ctx.beginPath();ctx.moveTo(x+k*6,y);ctx.lineTo(x+k*19,H);ctx.stroke();
@@ -940,6 +1062,7 @@ function navMarkup(){
  const n=readyCount(),login=loginStatus();
  return (state==="menu"?rankMarkup():"")+'<div class="wallet">◉ '+numberLabel(profile.coins)+' coins</div><div class="nav"><button data-go="shop">Shop</button><button data-go="tasks">Challenges'+(n?' · '+n:'')+'</button></div>'+
  '<div class="nav secondaryNav"><button data-go="profile">Profile</button><button data-go="rewards">Daily rewards'+(login.available?' · Ready':'')+'</button></div>'+
+ '<div class="nav secondaryNav utilityNav"><button data-go="guide">How to play</button><button data-go="settings">Settings</button></div>'+
  (savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>');
 }
 function profileTabs(tab){
@@ -968,8 +1091,23 @@ let page="",selection=profile.skin,trailSelection=profile.trail;
 function shopTabs(mode){
  return '<div class="shopTabs"><button class="'+(mode==="shop"?'current':'')+'" data-go="shop">Characters</button><button class="'+(mode==="trails"?'current':'')+'" data-go="trails">Trails</button><button class="'+(mode==="powers"?'current':'')+'" data-go="powers">Power-ups</button></div>';
 }
+function renderHomeAvatar(){
+ const icon=document.getElementById("homeAvatar");if(!icon)return;
+ const c=icon.getContext("2d");c.clearRect(0,0,196,164);drawAvatar(c,98,82,profile.skin,3.5);
+}
+function settingsMarkup(){
+ const items=[["music","Music","Original ambient soundtrack during runs."],["sound","Sound effects","Coins, close calls, power-ups and finishes."],["haptics","Haptic feedback","Vibration on supported devices."],["reducedMotion","Reduced motion","Fewer particles, gentler boost and finish animations."]];
+ return items.map(([key,label,hint])=>'<div class="settingRow"><div><strong>'+label+'</strong><p>'+hint+'</p></div><button data-go="setting-'+key+'" aria-label="'+label+'" aria-pressed="'+settings[key]+'">'+(settings[key]?"ON":"OFF")+'</button></div>').join("");
+}
+function guideMarkup(){
+ return '<div class="guideItem"><strong>1. Move</strong><p>Drag anywhere across the play field to move left or right. You can travel from edge to edge. On a keyboard, use A/D or the arrow keys.</p></div><div class="guideItem"><strong>2. Weave</strong><p>Avoid hazards. Close calls earn extra points; alternating sides builds your weave multiplier.</p></div><div class="guideItem"><strong>3. Collect</strong><p>Follow gold coin trails and collect sparks for points. Rare power-ups appear during runs.</p></div><div class="guideItem"><strong>4. Use power-ups</strong><p>Tap a labelled power-up at the bottom to use a stored item. Buy more in the shop. Pause at any time.</p></div><div class="guideItem"><strong>5. Choose your mode</strong><p>Endless gradually gets harder. Levels have a finish line; clear all waves to unlock the next stage.</p></div>';
+}
 function showPanel(tab){
- page=tab;
+ page=tab;overlay.classList.remove("impactReveal");
+ if(tab==="settings"||tab==="guide"){
+  overlay.innerHTML='<div class="panel"><div class="top"><button data-go="'+(state==="paused"?"pause-back":"back")+'">‹ Back</button></div><h2>'+(tab==="settings"?"Settings":"How to play")+'</h2>'+(tab==="settings"?settingsMarkup():guideMarkup())+'</div>';
+  overlay.scrollTop=0;return;
+ }
  const title={shop:"Locker",trails:"Neon Trails",powers:"Power-ups",tasks:"Challenges",levels:"Levels",profile:"Your Profile",achievements:"Your Profile",rewards:"Daily Rewards"}[tab];
  if(!title)return;
  let content='<div class="panel"><div class="top"><button data-go="back">‹ Back</button><strong>◉ '+numberLabel(profile.coins)+'</strong></div><h2>'+title+'</h2>';
@@ -1015,23 +1153,28 @@ function showPanel(tab){
  if(tab==="achievements")achievements.forEach(a=>{const icon=document.getElementById("achievementLook"+a.skin);if(icon)drawAvatar(icon.getContext("2d"),50,44,a.skin,2.35)});
 }
 function showHome(){
- page="";state="menu";levelRun=null;celebration=null;obstacles=[];loot=[];sparks=[];particles=[];popups=[];updateRunTools();
+ page="";state="menu";levelRun=null;celebration=null;obstacles=[];loot=[];sparks=[];particles=[];popups=[];pulseRings=[];deathFx=null;overlay.classList.remove("impactReveal");syncGameAudio();updateRunTools();
  overlay.innerHTML=homeTemplate;
  document.getElementById("startButton").addEventListener("click",startGame);
  document.getElementById("menuBest").textContent="ENDLESS BEST: "+best;
- const nav=document.getElementById("homeNav");if(nav)nav.innerHTML=navMarkup();
+ const nav=document.getElementById("homeNav");if(nav)nav.innerHTML=navMarkup();renderHomeAvatar();
  overlay.scrollTop=0;
 }
 overlay.addEventListener("click",e=>{
  const btn=e.target.closest("button[data-go]");if(!btn||btn.disabled||state==="playing")return;
  const action=btn.dataset.go;
+ audioUnlock();
+ if(action.startsWith("setting-")&&page==="settings"){setSetting(action.slice(8));playCue("click");showPanel("settings");return;}
+ if(action==="settings"){playCue("click");showPanel("settings");return;}
+ if(action==="pause-back"&&state==="paused"){showPausePanel();return;}
+ playCue("click");
  if(state==="paused"){
   if(action==="resume")resumeGame();
   if(action==="end-run"){state="playing";gameOver();showHome()}
   return;
  }
  if(action==="back"||action==="home"){showHome();return}
- if(["shop","trails","tasks","powers","levels","profile","achievements","rewards"].includes(action)){if(action==="shop")selection=profile.skin;if(action==="trails")trailSelection=profile.trail;showPanel(action);return}
+ if(["shop","trails","tasks","powers","levels","profile","achievements","rewards","guide"].includes(action)){if(action==="shop")selection=profile.skin;if(action==="trails")trailSelection=profile.trail;showPanel(action);return}
  if(action.startsWith("level-")&&page==="levels"){startLevel(Number(action.slice(6)));return}
  if(action==="next-level"&&state==="complete"&&levelRun){startLevel(levelRun.index+1);return}
  if(action.startsWith("pick")&&page==="shop"){
@@ -1057,7 +1200,7 @@ overlay.addEventListener("click",e=>{
  }
 });
 const homeTemplate=overlay.innerHTML;
-const homeNav=document.getElementById("homeNav");if(homeNav)homeNav.innerHTML=navMarkup();
+const homeNav=document.getElementById("homeNav");if(homeNav)homeNav.innerHTML=navMarkup();renderHomeAvatar();
 let observedProgressDay=currentChallengeDay();
 function refreshChallengeClock(){
  const nowDay=currentChallengeDay(),newDay=nowDay!==observedProgressDay;observedProgressDay=nowDay;
@@ -1072,7 +1215,7 @@ document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)refreshC
 function resetGame(levelIndex=null) {
   if(levelIndex!==null&&!levelUnlocked(levelIndex))return false;
   levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0,finishY:null,finishCrossed:false};
-  celebration=null;
+  celebration=null;deathFx=null;pulseRings=[];musicOffset=0;overlay.classList.remove("impactReveal");
   levelRng=null;
   resetLoot();page="";runStartXP=profile.xp;runStartRank=playerRank(profile.xp).level;runFinalised=false;runUnlocks=[];
   player = {
@@ -1100,7 +1243,7 @@ function resetGame(levelIndex=null) {
   elapsed = 0;
   lastTime = 0;
   state = "playing";
-  overlay.classList.add("hidden");updateRunTools();return true;
+  overlay.classList.add("hidden");updateRunTools();audioUnlock();syncGameAudio();return true;
 }
 
 function startGame() { return resetGame(null); }
@@ -1543,6 +1686,7 @@ function spawnSpark() {
 }
 
 function addParticles(x, y, color, count) {
+  count=Math.min(settings.reducedMotion?Math.ceil(count*.35):count,Math.max(0,(settings.reducedMotion?70:180)-particles.length));
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 35 + Math.random() * 130;
@@ -1562,7 +1706,7 @@ function completeLevel(){
  const i=levelRun.index,l=levels[i],first=i===profile.clearedLevels;
  if(first){profile.clearedLevels++;profile.coins+=l.reward;}
  profile.levelBest[i]=Math.max(profile.levelBest[i],Math.floor(score));challengeRunEnded(true);progressionRunEnded(true,first);recordRun();
- state="celebrating";page="result";clearMovementInput();updateRunTools();
+ state="celebrating";page="result";clearMovementInput();updateRunTools();syncGameAudio();playCue("finish");tactile("finish");
  celebration={time:0,index:i,first};
  return true;
 }
@@ -1570,15 +1714,18 @@ function showLevelResult(){
  if(state!=="celebrating"||!celebration)return false;
  const {index:i,first}=celebration,l=levels[i];
  state="complete";celebration=null;
- overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="description">'+l.route.length+' / '+l.route.length+' waves cleared<br><span style="font-size:36px;color:#70eaff;font-weight:bold">'+Math.floor(score)+'</span><br>'+runCoins+' collected coins'+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+navMarkup()+'</div>';
+ overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+runCoins+' collected coins'+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+navMarkup()+'</div>';
  overlay.classList.remove("hidden");overlay.scrollTop=0;
  document.getElementById("restartButton").addEventListener("click",retryRun);return true;
 }
-function gameOver() {
+function gameOver(collision=false) {
   if(state!=="playing")return;
   challengeRunEnded();progressionRunEnded();recordRun();
   state = "over";page="result";
-  clearMovementInput();updateRunTools();
+  clearMovementInput();updateRunTools();syncGameAudio();
+  const newBest=!levelRun&&Math.floor(score)>best;
+  if(collision){playCue("impact");tactile("impact");if(!settings.reducedMotion){deathFx={x:playerX(),y:player.y,life:.65};overlay.classList.add("impactReveal");}}
+  pulseRings=[];if(!deathFx){particles=[];popups=[];}
 
   if (!levelRun&&Math.floor(score) > best) {
     best = Math.floor(score);
@@ -1591,10 +1738,10 @@ function gameOver() {
     <div class="panel">
       <h1 style="font-size:38px">${l?"LEVEL FAILED":"RUN OVER"}</h1>
       <div class="subtitle">${l?l.name:"BEST WEAVE ×"+bestWeave}</div>
-      <div class="description">
-        SCORE<br>
-        <span style="font-size:42px;color:#70eaff;font-weight:bold">${Math.floor(score)}</span>
-        <br><br>
+      <div class="resultHero"><div class="scoreLabel">SCORE</div>
+        <span class="bigScore">${Math.floor(score)}</span>
+        <br>
+        ${newBest?'<div class="recordTag">NEW PERSONAL BEST</div>':""}<br>
         ${l?levelRun.cleared+" / "+l.route.length+" waves cleared":"BEST: "+best}<br>${Math.floor(metres)} m · +${runCoins} coins
       </div>
       ${runProgressSummary()}
@@ -1673,9 +1820,9 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
 
     const x = o.type === "wall" ? playerX() : obstacleX(o);
     if (hitsObstacle(o, playerX(), player.y, player.radius)) {
-      if(shield>0){addParticles(playerX(),o.y,"#72d6ff",10);obstacles.splice(i,1);continue;}
+      if(shield>0){addParticles(playerX(),o.y,"#72d6ff",10);pulse(playerX(),player.y,"#72d6ff",32);playCue("shield");obstacles.splice(i,1);continue;}
       addParticles(x, o.y, "#ff405e", 18);
-      gameOver();
+      gameOver(true);
       return;
     }
 
@@ -1728,7 +1875,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
 
     if (dx < 25 && dy < 25) {
       const sparkPoints=50*scoreFactor();score += sparkPoints;addStat("sparks");grantXP(3);challengeEvent("sparks",1,false);saveProfile();
-      addParticles(laneX(s.lane), s.y, "#62eaff", 18);
+      addParticles(laneX(s.lane), s.y, "#62eaff", 18);pulse(laneX(s.lane),s.y,"#62eaff",35);playCue("spark");
       popups.push({
         text: "SPARK +"+sparkPoints,
         x: laneX(s.lane),
@@ -1944,7 +2091,7 @@ function drawHUD() {
     ctx.strokeStyle="#72d6ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(playerX(),player.y,20,0,Math.PI*2);ctx.stroke();
     ctx.strokeStyle="#c5f0ff";ctx.beginPath();ctx.arc(playerX(),player.y,24,-Math.PI/2,-Math.PI/2+Math.PI*2*shield/powerValue("shield"));ctx.stroke();
   }
-  if(burst>0){ctx.strokeStyle="rgba(121,250,255,"+burst+")";ctx.lineWidth=3;ctx.beginPath();ctx.arc(playerX(),player.y,20+(.7-burst)*180,0,Math.PI*2);ctx.stroke()}
+  if(burst>0&&!settings.reducedMotion){ctx.strokeStyle="rgba(121,250,255,"+burst+")";ctx.lineWidth=3;ctx.beginPath();ctx.arc(playerX(),player.y,20+(.7-burst)*180,0,Math.PI*2);ctx.stroke()}
 
   ctx.textAlign = "right";
   ctx.fillStyle = "#91aabd";
@@ -1988,11 +2135,11 @@ function drawCelebration(){
    x=playerX(),y=player.y,p=1-Math.pow(1-t,3);
  ctx.save();
  ctx.strokeStyle="#70eaff";ctx.lineWidth=2;
- for(let j=0;j<3;j++){
+ for(let j=0;j<(settings.reducedMotion?0:2);j++){
   const q=Math.max(0,Math.min(1,t*(1.5-j*.25)));
   ctx.globalAlpha=.6*(1-q);ctx.beginPath();ctx.arc(x,y,12+q*W*.56,0,Math.PI*2);ctx.stroke();
  }
- for(let i=0;i<30;i++){
+ for(let i=0;i<(settings.reducedMotion?0:22);i++){
   const angle=i*2.39996, r=(35+i%5*12)*p;
   ctx.globalAlpha=Math.sin(Math.PI*t)*.8;
   ctx.fillStyle=i%3===0?"#ffd96b":"#70eaff";
@@ -2023,6 +2170,7 @@ function draw() {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+  drawPolish();
 
   if (runVisible) {
     drawPlayer();
@@ -2048,6 +2196,7 @@ function loop(timestamp) {
   lastTime = timestamp;
 
   update(dt);
+  tickPolish(dt);
   draw();
 
   requestAnimationFrame(loop);
