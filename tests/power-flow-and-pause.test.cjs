@@ -63,16 +63,26 @@ test("pause freezes every timer, wave, coin and distance; resume restores the ru
   assert.equal(g.run("state"),"playing");g.run("update(.1)");assert.notEqual(snap(),before);
  }
 });
-test("both new inventory items migrate, cost the advertised price and refuse stacked major effects",()=>{
+test("Coin Rush is free-pickup only, with no purchase or wallet deduction",()=>{
  const g=boot({"afterimage.progress.v1":JSON.stringify({coins:1000,stock:{boost:2,magnet:1}})});
  assert.equal(g.run("profile.stock.shield+profile.stock.rush"),0);
- assert.equal(g.run("buyPower('shield')"),true);assert.equal(g.run("buyPower('rush')"),true);
- assert.equal(g.run("profile.coins"),50);assert.equal(g.run("profile.stock.boost"),2);
+ assert.equal(g.run("buyPower('shield')"),true);assert.equal(g.run("buyPower('rush')"),false);
+ assert.equal(g.run("profile.coins"),550);assert.equal(g.run("profile.stock.rush"),0);
+ g.run("showPanel('powers')");
+ assert.ok(!g.els.overlay.innerHTML.includes('data-go="power-rush"'));
  const r=boot(g.storage);r.setup();
  assert.equal(r.run("usePower('shield')"),true);
- assert.equal(r.run("usePower('rush')"),false);assert.equal(r.run("profile.stock.rush"),1);
+ assert.equal(r.run("collectDrop({kind:'rush'})"),false);
  assert.equal(r.run("usePower('boost')"),false);assert.equal(r.run("profile.stock.boost"),2);
  assert.equal(r.run("usePower('magnet')"),true);
  r.run("update(10)");assert.equal(r.run("shield"),0);
- assert.equal(r.run("usePower('rush')"),true);
+ assert.equal(r.run("collectDrop({kind:'rush'})"),true);
+ assert.equal(r.run("coinRush"),15);
+});
+test("any existing private-test Coin Rush inventory remains usable, but cannot be replenished",()=>{
+ const g=boot({"afterimage.progress.v1":JSON.stringify({coins:1000,stock:{rush:1}})});
+ g.setup();assert.equal(g.run("usePower('rush')"),true);
+ assert.equal(g.run("profile.stock.rush"),0);
+ assert.equal(g.run("buyPower('rush')"),false);
+ assert.equal(g.run("profile.coins"),1000);
 });

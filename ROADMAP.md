@@ -9,15 +9,15 @@ Core concept: a full-visibility neon arcade survival game with unrestricted hori
 - [x] Removed visibility mask, energy drain and energy deaths. Sparks give points only. Added optional alternating near-miss bonuses up to ×5 and separate prototype records. 33 mocked checks passed.
 - [ ] Founder iPhone review of visibility, bonus clarity and overall enjoyment. The full-visibility direction supersedes the earlier darkness and illumination mechanics.
 
-## Private power-up flow and pause candidate
+## Founder-approved power-up flow and pause release
 - [x] Increased Endless coin trails to 7–10 coins, with closer spacing, shorter gaps and more separately spawned coins; authored level coin cadence remains unchanged.
-- [x] Added free random Shield (10 gameplay seconds of hazard immunity, destroying hazards on contact; 450 coins to store one) and Coin Rush (15 hazard-free gameplay seconds of dense coin rows across the reachable area; 500 coins to store one).
+- [x] Added free random Shield (10 gameplay seconds of hazard immunity, destroying hazards on contact; 450 coins to store one) and Coin Rush (15 hazard-free gameplay seconds of dense coin rows across the reachable area; exclusively a free random pickup, not purchasable).
 - [x] Hyperdrive retains its 350 m distance and animation, with 20 steerable collectible coins along a curved path; only contacted coins are credited. Coin Magnet may overlap the coin flows.
 - [x] Added pause/resume in both modes, including automatic pause on tab/app visibility loss, frozen power-up timers and an explicit End Run option.
 - [x] New inventory keys migrate without losing existing wallet or purchase data. Major effects cannot overlap; unfinished level waves rewind during Hyperdrive and Coin Rush rather than being skipped.
-- [x] 84 automated checks passed, including the existing 100 simulated campaign traversals plus exact power timings, coin collection, protection, pause/resume, and saved stock.
+- [x] 85 automated checks passed, including the existing 100 simulated campaign traversals, exact power timings, coin collection, protection, pause/resume, saved stock and explicit rejection of Coin Rush purchases. Prior private test stock can still be used, but cannot be bought again.
 - [x] Browser QA verified shield ring, Coin Rush field, Hyperdrive coin path and paused/resumed UI in a separate stocked demo.
-- [ ] Founder iPhone playtest, economy balancing and approval before public deployment.
+- [x] Founder approved the power-up flow and pause build for the public link, with Coin Rush changed to free-pickup only. Further real-player economy feedback remains welcome.
 
 ## Founder-approved 25-level campaign and finish-gate release
 - [x] Increased campaign to 25 sequentially unlocked original routes, 14–38 waves each, retaining all previous profile data and level IDs. Each route has an internal speed/spacing ramp and narrower gates toward later waves; level start speed/interval and rewards rise across the campaign.

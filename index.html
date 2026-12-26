@@ -102,6 +102,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .levelRow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;text-align:left;letter-spacing:0;padding:13px 12px;border-radius:12px;background:#0b182a;color:#d7f7ff;border:1px solid #243b53;box-shadow:none;width:100%}.levelRow:not(:disabled){border-color:#3b7085}.levelRow:disabled{opacity:.5}.levelRow .levelNo{font-size:19px;color:#81eaff}.levelRow .levelStatus{font-size:12px;color:#8fdcce}.levelRow strong{font-size:14px}.levelRow small{color:#9cabbe;font-size:12px;line-height:1.35}
 .powerCard{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:12px;text-align:left;padding:16px;background:#101e30;border:1px solid #2c465b;border-radius:14px;margin:12px 0}.powerCard .symbol{font-size:30px;font-weight:bold;text-align:center;color:var(--ink)}.powerCard h3{font-size:17px;margin:0 0 5px}.powerCard p{color:#abc2d1;font-size:13px;margin:0;line-height:1.5}.powerCard button{grid-column:1/-1;padding:12px 8px;color:#091320;background:#8feaff;box-shadow:none;font-size:14px}.powerCard .stock{font-size:12px;color:#ffd96b}
 #runTools{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(94vw,330px);gap:6px;z-index:2;pointer-events:none}
+#runTools.pickup-only-rush{grid-template-columns:repeat(3,minmax(0,1fr));width:min(94vw,360px)}
 #runTools button{pointer-events:auto;color:#d9faff;background:#081827d9;border:1px solid #416278;padding:8px 6px;min-width:0;min-height:44px;box-shadow:none;font-size:12px;letter-spacing:0;touch-action:manipulation}#runTools button:not(:disabled){border-color:#7beed5}#runTools button:disabled{opacity:.4;pointer-events:none}
 #pauseButton{position:fixed;top:70px;left:max(10px,env(safe-area-inset-left));z-index:3;width:44px;height:44px;padding:0;background:#081827d9;color:#d9faff;border:1px solid #416278;box-shadow:none;font-size:19px;letter-spacing:0;touch-action:manipulation}
 .mini{color:#9db5c7;font-size:13px;line-height:1.5;margin:10px 0 16px}
@@ -232,7 +233,7 @@ const powerCatalog={
  boost:{name:"Hyperdrive",short:"Boost",tag:"350 m",symbol:"↑",color:"#91ffa4",price:350,desc:"Fly 350 m and steer along a flowing coin trail."},
  magnet:{name:"Coin Magnet",short:"Magnet",tag:"MAGNET",symbol:"M",color:"#ff9dea",price:200,desc:"Pull nearby coins toward you for 8 seconds."},
  shield:{name:"Shield",short:"Shield",tag:"10s SHIELD",symbol:"S",color:"#72d6ff",price:450,desc:"Become immune to every hazard for 10 seconds."},
- rush:{name:"Coin Rush",short:"Rush",tag:"15s RUSH",symbol:"C",color:"#ffd34e",price:500,desc:"Enjoy 15 hazard-free seconds of flowing coins."}
+ rush:{name:"Coin Rush",short:"Rush",tag:"15s RUSH",symbol:"C",color:"#ffd34e",price:null,desc:"Rare free pickup: 15 hazard-free seconds of flowing coins."}
 };
 const MAX_STOCK=9;
 // Authored, learnable finite routes. Every item is an actual wave to dodge.
@@ -316,6 +317,8 @@ function equip(i){
 function buyPower(kind){
  if(!Object.hasOwn(powerCatalog,kind))return false;
  const cost=powerCatalog[kind].price;
+ // Coin Rush is pickup-only. Reject attempts through the UI or function.
+ if(!Number.isSafeInteger(cost)||cost<=0)return false;
  if(profile.coins<cost||profile.stock[kind]>=MAX_STOCK)return false;
  profile.coins-=cost;profile.stock[kind]++;saveProfile();return true;
 }
@@ -327,10 +330,11 @@ function canActivate(kind){
  return shield<=0&&coinRush<=0;
 }
 function updateRunTools(){
- if(runTools)runTools.classList[state==="playing"?"remove":"add"]("hidden");
+ if(runTools){runTools.classList[state==="playing"?"remove":"add"]("hidden");runTools.classList[profile.stock.rush>0?"remove":"add"]("pickup-only-rush");}
  if(pauseButton)pauseButton.classList[state==="playing"?"remove":"add"]("hidden");
  for(const [kind,btn] of Object.entries(runPowerButtons))if(btn){
   const item=powerCatalog[kind];btn.textContent=item.symbol+" "+item.short+" · "+profile.stock[kind];
+  if(kind==="rush")btn.classList[profile.stock.rush>0?"remove":"add"]("hidden");
   btn.disabled=!canActivate(kind)||profile.stock[kind]===0;
  }
 }
@@ -614,8 +618,9 @@ function showPanel(tab){
   content+=shopTabs(tab)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+(owned?(profile.skin===selection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
   content+='<div class="tiles">'+catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':'◉ '+numberLabel(price))+'</small></button>').join("")+'</div>';
  }else if(tab==="powers"){
-  content+=shopTabs(tab)+'<p class="mini">Buy with earned coins, then tap the stored item during any run. Random pickups are still free.</p>';
+  content+=shopTabs(tab)+'<p class="mini">Buy with earned coins, then tap the stored item during any run. Random pickups are free. Coin Rush can only be found during a run.</p>';
   for(const [kind,item] of Object.entries(powerCatalog)){
+   if(!Number.isSafeInteger(item.price)||item.price<=0)continue;
    const stock=profile.stock[kind],full=stock>=MAX_STOCK,poor=profile.coins<item.price;
    content+='<div class="powerCard" style="--ink:'+item.color+'"><div class="symbol">'+item.symbol+'</div><div><h3>'+item.name+'</h3><p>'+item.desc+'</p><div class="stock">'+stock+' / '+MAX_STOCK+' stored</div></div><button data-go="power-'+kind+'" '+(full||poor?'disabled':'')+'>'+(full?'Inventory full':poor?'Need '+(item.price-profile.coins)+' more coins':'Buy · '+item.price+' coins')+'</button></div>';
   }
