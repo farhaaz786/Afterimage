@@ -10,7 +10,7 @@ test("Endless pace gets progressively harder over long runs without increasing t
   assert.ok(p.speed>previous.speed);
   assert.ok(p.interval<previous.interval);
   assert.ok(p.speed<=485);
-  assert.ok(p.interval>=.52-1e-9);
+  assert.ok(p.interval>=.48-1e-9);
   previous=p;
  }
 });
@@ -23,18 +23,18 @@ test("longer Endless runs increasingly favour demanding combinations, with bound
   assert.ok(share>last);last=share;
  }
  assert.ok(last>.83);
- g.run("Math.random=()=>.99;for(let i=0;i<4;i++)recordWave('wall')");
+ g.run("Math.random=()=>.99;for(let i=0;i<5;i++)recordWave('wall')");
  assert.equal(g.run("recoveryWaves"),1);
  assert.ok(g.run("PATTERNS.every((p,i)=>!HARD_PATTERNS.has(p)||patternWeights()[i]===0)"));
 });
-test("authored level difficulty is unchanged and Endless resets on restart",()=>{
+test("authored level difficulty ramps and Endless resets on restart",()=>{
  const g=boot();g.setup();
  const original=g.run("JSON.stringify(levels)");
  g.run("spawnedWaves=150;resetGame()");
  assert.equal(g.run("difficultyProfile().speed"),275);
- assert.equal(g.run("difficultyProfile().interval"),.90);
+ assert.equal(g.run("difficultyProfile().interval"),.76);
  g.run("state='menu';startLevel(0)");
  assert.equal(g.run("JSON.stringify(levels)"),original);
  assert.equal(g.run("difficultyProfile(0).speed"),g.run("levels[0].speed"));
- assert.equal(g.run("difficultyProfile(levels[0].route.length).interval"),g.run("levels[0].interval-.09"));
+ assert.equal(g.run("difficultyProfile(levels[0].route.length).interval"),g.run("levels[0].interval-.14"));
 });

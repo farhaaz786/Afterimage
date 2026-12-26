@@ -9,6 +9,15 @@ Core concept: a full-visibility neon arcade survival game with unrestricted hori
 - [x] Removed visibility mask, energy drain and energy deaths. Sparks give points only. Added optional alternating near-miss bonuses up to ×5 and separate prototype records. 33 mocked checks passed.
 - [ ] Founder iPhone review of visibility, bonus clarity and overall enjoyment. The full-visibility direction supersedes the earlier darkness and illumination mechanics.
 
+## Private 25-level campaign and finish-gate candidate
+- [x] Increased campaign to 25 sequentially unlocked original routes, 14–38 waves each, retaining all previous profile data and level IDs. Each route has an internal speed/spacing ramp and narrower gates toward later waves; level start speed/interval and rewards rise across the campaign.
+- [x] Four additional hazard formations: three-blade banks, alternating cascades, paired spinner-to-sweep-gate gauntlets, and triple alternating gates. Endless selects denser formations from the start and increases pressure with progress, with the previous 485 px/s maximum and bounded recovery streaks.
+- [x] Thirty seeded 20-second spawn simulations (collision and reward checks disabled solely for counting) averaged 35.5 vs 25.3 hazards at entry and 45.8 vs 32.1 starting at wave 50, approximately 40–43% more.
+- [x] Visible checkered finish gate follows the final hazard; all waves must clear and the gate must cross the player before a first-clear reward is saved. A 1.4-second ring/particle celebration precedes the results and next-level button. Boosts cannot skip the route or consume stock after all waves are cleared.
+- [x] 75 automated tests passed, including actual movement/collision traversal of all 25 levels on four simulated iPhone viewports (100 traversals), save migration, new formations, finish gating, animation state, single reward and campaign completion.
+- [x] Browser QA confirmed the finish line, celebration and next-level panel using a private finish-only demo with isolated saves.
+- [ ] Founder iPhone playtest and approval before merging and deploying. Real-player balance is still subject to feedback.
+
 ## Founder-approved original-colours and Endless progression release
 - [x] Restored original character colours, glow, hazard colours, particle effects, menus and boost animations from the levels and economy candidate. No background or hazard recolouring at score or distance milestones.
 - [x] Endless progressively favours harder combinations, reduces wave intervals and allows longer demanding streaks, with a guaranteed recovery wave and unchanged 485 px/s speed cap. Authored levels, economy and cosmetics remain unchanged.

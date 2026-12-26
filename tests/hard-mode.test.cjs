@@ -15,11 +15,11 @@ test("the harder opening has no time gates and starts spawning in the first half
 test("demanding waves have most of the opening weight and still allow easier waves", () => {
   const g=boot();g.setup();
   const base=g.run("PATTERNS.reduce((sum,p,i)=>sum+(HARD_PATTERNS.has(p)?patternWeights()[i]:0),0)");
-  assert.equal(base,66);
+  assert.ok(base>=100);
   g.run("gentleStreak=2");
   assert.ok(g.run("PATTERNS.reduce((sum,p,i)=>sum+(HARD_PATTERNS.has(p)?patternWeights()[i]:0),0)")>base*2);
   assert.ok(g.run("patternWeights().slice(0,3).every(w=>w>0)"));
-  g.run("Math.random=()=>.99;recordWave('wall');recordWave('pair');recordWave('switchback')");
+  g.run("Math.random=()=>.99;recordWave('wall');recordWave('pair');recordWave('switchback');recordWave('wall')");
   assert.ok(g.run("PATTERNS.every((p,i)=>!HARD_PATTERNS.has(p)||patternWeights()[i]===0)"));
 });
 
