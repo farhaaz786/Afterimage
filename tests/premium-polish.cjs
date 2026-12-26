@@ -151,6 +151,24 @@ r('score=best+51');eq(hud(),"BEST "+r('Math.floor(score)'));r('updateLiveRecord(
 r('pauseGame();resumeGame()');eq(hud(),"BEST "+r('best'));
 r('gameOver();showHome();startGame();spawnTimer=Infinity;sparkTimer=Infinity;score=best-1;update(.3)');eq(hud(),"BEST "+r('Math.floor(score)'));
 r('gameOver();startLevel(0);score=999999;updateLiveRecord(.04)');eq(hud(),"LEVEL 1");ck(r('best<999999'));
+// Free Ion Stream starter trail: equip on first launch, preserve saved selections and wallet.
+b=boot("2026-12-26T09:00:00Z");r=b.run;
+eq(r('profile.ownedTrails'),[0,1]);eq(r('profile.trail'),1);eq(r('trailCatalog[1][1]'),0);eq(r('profile.coins'),0);
+r('showPanel("trails")');ck(r('overlay.innerHTML.includes("Ion Stream<small>Equipped</small>")'));ck(r('overlay.innerHTML.includes("No Trail<small>Owned</small>")'));
+r('startGame();tickTrail(.04);tickTrail(.04)');ck(r('trailHistory.length>=2'));r('drawNeonTrail()');
+r('showHome();equipTrail(0);startGame();tickTrail(.04)');eq(r('trailHistory.length'),0);eq(r('profile.trail'),0);eq(r('profile.coins'),0);
+let trailReload=boot("2026-12-26T09:00:00Z",null,b.storage);r=trailReload.run;eq(r('profile.trail'),0);eq(r('profile.ownedTrails'),[0,1]);
+ck(r('equipTrail(1)'));eq(r('profile.coins'),0);eq(r('profile.trail'),1);ck(!r('equipTrail(2)'));eq(r('profile.coins'),0);
+r('profile.coins=1000;saveProfile()');ck(r('equipTrail(2)'));eq(r('profile.coins'),400);eq(r('profile.trail'),2);eq(r('profile.ownedTrails'),[0,1,2]);
+ck(r('equipTrail(2)'));eq(r('profile.coins'),400);ck(r('equipTrail(1)'));eq(r('profile.coins'),400);
+r('equipTrail(2)');trailReload=boot("2026-12-26T09:00:00Z",null,trailReload.storage);eq(trailReload.run('profile.trail'),2);
+for(const [savedTrail,expected] of [[0,0],[1,1],[2,2],[99,1]]){
+ const migrated=boot("2026-12-26T09:00:00Z",{coins:900,ownedTrails:[0,2,99],trail:savedTrail,owned:[0,1],skin:1,clearedLevels:3,stock:{magnet:2}});
+ eq(migrated.run('profile.ownedTrails'),[0,1,2]);eq(migrated.run('profile.trail'),expected);eq(migrated.run('profile.coins'),900);eq(migrated.run('profile.skin'),1);eq(migrated.run('profile.clearedLevels'),3);eq(migrated.run('profile.stock.magnet'),2);
+}
+eq(boot("2026-12-26T09:00:00Z",{coins:123}).run('profile.trail'),1);
+
+
 // Risk rewards: actual alternating close calls, one bonus per successful chain.
 b=boot("2026-12-26T09:00:00Z");r=b.run;
 r('startGame();let heard=[];playCue=k=>heard.push(k);for(const off of [40,-40,40,-40])awardPass({type:"spinner",crossingOffset:off})');
