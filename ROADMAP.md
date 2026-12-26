@@ -3,17 +3,19 @@
 Primary release: Apple App Store. Android / Google Play expansion follows iOS.
 Core concept: a full-visibility neon arcade survival game with unrestricted horizontal movement, variable hazard waves, sparks and precision-dodging bonuses.
 
-## Private Endless balance refinement
+## Approved Endless balance refinement
 - [x] Gentler Endless opening only: about 80% gentle first-wave selection weight, longer reaction windows, shorter demanding streaks, and a smoother speed ramp. All patterns remain eligible with no timed unlocks; long runs still grow more difficult. The 25 levels are unchanged.
 - [x] 30 paired seeded 12-second spawn simulations (collisions disabled for counting) averaged 16.6 vs 20.5 hazards and 4.6 vs 7.2 hard waves; these are simulated counts, not real-player difficulty measurements. All 92 automated checks passed.
-- [ ] Founder iPhone review and release approval.
+- [x] Founder explicitly approved releasing this candidate to main and the original link on 26 December 2026.
+- [ ] Further real-device difficulty and retention testing.
  
-## Private neon trails, multipliers and full-screen steering candidate
+## Approved neon trails, multipliers and full-screen steering
 - [x] Eight purchasable neon trails from 300 to 9,000 coins, independently equipped with any character; persistent ownership and a free no-trail option.
 - [x] Double-coin and double-score inventory items, 200 coins each, 30 gameplay seconds, simultaneous activation allowed; pause freezes both. Fixed challenge/level payouts and distance are unchanged.
 - [x] Full-width touch and keyboard steering, keeping the character visible within 13 CSS px of each edge. Coin flows, hazard formations, wall spacing and finish gates adapt to the expanded corridor.
 - [x] 91 automated checks passed, including all 25 levels on four phone sizes, wallet migration, trail history, timed boosts, collision at both edges and regression checks.
-- [ ] Founder iPhone review of visuals, economy, difficulty and edge steering, then explicit approval before merging.
+- [x] Founder approved releasing trails, boosters and expanded steering with the latest Endless refinement on 26 December 2026.
+- [ ] Further real-device balance and visual checks; automated and desktop tests are not a full iPhone QA pass.
  
 ## Approved full-visibility release
 - [x] Random neon background every 400 points with no immediate repeats. All eight backgrounds have contrasting hazard palettes and clear outlines. The glow is drawn behind hazards. 39 mocked checks passed.
