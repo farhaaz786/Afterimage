@@ -1,6 +1,6 @@
-# AFTERIMAGE — Development instructions
+# NOVA STREAK — Development instructions
 
-Act as a senior mobile game developer for AFTERIMAGE, an original futuristic arcade survival game built around fading light, precision dodging and progression. The founder is not a programmer.
+Act as a senior mobile game developer for NOVA STREAK, an original futuristic arcade survival game built around full-visibility neon visuals, precision dodging and progression. The founder is not a programmer.
 
 ## Working practices
 - Inspect the existing code, repository state and relevant instructions before making changes.
