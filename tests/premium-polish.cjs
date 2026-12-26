@@ -151,6 +151,41 @@ r('score=best+51');eq(hud(),"BEST "+r('Math.floor(score)'));r('updateLiveRecord(
 r('pauseGame();resumeGame()');eq(hud(),"BEST "+r('best'));
 r('gameOver();showHome();startGame();spawnTimer=Infinity;sparkTimer=Infinity;score=best-1;update(.3)');eq(hud(),"BEST "+r('Math.floor(score)'));
 r('gameOver();startLevel(0);score=999999;updateLiveRecord(.04)');eq(hud(),"LEVEL 1");ck(r('best<999999'));
+// Nova Streak branding is visible in every major surface; legacy save IDs remain compatible.
+b=boot("2026-12-26T09:00:00Z",{coins:735,owned:[0,1],skin:1,ownedTrails:[0,1,2],trail:2,clearedLevels:12,stock:{magnet:3}},null);r=b.run;
+ck(html.includes("<title>NOVA STREAK</title>"));ck(html.includes('aria-label="Loading NOVA STREAK"'));ck(!/\bAFTERIMAGE\b|\bAfterimage\b/.test(html));
+eq(r('profile.coins'),735);eq(r('profile.skin'),1);eq(r('profile.trail'),2);eq(r('profile.clearedLevels'),12);eq(r('profile.stock.magnet'),3);
+ck(html.includes('<h1 class="homeBrand">NOVA STREAK</h1>'));
+r('showPanel("levels")');ck(r('overlay.innerHTML.includes("Nova Surge")&&overlay.innerHTML.includes("Nova Ascendant")'));
+r('showPanel("achievements")');ck(r('overlay.innerHTML.includes("Nova Streak Veteran")'));
+r('showPanel("profile")');ck(r('overlay.innerHTML.includes("Nova Streak combos")'));
+eq(r('weaveTitles[5]'),"NOVA STREAK");eq(r('levels.length'),50);
+r('startGame();for(const offset of [40,-40,40,-40,40])awardPass({type:"spinner",crossingOffset:offset});gameOver()');ck(r('overlay.innerHTML.includes("Nova Streak combos: 1")'));
+
+// 50-stage campaign, Endless-only Hyperdrive and expanded cosmetics.
+b=boot("2026-12-26T09:00:00Z",{coins:50000,clearedLevels:25,levelBest:Array.from({length:25},(_,i)=>100+i),owned:[0,15,19],skin:15,ownedTrails:[0,1,8],trail:8,stock:{boost:3,magnet:2}});r=b.run;
+eq(r('profile.clearedLevels'),25);eq(r('profile.levelBest.length'),50);eq(r('profile.levelBest.slice(0,25)'),Array.from({length:25},(_,i)=>100+i));ck(r('profile.owned.includes(19)'));eq(r('profile.skin'),15);eq(r('profile.trail'),8);
+ck(r('levelUnlocked(25)'));ck(!r('levelUnlocked(26)'));ck(r('levels.every(l=>l.route.length&&l.route.every(p=>PATTERNS.includes(p)))'));eq(r('new Set(levels.map(l=>l.name)).size'),50);
+for(let i=25;i<50;i++){
+ ck(r('levels['+i+'].route.length>levels['+(i-1)+'].route.length'));
+ ck(r('levels['+i+'].speed>levels['+(i-1)+'].speed'));
+ ck(r('levels['+i+'].interval<levels['+(i-1)+'].interval'));
+ ck(r('levels['+i+'].reward>levels['+(i-1)+'].reward'));
+}
+r('showPanel("levels")');ck(r('overlay.innerHTML.includes("25 / 50 completed")'));ck(r('overlay.innerHTML.includes("Hyperdrive is unavailable in levels")'));
+ck(r('startLevel(25)'));ck(b.ids.useBoost.classes.has("hidden"));ck(b.ids.useBoost.disabled);ck(b.ids.runTools.classes.has("levelTools"));
+ck(!r('usePower("boost")'));ck(!r('collectDrop({kind:"boost"})'));eq(r('profile.stock.boost'),3);eq(r('jet'),null);
+for(const roll of [.01,.25,.36,.6,.9]){r('loot=[];obstacles=[];rareAt=0;nextTrail=nextSingle=999;Math.random=()=>'+roll+';tickLoot(.01,350)');ck(r('loot.some(d=>d.kind!=="coin")'));ck(!r('loot.some(d=>d.kind==="boost")'))}
+ck(r('usePower("magnet")'));eq(r('profile.stock.magnet'),1);
+r('let prevCoins=profile.coins;levelRun.cleared=levels[25].route.length');ck(!r('completeLevel()'));r('levelRun.finishCrossed=true');ck(r('completeLevel()'));eq(r('profile.coins-prevCoins'),650);eq(r('profile.clearedLevels'),26);ck(!r('completeLevel()'));
+r('showLevelResult()');ck(r('overlay.innerHTML.includes("NEXT LEVEL")'));ck(r('levelUnlocked(26)'));
+r('showHome();startGame()');ck(!b.ids.useBoost.classes.has("hidden"));ck(!b.ids.runTools.classes.has("levelTools"));ck(r('usePower("boost")'));eq(r('profile.stock.boost'),2);ck(r('jet!==null'));r('tickJet(10);gameOver();showHome()');
+r('profile.coins=50000;saveProfile()');for(const [i,name,cost] of [[20,"Basketball",1600],[21,"Football",2200],[22,"UFO",6200]]){eq(r('catalog['+i+'].slice(0,2)'),[name,cost]);r('let cBefore'+i+'=profile.coins');ck(r('equip('+i+')'));eq(r('profile.coins'),r('cBefore'+i+'-'+cost));r('drawAvatar(ctx,50,50,'+i+');startGame()');eq(r('player.radius'),11);r('drawPlayer();gameOver();showHome()')}
+r('showPanel("shop")');for(const label of ["Basketball","Football","UFO"])ck(r('overlay.innerHTML.includes("'+label+'")'));ck(r('overlay.innerHTML.indexOf("id=\\"look22\\"")<overlay.innerHTML.indexOf("id=\\"look15\\"")'));eq(r('catalog[15][0]'),"Starship Rocket");
+eq(r('trailCatalog.length'),13);
+for(const [i,cost] of [[9,1800],[10,3200],[11,6500],[12,12000]]){r('let trailBefore'+i+'=profile.coins');ck(r('equipTrail('+i+')'));eq(r('profile.coins'),r('trailBefore'+i+'-'+cost));r('drawTrailPreview(ctx,trailCatalog['+i+']);startGame();tickTrail(.04);tickTrail(.04);drawNeonTrail();gameOver();showHome()')}
+let switched=boot("2026-12-26T09:00:00Z",null,b.storage);eq(switched.run('profile.skin'),22);eq(switched.run('profile.trail'),12);eq(switched.run('profile.clearedLevels'),26);eq(switched.run('profile.levelBest[0]'),100);eq(switched.run('profile.stock.boost'),2);
+
 // Free Ion Stream starter trail: equip on first launch, preserve saved selections and wallet.
 b=boot("2026-12-26T09:00:00Z");r=b.run;
 eq(r('profile.ownedTrails'),[0,1]);eq(r('profile.trail'),1);eq(r('trailCatalog[1][1]'),0);eq(r('profile.coins'),0);
@@ -168,13 +203,12 @@ for(const [savedTrail,expected] of [[0,0],[1,1],[2,2],[99,1]]){
 }
 eq(boot("2026-12-26T09:00:00Z",{coins:123}).run('profile.trail'),1);
 
-
 // Risk rewards: actual alternating close calls, one bonus per successful chain.
 b=boot("2026-12-26T09:00:00Z");r=b.run;
 r('startGame();let heard=[];playCue=k=>heard.push(k);for(const off of [40,-40,40,-40])awardPass({type:"spinner",crossingOffset:off})');
 eq(r('weave'),4);eq(r('score'),250);eq(r('profile.coins'),0);
 r('awardPass({type:"spinner",crossingOffset:40})');eq(r('weave'),5);eq(r('score'),475);eq(r('runCoins'),5);eq(r('profile.coins'),5);eq(r('profile.stats.weaveStreaks'),1);eq(r('runStreaks'),1);eq(r('profile.total'),5);eq(r('pendingCoinVisuals()'),5);
-ck(r('popups.at(-1).text.includes("AFTERIMAGE")'));eq(JSON.parse(b.storage.get("afterimage.progress.v1")).coins,5);
+ck(r('popups.at(-1).text.includes("NOVA STREAK")'));eq(JSON.parse(b.storage.get("afterimage.progress.v1")).coins,5);
 r('awardPass({type:"spinner",crossingOffset:-40})');eq(r('score'),600);eq(r('profile.coins'),5);eq(r('runStreaks'),1);
 r('awardPass({type:"triangle",crossingOffset:90})');eq(r('weave'),0);eq(r('lastSide'),0);
 r('for(const off of [40,-40,40,-40,40])awardPass({type:"spinner",crossingOffset:off})');eq(r('runStreaks'),2);eq(r('profile.coins'),10);
@@ -208,7 +242,7 @@ r('startLevel(0);score=200;gameOver()');ck(!r('overlay.innerHTML.includes("CHALL
 (async()=>{
  b=boot("2026-12-26T09:00:00Z",null,null,false,"https://farhaaz786.github.io/Afterimage/");r=b.run;
  r('startGame();score=123;gameOver();let shared=null;window.navigator={share:async value=>{shared=value}}');
- ck(await r('shareScore()'));eq(r('shared.url'),"https://farhaaz786.github.io/Afterimage/?challenge=123");ck(r('shared.text.includes("123")'));
+ ck(await r('shareScore()'));eq(r('shared.url'),"https://farhaaz786.github.io/Afterimage/?challenge=123");ck(r('shared.text.includes("123")'));eq(r('shared.title'),"NOVA STREAK");ck(r('shared.text.includes("NOVA STREAK")'));
  r('let copied=null;window.navigator={clipboard:{writeText:async text=>{copied=text}}}');ck(await r('shareScore()'));ck(r('copied.includes("?challenge=123")'));eq(b.ids.shareFeedback.textContent,"Challenge link copied. Send it to a friend.");
  r('window.navigator={share:async ()=>{throw Object.assign(new Error("cancel"),{name:"AbortError"})}}');eq(await r('shareScore()'),false);
  r('window.navigator={clipboard:{writeText:async()=>{throw Error("unavailable")}}}');ck(await r('shareScore()'));eq(b.ids.shareLink.value,"https://farhaaz786.github.io/Afterimage/?challenge=123");ck(!b.ids.shareLink.classes.has("hidden"));
