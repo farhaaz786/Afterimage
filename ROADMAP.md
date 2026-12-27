@@ -351,3 +351,39 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Local Node regression and fault-injection checks; real browser smoke test wired into hosted CI. Local Chromium executable unavailable, so hosted browser result and physical iPhone tests pending.
 - [ ] Enforce required passing checks on main through GitHub repository settings (connected integration lacks administration access).
 - [ ] Founder approval before release. No gameplay balance changes.
+
+## Cosmetic expansion — development candidate
+- Added 60 purchasable character variants across 20 original silhouettes and 39 purchasable trails across 13 distinct effects. Totals: 80 paid characters, 52 paid trails, plus existing free and achievement items.
+- Preserved existing catalogue IDs, prices, equipped selections and collision radius. Starship Rocket remains the highest-priced character; Fire and Snow remain the top-priced trails. Added shop collection/owned filters.
+- Automated purchase, reload, render-path, filter and legacy economy tests added; native iPhone playtesting and founder release approval remain pending.
+
+## Campaign overhaul and cosmetic economy — private development candidate
+- Repriced paid characters (Rocket 25,000 coins) and trails (Snow 36,000, Fire 30,000); existing ownership, free cosmetics, stock prices and original save IDs preserved.
+- Replaced duration-led campaign with 75 individually authored three-act routes in 15 themed worlds, distinct stage rhythms, all 21 hazard patterns including the seven Endless special hazards, escalating speed, tighter gaps and additional within-stage pressure. Shared safe-wave spacing and collision geometry retained.
+- All 112 automated test cases, 1,354 polish, 491 daily, 240 progression and offline-cache checks passed; 300 complete simulation runs across four phone sizes with no power-ups or invulnerability. Physical iPhone playtesting and founder approval pending; no claim about human difficulty or frame rate. Full-history secret scan unavailable in this source-only checkout.
+
+## Chapter bosses and star mastery — private development candidate
+- Five chapters of 15 levels: precision, bounded gravity fields, gate attacks, tracking projectiles with early lock, and combined mechanics. Existing level IDs, Endless, wallet, and shop prices preserved.
+- Boss phases at 15/30/45/60/75 with a telegraphed entrance, attack sequences, progress meter, destruction celebration, and existing audio cues. Five unpurchasable rewards (three characters and two trails) and final profile title. Legacy clears receive one star but must replay boss levels to earn new rewards.
+- Up to three stars per stage: finish, no stored power-up, and the physical coin target. Replay retains the highest earned rating. 225 stars total.
+- 118 automated tests, 300 collision-based full traversals across four screen sizes, 1,354 polish, 491 daily, 240 progression, offline cache and content policy checks passed. Physical iPhone difficulty and visual QA pending. Founder approval required before main release.
+
+## Campaign mastery and chapter difficulty — private development candidate
+- Mandatory alternating crossings from level 1, stronger (up to 82 CSS px) gravity shifts, closing/relocating lockdown gates, earlier and more frequent tracking projectiles that lock before impact, tighter safe wave transitions, varied boss silhouettes and extended three-phase signature attacks. Shield and Rush cannot be activated during boss phases; Endless unchanged.
+- Each of 75 stage minima was calibrated using a full 390×844 bonus-free simulation (10 points per second), then fixed to route progress so device dimensions or delays cannot inflate it. Minimum 259–663; third-star target is minimum + 400 actual, unmultiplied skill points from orbs and unshielded close calls. Coin goals use regular physical pickups, not Rush, ×2 or weave payouts; second-star goal 72 on level 1, 218 on level 75. Stars retain best rating.
+- 300 bonus-free full-route simulations (four viewports) hit exact baseline scores. 75/75 stationary runs failed; 75/75 skill-and-coin collecting simulations achieved all three stars without powers on 390×844. 118 previous regression tests and four new focused tests passed; physical iPhone balancing still pending. No claims about human difficulty or real-device FPS.
+
+## Chapter reorder and difficulty rebalance — development candidate
+- Chapter order: Awakening 1–15, Lockdown 16–30, Pursuit 31–45, Gravity Shift 46–60, Final Ascension 61–75. Level IDs, first-clear rewards, existing stars, best scores and previously earned preview boss cosmetics are retained.
+- Lockdown adds two gate encounters per act and slightly tighter closing gates; Hunter boss now has 18 actual tracking projectiles in its three attack sequences (previously 7), with a clearly visible lock indicator. Gravity peak reduced to 39–48 CSS px (screen-width capped) in its dedicated chapter, with a gentler combined finale. Endless unchanged.
+- Retuned regular coin goals to route length, measured bonus-free score minima at 390×844 and retained the +400 genuine orb/close-call mastery rule. Automated simulation confirmed 75/75 three-star clears without powers and 300/300 bonus-free traversals across four phone sizes. Physical iPhone testing and founder release approval pending.
+
+## Endless projectile tracking and gravity colour — development candidate
+- Added Projectile Lock as the 22nd Endless pattern, using the existing pursuer collision and reward systems. It becomes more frequent as waves progress, observes hard-wave recovery and extra transfer spacing, and locks earlier on short screens to retain reaction time. Campaign lock timing and authored routes are unchanged.
+- Lime projectile silhouette, halo and dashed-to-solid lock state distinguish it from ordinary hazards in both modes. Gravity campaign stages use electric-blue backdrop accents and ordinary hazards; special hazard signatures and collectibles preserve their existing visual identities. Combined finale uses the same blue gravity field cue.
+- Added projectile eligibility, tracking, fixed lock, collision, shield, near-miss, restart and colour regression coverage. 128 unit tests passed; eight seeded Endless collision-based runs across four phone sizes completed 69 tracking waves without powers or immunity. All 75 three-star simulation clears passed. Founder playtesting and approval required before release.
+
+## Pursuit projectile surge — development candidate
+- Levels 31–35 now have 28 tracking projectiles per course, 36–40 have 31, and 41–45 have 40 before the boss phase. Hunter boss on level 45 has 42 actual locking projectiles in three 14-projectile phases, separated by signature hazards; 82 across the full level. Original lock timing, collision geometry and fair wave spacing retained; previous Endless projectile and gravity visuals remain included.
+- Recalibrated only levels 31–45 bonus-free minimum scores from 390×844 collision-based traversals. Adjusted final Pursuit coin goals for increased density: levels 41–44 require 182 regular coins, level 45 requires 265 and a score of 1,543 for three stars (minimum 1,143 plus 400 genuine skill points). Level 45 now has 114 total waves.
+- 128 unit tests passed, all 75 three-star simulations passed without powers, and all 300 bonus-free traversals across four phone viewport sizes passed. Eight seeded Endless simulations with 69 lock waves passed. Physical-device playtesting and founder approval required.

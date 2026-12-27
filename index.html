@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7ugY3uRYWHfOucKZr3anZ843HuIDYqREYlUAXxakJH0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-73NFtfLUT1zW4FZaUQlenWS9HPyiwoPY7qurGcilpzM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
 <meta name="theme-color" content="#03060c">
@@ -92,7 +92,9 @@ button{cursor:pointer;border-radius:12px;letter-spacing:1px;font-size:14px}
 .nav,.top,.task{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .nav button,.top button,.task button,.tile{padding:13px 10px;background:#0c1a2c;color:#dbf6ff;box-shadow:none;border:1px solid #244059;letter-spacing:0}
 .nav button{flex:1}.top button{padding:12px 20px}
+.chapterHeader{margin:16px 0 4px;padding:12px;border-left:3px solid var(--chapter);background:#101d2b;text-align:left}.chapterHeader strong,.chapterHeader small{display:block}.chapterHeader strong{color:var(--chapter);font-size:16px}.chapterHeader small{margin-top:5px;color:#b4c7d7;font-size:12px}.campaignStars{color:#ffd477;letter-spacing:2px}.campaignTitle{color:#ffd477;font-weight:bold;letter-spacing:2px}.resultHero .campaignStars{font-size:26px}
 h2{font-size:28px;letter-spacing:1px;margin:18px auto}
+.cosmeticFilters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.cosmeticFilters button{padding:7px 10px;font-size:13px;background:#0c1a2c;border:1px solid #29465b;color:#b4d6e5;box-shadow:none}.cosmeticFilters .current{border-color:#70eaff;color:#70eaff}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{padding:5px 1px 11px;background:radial-gradient(ellipse at 50% 25%,#16283e,#07111e);font-size:13px}
 .tile canvas{width:62px;height:52px;margin:auto}.tile.selected{border-color:var(--ink);box-shadow:inset 0 0 14px #ffffff14}
@@ -778,7 +780,10 @@ function awardPass(o) {
   lastSide=protectedPass?0:side;
   bestWeave=Math.max(bestWeave,weave);
   const perfect=weave===5&&previous<5;
-  const bonus=(25*Math.max(1,weave)+(perfect?WEAVE_SCORE_BONUS:0))*scoreFactor();
+  const rawBonus=25*Math.max(1,weave)+(perfect?WEAVE_SCORE_BONUS:0),bonus=rawBonus*scoreFactor();
+  if(levelRun&&!protectedPass&&o.masteryId!==undefined&&!levelRun.skillAwarded.has(o.masteryId)){
+   levelRun.skillAwarded.add(o.masteryId);levelRun.skillPoints+=rawBonus;
+  }
   const extraCoins=perfect?rewardPerfectWeave():0;
   score+=bonus;addStat("nearMisses");grantXP(4);challengeEvent("near",1,false);saveProfile();
   const x=perfect?W/2:Math.max(82,Math.min(W-82,playerX()));
@@ -801,33 +806,134 @@ menuBest.textContent = "ENDLESS BEST: " + best;
 
 // Local progression. Future paid purchases and online rewards need server validation.
 const catalog = [
- ["Ion",0,"#6cecff","orb"],["Ember",250,"#ff803d","orb"],
- ["Toxic",400,"#adff39","orb"],["Plasma",650,"#427dff","orb"],
- ["Void",900,"#bd7bff","void"],["Eclipse",1300,"#ffca5a","eclipse"],
- ["Nova Fox",1800,"#ff854b","fox"],["Pixel Bot",2200,"#87f9ce","bot"],["Luna Cat",2800,"#ff8ede","cat"],
- ["Crystal",1400,"#b9f7ff","crystal"],["Astro",2000,"#f5faff","astro"],
- ["Phantom",2600,"#b693ff","ghost"],["Solar Drake",3400,"#ffb143","drake"],
- ["Cyber Manta",4200,"#65b9ff","manta"],["Nebula Crown",5000,"#e9a1ff","crown"],
- ["Starship Rocket",7500,"#ffc664","rocket"],
+ ["Ion",0,"#6cecff","orb"],["Ember",850,"#ff803d","orb"],
+ ["Toxic",1350,"#adff39","orb"],["Plasma",2150,"#427dff","orb"],
+ ["Void",3000,"#bd7bff","void"],["Eclipse",4350,"#ffca5a","eclipse"],
+ ["Nova Fox",6000,"#ff854b","fox"],["Pixel Bot",7350,"#87f9ce","bot"],["Luna Cat",9350,"#ff8ede","cat"],
+ ["Crystal",4650,"#b9f7ff","crystal"],["Astro",6650,"#f5faff","astro"],
+ ["Phantom",8650,"#b693ff","ghost"],["Solar Drake",11350,"#ffb143","drake"],
+ ["Cyber Manta",14000,"#65b9ff","manta"],["Nebula Crown",16650,"#e9a1ff","crown"],
+ ["Starship Rocket",25000,"#ffc664","rocket"],
  ["Ghostblade",null,"#a9faff","ghostblade"],["Apex Prism",null,"#fd9cff","prism"],["Vanguard",null,"#84ffd1","vanguard"],["Ascendant",null,"#ffe49a","ascendant"],
- ["Basketball",1600,"#ff963f","basketball"],["Football",2200,"#e8f5ff","football"],["UFO",6200,"#80fbd7","ufo"],
- ["Tennis Ball",1500,"#d7f85a","tennis"],["Baseball",1900,"#fff4e6","baseball"]
+ ["Basketball",5350,"#ff963f","basketball"],["Football",7350,"#e8f5ff","football"],["UFO",20650,"#80fbd7","ufo"],
+ ["Tennis Ball",5000,"#d7f85a","tennis"],["Baseball",6350,"#fff4e6","baseball"],
+ ["Azure Planet",2850,"#63c7ff","collection:planet","Space",0],
+ ["Crimson Planet",6000,"#ff746c","collection:planet","Space",1],
+ ["Sapphire Saturn",14000,"#a2a0ff","collection:planet","Space",2],
+ ["Lilac Comet",3150,"#c39bff","collection:comet","Space",0],
+ ["Sunstreak Comet",7350,"#ffb85f","collection:comet","Space",1],
+ ["Glacier Comet",15650,"#a5f9ff","collection:comet","Space",2],
+ ["Scout Shuttle",7650,"#86dffc","collection:shuttle","Space",0],
+ ["Crimson Shuttle",12650,"#ff737a","collection:shuttle","Space",1],
+ ["Aurora Shuttle",23000,"#8decc5","collection:shuttle","Space",2],
+ ["Signal Scout",5650,"#f7da82","collection:satellite","Space",0],
+ ["Lunar Relay",9650,"#84b4ff","collection:satellite","Space",1],
+ ["Deep Space Probe",18650,"#c0e3ff","collection:satellite","Space",2],
+ ["Silver Moon",2350,"#c6d7e7","collection:moon","Space",0],
+ ["Blood Moon",7000,"#ff806d","collection:moon","Space",1],
+ ["Obsidian Moon",15000,"#a4a0c2","collection:moon","Space",2],
+ ["Stardust",2650,"#fff2a1","collection:star","Space",0],
+ ["Ruby Star",8000,"#ff789e","collection:star","Space",1],
+ ["Diamond Star",18350,"#aefaff","collection:star","Space",2],
+ ["Coral Octopus",4000,"#ff8caa","collection:octopus","Creatures",0],
+ ["Moon Jelly",9000,"#a4b3ff","collection:octopus","Creatures",1],
+ ["Abyss Jelly",17350,"#69e4d8","collection:octopus","Creatures",2],
+ ["Dusk Owl",4350,"#e6b088","collection:owl","Creatures",0],
+ ["Frost Owl",10000,"#b9e7ff","collection:owl","Creatures",1],
+ ["Astral Owl",19000,"#d8a2ff","collection:owl","Creatures",2],
+ ["Koi",3650,"#ff9c68","collection:fish","Creatures",0],
+ ["Neon Puffer",8500,"#aade6a","collection:fish","Creatures",1],
+ ["Ghost Fish",16000,"#a0e8ff","collection:fish","Creatures",2],
+ ["Monarch",4850,"#ffbd62","collection:butterfly","Creatures",0],
+ ["Silkwing",10350,"#f6b3ef","collection:butterfly","Creatures",1],
+ ["Nebula Butterfly",19650,"#9d8dff","collection:butterfly","Creatures",2],
+ ["Honey Bee",3500,"#ffda68","collection:bee","Creatures",0],
+ ["Jade Bee",8650,"#9ceaa5","collection:bee","Creatures",1],
+ ["Cyber Bee",15350,"#8bcaff","collection:bee","Creatures",2],
+ ["Snow Bunny",4650,"#e3efff","collection:bunny","Creatures",0],
+ ["Peach Bunny",7650,"#ffbbad","collection:bunny","Creatures",1],
+ ["Galaxy Bunny",17000,"#b49bff","collection:bunny","Creatures",2],
+ ["Ivory Dice",2000,"#f7f2e7","collection:dice","Objects",0],
+ ["Ruby Dice",5850,"#ff7c8f","collection:dice","Objects",1],
+ ["Crystal Dice",13000,"#9de6ff","collection:dice","Objects",2],
+ ["Retro Pad",5150,"#bccbdf","collection:controller","Objects",0],
+ ["Arcade Pad",9650,"#f6a7ff","collection:controller","Objects",1],
+ ["Quantum Pad",17350,"#74dfee","collection:controller","Objects",2],
+ ["Silver Tiara",6650,"#c1d4ef","collection:crown","Objects",0],
+ ["Ruby Crown",12350,"#f18b9c","collection:crown","Objects",1],
+ ["Royal Diadem",23650,"#f4d380","collection:crown","Objects",2],
+ ["Emerald",3000,"#58d7a7","collection:gem","Objects",0],
+ ["Amethyst",6850,"#c39cff","collection:gem","Objects",1],
+ ["Black Diamond",22650,"#9dacc8","collection:gem","Objects",2],
+ ["8 Ball",2500,"#dbe1ef","collection:ball","Objects",0],
+ ["Bowling Ball",5650,"#8e8fe0","collection:ball","Objects",1],
+ ["Marble",10650,"#7ae4d7","collection:ball","Objects",2],
+ ["Pilot Helm",6350,"#b7d5e9","collection:helmet","Objects",0],
+ ["Pulse Helmet",11850,"#ffb46d","collection:helmet","Objects",1],
+ ["Astral Helmet",24000,"#c0a0ff","collection:helmet","Objects",2],
+ ["Watcher",5150,"#70def0","collection:eye","Energy",0],
+ ["Solar Eye",9500,"#fccc69","collection:eye","Energy",1],
+ ["Void Eye",21650,"#c9a4ff","collection:eye","Energy",2],
+ ["Fusion Core",8650,"#f8a36d","collection:core","Energy",0],
+ ["Cryo Core",14650,"#a5eaff","collection:core","Energy",1],
+ ["Singularity Core",24500,"#c49aff","collection:core","Energy",2],
+ ["Sentinel Crest",null,"#8ceaff","chapter:sentinel","Campaign"],["Executioner Prism",null,"#ff958a","chapter:executioner","Campaign"],["Celestial Sovereign",null,"#f5d891","chapter:celestial","Campaign"]
 ];
 // Cosmetic-only trails, selected independently of the character.
 const trailCatalog=[
  ["No Trail",0,[]],
  ["Ion Stream",0,["#70eaff"]],
- ["Ember Stream",600,["#ff7650"]],
- ["Toxic Surge",1000,["#95ff54"]],
- ["Void Trace",1600,["#b87bff"]],
- ["Plasma Arc",2400,["#529bff","#c2e5ff"]],
- ["Solar Flare",3500,["#ffd568","#ff8848","#ff5368"]],
- ["Aurora Veil",5000,["#70f5ba","#61dbff","#a47bff"]],
- ["Prismatic Nova",9000,["#f4e8ff","#ff7cce","#a28bff","#65dfff","#9cffaa","#ffd776"]],
- ["Ice Comet",1800,["#e7fcff","#69cfff"]],["Rose Voltage",3200,["#ffb7df","#ff69aa","#bd91ff"]],
- ["Cosmic Gold",6500,["#fff3c3","#ffd46c","#f59b45"]],["Nova Crown",12000,["#f4fcff","#87edff","#9a9dff","#ffd976","#fff5e0"]],
- ["Fire Trail",15000,["#fff0ab","#ffbe52","#ff792f","#e34c39","#8e2936"],"fire"],
- ["Snow Trail",18000,["#f7ffff","#d9f7ff","#a2dcff","#7aabe9","#5f83b4"],"snow"]
+ ["Ember Stream",1200,["#ff7650"]],
+ ["Toxic Surge",2000,["#95ff54"]],
+ ["Void Trace",3200,["#b87bff"]],
+ ["Plasma Arc",4800,["#529bff","#c2e5ff"]],
+ ["Solar Flare",7000,["#ffd568","#ff8848","#ff5368"]],
+ ["Aurora Veil",10000,["#70f5ba","#61dbff","#a47bff"]],
+ ["Prismatic Nova",18000,["#f4e8ff","#ff7cce","#a28bff","#65dfff","#9cffaa","#ffd776"]],
+ ["Ice Comet",3600,["#e7fcff","#69cfff"]],["Rose Voltage",6400,["#ffb7df","#ff69aa","#bd91ff"]],
+ ["Cosmic Gold",13000,["#fff3c3","#ffd46c","#f59b45"]],["Nova Crown",24000,["#f4fcff","#87edff","#9a9dff","#ffd976","#fff5e0"]],
+ ["Fire Trail",30000,["#fff0ab","#ffbe52","#ff792f","#e34c39","#8e2936"],"fire"],
+ ["Snow Trail",36000,["#f7ffff","#d9f7ff","#a2dcff","#7aabe9","#5f83b4"],"snow"],
+ ["Starlit Dust",2600,["#f5d985","#fff2c5"],"stars"],
+ ["Sapphire Stars",7400,["#7aaeff","#b7e8ff"],"stars"],
+ ["Galaxy Constellation",22400,["#bda0ff","#ffb5db"],"stars"],
+ ["Pearl Bubbles",1800,["#b9e9ef","#f4ffff"],"bubbles"],
+ ["Coral Bubbles",4400,["#ffb1ca","#ffdaac"],"bubbles"],
+ ["Aurora Bubbles",12400,["#71e9cf","#bd9dff"],"bubbles"],
+ ["Cyan Ripples",2800,["#70eaff","#8ba9ff"],"rings"],
+ ["Ruby Ripples",6400,["#ff8d91","#ffc8a3"],"rings"],
+ ["Event Horizon",25200,["#b9a0ef","#6b6ca7"],"rings"],
+ ["Static Charge",3400,["#d6e9ff","#70a6ff"],"lightning"],
+ ["Amber Lightning",8400,["#ffcd70","#fff4ad"],"lightning"],
+ ["Thunderbolt",27600,["#8edcff","#c4a3ff"],"lightning"],
+ ["Silk Ribbon",2500,["#f0a8d7","#b892ed"],"ribbon"],
+ ["Ocean Ribbon",6200,["#64d8dc","#99c3ff"],"ribbon"],
+ ["Celestial Silk",20800,["#d0b4ff","#f9d9a5"],"ribbon"],
+ ["Jet Vector",3100,["#90c8ff","#e8f6ff"],"chevrons"],
+ ["Solar Vector",7000,["#ffae68","#fbd27e"],"chevrons"],
+ ["Hyper Vector",18800,["#ad9dff","#77e6e7"],"chevrons"],
+ ["Jade Shards",3600,["#7feab0","#dbffe5"],"diamonds"],
+ ["Ruby Shards",7600,["#ff8197","#ffd1d6"],"diamonds"],
+ ["Diamond Cascade",28800,["#bde7ff","#f5f8ff"],"diamonds"],
+ ["Pixel Dust",1400,["#a2c6ee","#d7f1ff"],"dots"],
+ ["Candy Pixels",4200,["#fba9de","#a3e9e4"],"dots"],
+ ["Digital Matrix",11600,["#8cf3a4","#c7ffbb"],"dots"],
+ ["Mint Leaves",2000,["#91d9a3","#c1ec9a"],"leaves"],
+ ["Autumn Leaves",5700,["#eab571","#f78c72"],"leaves"],
+ ["Spirit Leaves",14800,["#a1e7d7","#c5c6f9"],"leaves"],
+ ["Silver Mist",2200,["#a7b7cc","#f0f7ff"],"smoke"],
+ ["Orchid Mist",9600,["#b092de","#e5b6ef"],"smoke"],
+ ["Dark Nebula",23000,["#7767b0","#c1a1f1"],"smoke"],
+ ["Rose Hearts",3000,["#f5a5be","#ffdddc"],"hearts"],
+ ["Lavender Hearts",6000,["#c3a5e9","#f1ceff"],"hearts"],
+ ["Heart of Nova",16200,["#ff95c7","#ffc5a8"],"hearts"],
+ ["Copper Orbit",4800,["#ebac80","#f9ddae"],"orbit"],
+ ["Lunar Orbit",10600,["#9cc4f6","#d5eaff"],"orbit"],
+ ["Supernova Orbit",28400,["#ffc779","#b9a5ff"],"orbit"],
+ ["Gold Glitter",5400,["#f4cf7a","#fff3ba"],"glitter"],
+ ["Fae Glitter",9900,["#c2b0f5","#f7cee8"],"glitter"],
+ ["Cosmic Glitter",26400,["#97ebee","#f9c6ff"],"glitter"],
+ ["Singularity Wake",null,["#bb9cff","#9bcdff","#efdefe"],"orbit"],["Hunter’s Echo",null,["#ffd49c","#ff8d8e","#f2e6ff"],"lightning"]
 ];
 const rarityColors={Common:"#afc5d0",Rare:"#78bae8",Epic:"#bb9cee",Legendary:"#ffd280"};
 function cosmeticRarity(kind,i){
@@ -835,7 +941,7 @@ function cosmeticRarity(kind,i){
  if(!item)return "Common";
  const price=item[1];
  if(price===null)return "Legendary";
- const limits=kind==="skin"?[900,2200,5000]:[1000,4500,9000];
+ const limits=kind==="skin"?[3000,7500,16500]:[2000,9000,18000];
  return price<limits[0]?"Common":price<limits[1]?"Rare":price<limits[2]?"Epic":"Legendary";
 }
 function cosmeticDeal(kind,day=currentChallengeDay()){
@@ -922,7 +1028,7 @@ function restoreProgression(p,v){
  const old=v?.login;
  p.login={lastDay:validDay(old?.lastDay)?old.lastDay:"",streak:boundedInt(old?.streak,Number.MAX_SAFE_INTEGER-1),claims:boundedInt(old?.claims,Number.MAX_SAFE_INTEGER)};
  if(!p.login.lastDay)p.login.streak=0;
- unlockAchievements(p);
+ unlockAchievements(p);restoreCampaign(p,v);
 }
 function dayNumber(day){return Math.floor(Date.parse(day+"T00:00:00Z")/86400000);}
 function loginStatus(now=Date.now()){
@@ -984,75 +1090,154 @@ function nextRunGoalMarkup(){
 // Authored, learnable finite routes. Every item is an actual wave to dodge.
 // Each route is three authored sections, from opening pressure to a finale.
 // New IDs are appended, so existing unlocked levels and saved bests survive.
-const routeCodes={T:"triangle",S:"spinner",R:"twister",W:"wall",P:"pair",M:"mixed",B:"switchback",G:"sweepgate",N:"minefield",Z:"zigzag",D:"bladebank",C:"cascade",F:"gauntlet",X:"trigate"};
+// Individually authored, three-act campaign. Retain old numeric IDs and first-clear rewards.
+const routeCodes={"T":"triangle","S":"spinner","R":"twister","W":"wall","P":"pair","M":"mixed","B":"switchback","G":"sweepgate","N":"minefield","Z":"zigzag","D":"bladebank","C":"cascade","F":"gauntlet","X":"trigate","A":"laserSweep","H":"closingGate","O":"orbitalBlades","U":"pulseMine","V":"crossfire","J":"splittingShards","K":"phantomTrail"};
+const GRAVITY_COLOR="#568dff";
+const campaignWorlds=[["Launch Bay","#0a1625","#679db8","rails"],["Drift Station","#101326","#a48bbf","rings"],["Glass Foundry","#0c1d20","#80abac","crystals"],["Gravity Well","#171222","#9d83c4","orbit"],["Solar Fleet","#23160f","#c9a06d","sun"],["Phantom Zone","#151323","#aa99c8","ghost"],["Mineworks","#172019","#90ad86","hex"],["Crossfire Citadel","#201019","#cb8798","cross"],["Eclipse Reef","#101a25","#7fa5cf","wave"],["Quantum Lattice","#171a26","#a2b7d7","lattice"],["Neutron Forge","#1f1811","#d7b888","bars"],["Nebula Siege","#1b1425","#ac90cf","nebula"],["Void Dominion","#131321","#8991bb","void"],["Quasar Crown","#21191a","#d1a58c","crown"],["Stellar Apex","#141e24","#a9cbd1","apex"]];
 const campaign=[
- ["First Light",40,"TSPN|WGZPD|BGNFD"],
- ["Cross Current",50,"SPDN|GZWPD|BFCGD"],
- ["Crystal Run",60,"NDPZ|WBPDGN|CFBNGD"],
- ["Moving Gates",70,"WGPDD|GNBZFD|XGBCFD"],
- ["Signal Chase",80,"ZSDPN|GFDWBN|CZFXGD"],
- ["Switchback",95,"BPDGN|WCFGDN|XBCFGD"],
- ["Dual Orbit",110,"PZMDN|GFPBCN|XCFBFGD"],
- ["Fracture",125,"NGBMDP|CZWFDNB|XCFXBGD"],
- ["Neon Drift",140,"ZGNDPB|FGNCBMZ|XCGFBXD"],
- ["Prism Storm",160,"BMDGZP|CFNBXPD|XFCGBXFD"],
- ["Event Horizon",190,"GBZMDN|PCFXBGND|XCFXGBCD"],
- ["Nova Surge",250,"MBDGNZP|FXNCBGMD|XCBFXGCFD"],
- ["Null Circuit",275,"DZGPBNM|FCXGDBNMP|XFCBXGCFD"],
- ["Glass Tempest",300,"GDBNMPZ|CXFBNGDXP|XCFXBDGCFD"],
- ["Vector Clash",325,"PDMBZGN|FXCBDNGXP|CXFXGBXCFD"],
- ["Chromatic Rift",350,"ZBNDGMPF|CXGFDNBXP|XCFGBXCFXD"],
- ["Pulse Reactor",375,"FBDNGMPZ|XCFGNBDXMP|XCFXBGCFXD"],
- ["Graviton",400,"DBFGNMPZ|XCBFXGNDMP|XFCBXGCFXFD"],
- ["Obsidian Ring",425,"GFXBDNMPZ|CXFBGDNXMP|XCFXGBCFXFD"],
- ["Ion Cataclysm",450,"BDXFGNMPZ|FCXBGNDFXMP|XCFXGBCFXFD"],
- ["Quantum Rift",475,"XFDGBNMPZ|CXFBGNXDFMP|XFCBXGCFXCFD"],
- ["Void Engine",500,"CFXDBGNMPZ|XFCBGXNDFMP|XCFXGBXCFXFD"],
- ["Singularity",525,"XFDGBNMPZC|CXFXBGNDXFMP|XCFXGBXCFXCFD"],
- ["Final Orbit",550,"FXCBGNMDPZ|XCFXBGNDXFMP|XCFXGBXCFXCFXD"],
- ["Nova Ascendant",600,"XCFDBGNMPZ|XCFXBGNDXFCMP|XCFXGBXCFXCFXFD"]
+ ["First ignition",40,"TSTPT|STPTW|PTWPG",0,0],
+ ["Sidewind",50,"ZSTZP|SZBMP|GZPGW",0,1],
+ ["Crystal field",60,"NRNJT|JNPNR|WJNPW",0,2],
+ ["Moving checkpoints",70,"WGWBS|GBWPG|HWBPG",0,3],
+ ["Crossfire drill",80,"VSVPV|PVGZV|HVPWG",0,4],
+ ["Twin orbit",95,"OPOPS|POGOV|WOPHH",1,0],
+ ["Pulse alley",110,"UNUNP|WUNUG|UHVUN",1,1],
+ ["Splinter course",125,"JJNRJ|PJWJV|HJGJW",1,2],
+ ["Shadow lane",140,"KTZKP|WKGKV|HKVPG",1,3],
+ ["Sector lockdown",160,"AWHVA|HKUOJ|VGXAH",1,4],
+ ["Shatter lanes",190,"JDJWJP|NJHJD|VXJHWD",2,0],
+ ["Blade shuttle",250,"DBPDC|DPODV|BDCHVD",2,1],
+ ["Split reactor",275,"JHJAJW|VJWHJ|HXJAV",2,2],
+ ["Prism spiral",300,"OROPOJ|GOHOJ|XOVOH",2,3],
+ ["Foundry breach",325,"JHDBJX|CAJVHW|XHJAVC",2,4],
+ ["Tidal slalom",350,"BGBZBH|GBJUBV|XBGBH",3,0],
+ ["Orbit transfer",375,"OPOGOP|VOHKWOP|XOVOG",3,1],
+ ["Compression",400,"HWHGHG|BHJCHV|XHAHGB",3,2],
+ ["Gravity flip",425,"VOPVZO|VOPFHVB|XOVHV",3,3],
+ ["Wormhole exit",450,"OHBVOH|XGVXJOA|HOXVAH",3,4],
+ ["Flare corridor",475,"ATAWHA|AVAFJHA|XAHAVA",4,0],
+ ["Solar mines",500,"UNUAWU|DUHXUAJ|XUAHUF",4,1],
+ ["Fleet ambush",525,"AVPAVH|AXORVAJ|VAXHAH",4,2],
+ ["Reactor sweep",550,"AGAOAG|HAOPAVG|XAGHAH",4,3],
+ ["Corona breach",600,"AHUVAX|FAVNOXH|XHAUVX",4,4],
+ ["Shadow chicane",650,"KZKBKH|KVGPKJH|XKHKVB",5,0],
+ ["Tail pursuit",685,"KPKGKO|KVHNKJB|XKOKHV",5,1],
+ ["Spectral split",720,"KJHJKV|JHKGJBK|XKJHVJ",5,2],
+ ["Dark crossing",755,"VKVAVK|HKVVJVH|XVKAVH",5,3],
+ ["Escape the void",790,"KHXKAV|FJKHVOH|XHKVXA",5,4],
+ ["Pulse clusters",825,"UNUDUN|DUHVUNV|XUKHUDF",6,0],
+ ["Belt crossing",860,"NCDNUD|CUDHHNU|XCCDUHV",6,1],
+ ["Chain reaction",895,"UJUJUH|NUHOUXJ|XJVUHUH",6,2],
+ ["Mine siege",930,"UAVUAX|DUHJVUA|XUAAHUX",6,3],
+ ["Factory shutdown",965,"UDUHXU|CAUAJVH|XHFUXVA",6,4],
+ ["Flank intercept",1000,"VPVAVH|VOVJJVB|XVUHVAX",7,0],
+ ["Double barrage",1035,"AVAVFH|VXVAHAV|XAHVHFA",7,1],
+ ["Vector duel",1070,"VZVOVH|VOPUVJV|XVJOVHX",7,2],
+ ["Citadel gates",1105,"HVXHVJ|VHBKVHA|XHKVAVX",7,3],
+ ["Citadel siege",1140,"VAKHVX|FXVCHAJ|XACVHKV",7,4],
+ ["Orbit tide",1175,"OZOGOV|HOJKOVG|XOFVOHX",8,0],
+ ["Reef maze",1210,"WJGXJB|HXGCJVH|XHXJXGJ",8,1],
+ ["Riptide",1245,"ZKVOZK|OGVFHKJ|XKOVOHX",8,2],
+ ["Dark tide",1280,"KAOAVK|HVKXJOV|XAUKHVX",8,3],
+ ["Eclipse breach",1315,"OHXKVA|FJORVHX|XKHVAHX",8,4],
+ ["Precision lattice",1350,"HXHWJH|BHXXHVJ|XHCHXAH",9,0],
+ ["Mirror vault",1385,"JHVJHJ|XJARVJH|XJVHVXH",9,1],
+ ["Recursive gates",1420,"HXGBHX|XJHPXGH|HXAVHXJ",9,2],
+ ["Phase fracture",1455,"JOKJVA|HXJNKVH|XJFAKHX",9,3],
+ ["Lattice collapse",1490,"XHJVAH|FJHGXKA|XHXVJXX",9,4],
+ ["Heavy plasma",1550,"UAHVUAX|XAUNHVU|XUHAHFX",10,0],
+ ["Forge pistons",1610,"XGXHBHX|FXHGGBX|XHJXAGX",10,1],
+ ["Blade crucible",1670,"CDOOCVD|FXOVVCH|XCKDHFX",10,2],
+ ["Pulse furnace",1730,"UHUAVKA|XAFHUHV|XHCUXFA",10,3],
+ ["Forge meltdown",1790,"XUAUVHX|CFKOHVJ|XAVHVXX",10,4],
+ ["Astral flanks",1850,"KOVOAKH|XVKHOAH|XKXAVHX",11,0],
+ ["Spiral nebula",1910,"OJOAHOJ|XOVOJKO|XHOOJXH",11,1],
+ ["Nebula storm",1970,"AVKUUAH|FXJJOVH|XAUVKHX",11,2],
+ ["Phantom cloud",2030,"KKVKHKJ|XKAAVKH|XHHKVAX",11,3],
+ ["Siege breaker",2090,"XKOJVAH|FAHUJXV|XVJAHKX",11,4],
+ ["Null precision",2150,"HXHUAHX|XHVAJHX|XAVHXHX",12,0],
+ ["Void blades",2210,"OVCKXOV|XFKUOVH|XOAVHFX",12,1],
+ ["Abyss crossing",2270,"VKAJVHK|XAVKHKV|XKFVHAX",12,2],
+ ["Black reactor",2330,"UHXXAKU|FXHCVUA|XHXUXAX",12,3],
+ ["Dominion trial",2390,"XHKFAVX|FXOFVHJ|XAOVHKX",12,4],
+ ["Quasar beams",2450,"AHVJAHX|XAVCHAH|XAJHVFX",13,0],
+ ["Crown rotation",2510,"OHOXXOV|XJOFHFX|XVKOHXH",13,1],
+ ["Royal crossing",2570,"VXAFVHK|XHVXAXV|XACVHFX",13,2],
+ ["Crown of shards",2630,"JXHCJVH|XJARKHX|XHVJAVX",13,3],
+ ["Crown inferno",2690,"XAHVVUJ|FXKPOVH|XAAVHXX",13,4],
+ ["Final gauntlet",2750,"XHOFVAJ|FXKRUVH|XAOHVXH",14,0],
+ ["Absolute precision",2810,"HXACHXH|XHVPJHX|XAUHXFX",14,1],
+ ["All systems down",2870,"KUVVJOA|XFKNHVA|XJHOVKX",14,2],
+ ["Collapse sequence",2930,"XKAHHVJ|FXUGOVH|XHJAVXX",14,3],
+ ["Stellar Apex",2990,"XHVOAOKJ|FXUVHVAK|XJKOVHKAX",14,4]
 ];
-// New levels append to the original 25 IDs. Routes are fixed, not random on retry.
-const extendedNames=["Solar Passage","Orbit Breaker","Shatterfield","Nova Crossing","Comet Chamber","Astral Gate","Neon Labyrinth","Rift Runner","Gravity Forge","Solar Eclipse","Stormbreaker","Celestial Weave","Vector Abyss","Phantom Circuit","Dark Matter","Ion Overload","Comet Tempest","Prism Gauntlet","Nova Vortex","Quantum Surge","Supernova Gate","Astral Cataclysm","Void Collapse","Cosmic Ascension","Nova Streak"];
-const advancedMotifs=["XCFDBGNMPZ","FGBXNDCPMZ","CGXBFNDMPZ","XGCFMBNDPZ","BFXCGNDMPZ"];
-const finaleMotifs=["XCFXBGCFXFD","FCXBGXCFXGD","XGCFXBCFXFD","CFXGBCFXGXD","XFCBXGCFXFD"];
-function extendedRoute(i){
- const count=39+i;
- // Grow from an advanced opening into alternating multi-row formations.
- // Regular single/zigzag waves still offer a breather; no timed unlock.
- const start=advancedMotifs[i%advancedMotifs.length],end=finaleMotifs[i%finaleMotifs.length];
- const middlePool=["CXBGFNDXMP","FXGBXCDNMP","XCFBGXNDMP","GXCBDXFNMP","CBFXGXDNMP"];
- let route=start;
- while(route.length<count-end.length)route+=middlePool[(i+Math.floor(route.length/10))%middlePool.length];
- return route.slice(0,count-end.length)+end;
-}
-extendedNames.forEach((name,i)=>campaign.push([name,650+i*35,extendedRoute(i)]));
-// Expert campaign: append levels 51–75 without changing any earlier route,
-// score record, unlock or saved ID. Harder sequences are longer and denser,
-// while the existing safe movement/spacing limits still apply.
-const expertNames=["Afterburn","Oblivion Gate","Gravity Shatter","Starfall","Hypernova","Celestial Fracture","Neutron Forge","Cosmic Tempest","Rift Sentinel","Astral Inferno","Eclipse Reactor","Eventide","Singularity Storm","Nebula Siege","Void Dominion","Prism Cataclysm","Lightbreaker","Cosmic Crucible","Final Horizon","Quasar Fury","Quantum Collapse","Infinity Gate","Starfire Citadel","Absolute Zero","Stellar Apex"];
-const expertOpenings=["XFCGBNDXMP","CFXGBXNDMP","FXBCGNDXMP","XGCFBNDMXP","CBXFGXNDMP"];
-const expertMiddle=[
- ["XCFBGXNDMP","FCXGBXCDNP","XGCFXBDNMP","CFXBGXFDNP","XFCBGCXNDM"],
- ["XCFXGBXFDN","FCXBGXCFND","XGCFXBCXDP","CFXGBCFXDN","XFCBXGCFND"],
- ["XCFXGBCFXD","FCXBGXCFXD","XGCFXBCFXN","CFXGBCFXGD","XFCBXGCFXD"]
+
+const campaignRules=[
+ {name:"Precision",rhythm:[1.06,.94,1],layout:"alternate",gap:1,motion:1},
+ {name:"Pursuit",rhythm:[.80,1.25,.88],layout:"sweep",gap:1,motion:1.13},
+ {name:"Crossing",rhythm:[1.14,.83,.94],layout:"mirror",gap:.96,motion:1.06},
+ {name:"Pressure",rhythm:[.85,.88,1.22],layout:"edges",gap:.94,motion:1.16},
+ {name:"Finale",rhythm:[.92,.82,1.08],layout:"alternate",gap:.91,motion:1.18}
 ];
-const expertFinales=["XCFXGBXCFXCFD","FCXBGXCFXGCFD","XGCFXBCFXCFXD","CFXGBCFXGXCFD","XFCBXGCFXCFXD"];
-function expertRoute(i){
- const count=65+2*i;
- const tier=Math.min(2,Math.floor(i/9)),pool=expertMiddle[tier];
- const start=expertOpenings[i%expertOpenings.length],end=expertFinales[i%expertFinales.length];
- let route=start;
- while(route.length<count-end.length)route+=pool[(i+Math.floor(route.length/10))%pool.length];
- return route.slice(0,count-end.length)+end;
+const chapters=[
+ {id:"awakening",name:"The Awakening",mechanic:"Precision dodging",boss:"The Sentinel",color:"#72dfff",rewardKind:"skin",rewardId:85,attacks:["PGWVS","XPRHZ","BVGXP"]},
+ {id:"lockdown",name:"The Lockdown",mechanic:"Consecutive closing gates and lasers",boss:"The Executioner",color:"#ff9f93",rewardKind:"skin",rewardId:86,attacks:["HAHXGH","GHAHXA","XAHGHH"]},
+ {id:"pursuit",name:"The Pursuit",mechanic:"Tracking projectiles lock before impact",boss:"The Hunter",color:"#ffc17c",rewardKind:"trail",rewardId:55,attacks:["TTTTTKTTTTTGTTTT","TTTTTVTTTTTHTTTT","TTTTTJTTTTTXTTTT"]},
+ {id:"gravity",name:"Gravity Shift",mechanic:"Alternating gravity fields",boss:"The Singularity",color:GRAVITY_COLOR,rewardKind:"trail",rewardId:54,attacks:["OGUHX","WOHGP","UGOXH"]},
+ {id:"final",name:"Final Ascension",mechanic:"Gravity, gates and tracking combined",boss:"The Overlord",color:"#f6d78b",rewardKind:"skin",rewardId:87,attacks:["OHXTV","AGHTK","XUHTVX"]}
+];
+const chapterReward=(kind,id)=>chapters.find((c)=>c.rewardKind===kind&&c.rewardId===id);
+function chapterRewardHint(kind,id){const i=chapters.indexOf(chapterReward(kind,id));return i<0?"": "Defeat "+chapters[i].boss+" · Level "+(i+1)*15;}
+function starMarkup(n){return '<span class="campaignStars" aria-label="'+n+' of 3 stars">'+ "★".repeat(n)+"☆".repeat(3-n)+'</span>';}
+function campaignStarTotal(){return profile.levelStars.reduce((sum,n)=>sum+n,0);}
+function restoreCampaign(p,v){
+ p.levelStars=Array.from({length:75},(_,i)=>i<p.clearedLevels?Math.max(1,boundedInt(v?.levelStars?.[i],3)):0);
+ // Earlier preview used gravity/lockdown/pursuit in slots 2/3/4. Keep earned
+ // cosmetics without falsely awarding completion of a newly placed boss.
+ const priorOrder=["awakening","gravity","lockdown","pursuit","final"];
+ p.campaignOrder=2;
+ p.legacyBossRewards=priorOrder.filter((id,i)=>p.clearedLevels>=(i+1)*15&&
+  (v?.campaignOrder===2?Array.isArray(v.legacyBossRewards)&&v.legacyBossRewards.includes(id):v?.bossCleared?.[i]===true));
+ p.bossCleared=Array.from({length:5},(_,i)=>p.clearedLevels>=(i+1)*15&&v?.bossCleared?.[i]===true&&
+  (v?.campaignOrder===2||priorOrder[i]===chapters[i].id));
+ for(let i=0;i<chapters.length;i++){
+  const c=chapters[i],list=c.rewardKind==="skin"?p.owned:p.ownedTrails;
+  if(p.bossCleared[i]||p.legacyBossRewards.includes(c.id)){if(!list.includes(c.rewardId))list.push(c.rewardId);}
+  else {const ix=list.indexOf(c.rewardId);if(ix>=0)list.splice(ix,1);}
+ }
+ if(!p.owned.includes(p.skin))p.skin=0;if(!p.ownedTrails.includes(p.trail))p.trail=1;
 }
-expertNames.forEach((name,i)=>campaign.push([name,1550+i*60,expertRoute(i)]));
-const levels=campaign.map(([name,reward,route],i)=>({
- name,reward,
- speed:i<25?280+5*i:i<50?402+38*(i-25)/24:440+.6*(i-49),
- interval:i<25?.84-.009*i:i<50?.620-.065*(i-25)/24:.555-.0028*(i-49),
- route:[...route.replace(/\|/g,"")].map(c=>routeCodes[c])
-}));
+// Minimum unboosted score, measured by bonus-free full traversal at 390×844.
+// Campaign base score is fixed to this table so screen size, delays and powers cannot inflate mastery.
+const CAMPAIGN_BASE_SCORES=[269,285,268,285,262,268,265,259,270,274,291,301,274,287,545,431,403,411,407,436,395,421,401,386,444,412,409,396,388,654,564,587,566,577,591,589,594,583,602,616,670,716,666,669,1143,354,308,362,321,359,335,411,363,334,356,330,315,318,317,505,468,455,423,484,462,431,469,468,439,436,430,467,410,432,663];
+const levels=campaign.map(([name,reward,route,world,stage],i)=>{
+ const rule=campaignRules[stage],chapter=Math.floor(i/15),boss=(i+1)%15===0,kind=chapters[chapter].id,lockdown=kind==="lockdown"||kind==="final",pursuit=kind==="pursuit"||kind==="final",acts=route.split("|").map(a=>[...a].map(c=>routeCodes[c]));
+ // Chapter-specific encounters augment, rather than replace, the authored routes.
+ for(let j=0;j<3;j++){
+  // Mandatory crossings interrupt each act, including the first level.
+  const a=acts[j],section=[];
+  for(let k=0;k<a.length;k++){
+   section.push(a[k]);
+   if(k%3===1) section.push(lockdown?"closingGate":(j+k+i)%3===0?"trigate":"wall");
+   if(kind==="pursuit"){
+    // One tracking lock after every authored encounter; extra locks grow
+    // from alternating pairs to back-to-back tracking volleys late in the chapter.
+    section.push("triangle");
+    if(i>=40||(i>=35?k%2===0:k%3===0))section.push("triangle");
+   }else if(pursuit&&k%3===0)section.push("triangle");
+  }
+  acts[j]=section;
+  if(lockdown)acts[j].splice(Math.floor(section.length/2),0,"closingGate","laserSweep","closingGate",...(kind==="lockdown"?["sweepgate","closingGate"]:[]));
+ }
+
+ const bossStart=acts.flat().length;
+ if(boss)acts[2].push(...chapters[chapter].attacks.flatMap(a=>[...a].map(c=>routeCodes[c])));
+ return {name,reward,world,stage,rule,acts,route:acts.flat(),chapter,kind,lockdown,pursuit,boss,bossStart,coinGoal:Math.max(36,Math.ceil((acts.flat().length-1)*(kind==="pursuit"&&i>=40?(boss?2.34:2.8):[3.6,3.4,3.0,3.6,3.25][chapter]))),baseline:CAMPAIGN_BASE_SCORES[i], 
+  speed:346+i*1.53,interval:.72-i*.0028,
+  gapScale:Math.max(.72,1-i*.0032)*rule.gap,motion:rule.motion+i*.0025};
+});
+function campaignAct(l,wave){return wave<l.acts[0].length?0:wave<l.acts[0].length+l.acts[1].length?1:2;}
+function campaignInterval(l,wave){return l.rule.rhythm[wave%l.rule.rhythm.length];}
 let levelRun=null;
 let celebration=null;
 const FINISH_ANIMATION_SECONDS=1.4;
@@ -1314,7 +1499,7 @@ function equipTrail(i,quotedDay=currentChallengeDay()){
  if(buying){
   if(quotedDay!==currentChallengeDay())return false;
   cost=cosmeticPrice("trail",i,quotedDay);
-  if(profile.coins<cost)return false;
+  if(!Number.isSafeInteger(cost)||cost<0||profile.coins<cost)return false;
  }
  if(!commitProfileTransaction(()=>{if(buying){profile.coins-=cost;profile.ownedTrails.push(i);}profile.trail=i;}))return false;
  if(buying)queueUnlock("trail",i,"PURCHASE COMPLETE");return true;
@@ -1339,6 +1524,7 @@ const atFinish=()=>!!levelRun&&levelRun.cleared===levels[levelRun.index].route.l
 // Random pickups cannot stack Rush and Magnet; stored magnets are a paid-coin perk.
 function canActivate(kind,source="pickup"){
  if(state!=="playing"||!Object.hasOwn(powerCatalog,kind)||atFinish()||(levelRun&&kind==="boost"))return false;
+ if(levelRun&&levelRun.bossIntro!==null&&["shield","rush"].includes(kind))return false;
  if(kind==="doubleCoins")return doubleCoins<=0;
  if(kind==="doubleScore")return doubleScore<=0;
  if(jet)return false;
@@ -1499,7 +1685,7 @@ function rewindUnfinishedWaves(){
  obstacles=[];sparks=[];loot=[];popups=[];particles=[];
 }
 function bankCoin(d,save=true){
- const amount=doubleCoins>0?2:1;runCoins+=amount;profile.total+=amount;profile.coins+=amount;grantXP(amount);challengeEvent("coins",amount,false);if(save)saveProfile();
+ const amount=doubleCoins>0?2:1;if(levelRun&&coinRush<=0)levelRun.physicalCoins++;runCoins+=amount;profile.total+=amount;profile.coins+=amount;grantXP(amount);challengeEvent("coins",amount,false);if(save)saveProfile();
  addParticles(d.x*W,d.y,"#ffda52",4);launchCoinVisual(d,amount);if(save)renderRunWallet();playCue("coin");
 }
 function tickMagnet(dt){
@@ -1537,6 +1723,7 @@ function fillCoinRush(){
 function collectDrop(d,source="pickup"){
  if(d.kind==="coin"){bankCoin(d);return true}
  if(!canActivate(d.kind,source))return false;
+ if(levelRun&&source==="stock")levelRun.usedStock=true;
  if(d.kind==="doubleCoins"){
   doubleCoins=powerValue("doubleCoins");popups.push({text:"2× COINS "+doubleCoins+"s",x:W/2,y:player.y-55,life:1});
  }else if(d.kind==="doubleScore"){
@@ -1609,7 +1796,7 @@ function tickJet(dt){
 function tickCoinRush(dt,speed){
  const step=Math.min(dt,coinRush);
  const flowSpeed=Math.min(330,speed);
- metres+=speed*step/20;elapsed+=step;score+=step*10*scoreFactor();
+ metres+=speed*step/20;elapsed+=step;if(!levelRun)score+=step*10*scoreFactor();
  // Spawn by travelled pixels, so spacing remains constant at any game speed.
  advanceCoinFlow(step,flowSpeed);
  rushRowY+=flowSpeed*step;
@@ -1630,8 +1817,8 @@ function tickLoot(dt,speed){
  metres+=speed*dt/20;
  tickMagnet(dt);burst=Math.max(0,burst-dt);
  nextTrail-=dt;nextSingle-=dt;rareAt-=dt;
- if(nextTrail<=0)addTrail();
- if(nextSingle<=0)addSingleCoin();
+ if(!levelRun&&nextTrail<=0)addTrail();
+ if(!levelRun&&nextSingle<=0)addSingleCoin();
  if(rareAt<=0){
   const kind=rarePowerKind(Math.random());
   const candidates=Array.from({length:5},()=>.28+.44*Math.random());
@@ -1717,9 +1904,49 @@ function drawWarp(){
  ctx.fillStyle="#9dfaff";ctx.fillRect(W*.28,H*.31,W*.44*t,4);
  ctx.restore();
 }
+
+function drawCollectionAvatar(c,shape,color,variant){
+ const dark="#142036",light="#f0faff",accent=["#d8f5ff","#ffe6b7","#c4c4ff"][variant];
+ const circle=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
+ const oval=(x,y,rx,ry,rot,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,rx,ry,rot,0,Math.PI*2);c.fill()};
+ const poly=(p,f)=>{c.fillStyle=f;c.beginPath();c.moveTo(...p[0]);for(const a of p.slice(1))c.lineTo(...a);c.closePath();c.fill()};
+ const line=(p,f,w=1.3)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap="round";c.beginPath();c.moveTo(...p[0]);for(const a of p.slice(1))c.lineTo(...a);c.stroke()};
+ const eyes=(y=-1)=>{for(const x of [-3,3]){circle(x,y,1.65,dark);circle(x-.35,y-.6,.55,light)}};
+ c.shadowColor=color;c.shadowBlur=13;
+ switch(shape){
+ case "planet": oval(0,1,11,4,-.45,accent);circle(0,0,8.3,color);c.shadowBlur=0;oval(-2,-3,4,2,-.45,accent);line([[-10,5],[-5,3],[5,-1],[10,-5]],light,1.35);break;
+ case "comet":poly([[-9,10],[-6,0],[0,-10],[9,-7],[10,1],[3,7]],color);c.shadowBlur=0;circle(3,-3,6,accent);circle(4,-4,3.5,light);line([[-8,9],[-1,3]],light,1.8);break;
+ case "shuttle":poly([[0,-11],[4,-4],[10,6],[4,5],[0,10],[-4,5],[-10,6],[-4,-4]],color);c.shadowBlur=0;poly([[0,-9],[3,0],[0,4],[-3,0]],light);poly([[-2,5],[2,5],[0,10]],accent);break;
+ case "satellite":poly([[-11,-5],[-4,-5],[-4,4],[-11,4]],color);poly([[4,-5],[11,-5],[11,4],[4,4]],color);circle(0,0,5,accent);c.shadowBlur=0;for(const x of [-8,8])line([[x,-4],[x,3]],dark);line([[0,-5],[0,-10],[5,-8]],light);break;
+ case "moon":circle(0,0,10,color);c.shadowBlur=0;for(const [x,y,r] of [[-4,-3,2.8],[4,3,3],[1,-6,1.7],[-5,5,1.4]])circle(x,y,r,accent);break;
+ case "star":poly(Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?4.6:11;return [Math.cos(a)*r,Math.sin(a)*r]}),color);c.shadowBlur=0;circle(0,0,3.5,accent);break;
+ case "octopus":oval(0,-3,9,7,0,color);for(const x of [-7,-3,3,7])oval(x,5,2,5,x*.07,color);c.shadowBlur=0;eyes(-3);circle(0,0,1,accent);break;
+ case "owl":poly([[-10,-10],[-3,-6],[3,-6],[10,-10],[9,5],[0,10],[-9,5]],color);c.shadowBlur=0;for(const x of [-4,4])circle(x,-1,3.7,accent);eyes(-1);poly([[-2,2],[2,2],[0,5]],"#ffcf79");break;
+ case "fish":poly([[-9,0],[-11,-8],[-2,-4],[4,-8],[9,-4],[10,2],[5,8],[-2,4],[-11,8]],color);c.shadowBlur=0;oval(1,1,5,4,0,accent);circle(6,-2,1.8,dark);break;
+ case "butterfly":for(const d of [-1,1]){oval(d*5,-4,5,7,d*.45,color);oval(d*5,5,4,5,-d*.55,accent)}c.shadowBlur=0;oval(0,0,1.8,9,0,dark);break;
+ case "bee":for(const d of [-1,1])oval(d*7,-3,4,5,d*.45,accent);oval(0,1,6.5,9,0,color);c.shadowBlur=0;line([[-5,0],[5,0]],dark,2.3);line([[-4,5],[4,5]],dark,2.3);eyes(-4);break;
+ case "bunny":oval(-4,-6,2.8,6,-.23,color);oval(4,-6,2.8,6,.23,color);circle(0,3,8,color);c.shadowBlur=0;eyes(2);circle(0,5,1.5,accent);break;
+ case "dice":poly([[-8,-8],[7,-9],[10,-4],[8,8],[-7,10],[-10,5]],color);c.shadowBlur=0;for(const [x,y] of (variant===0?[[-4,-4],[0,0],[4,4]]:variant===1?[[-4,-4],[4,-4],[-4,4],[4,4],[0,0]]:[[-4,-5],[4,-5],[-4,0],[4,0],[-4,5],[4,5]]))circle(x,y,1.4,dark);break;
+ case "controller":poly([[-9,-5],[9,-5],[11,4],[7,8],[3,4],[-3,4],[-7,8],[-11,4]],color);c.shadowBlur=0;line([[-7,0],[-1,0]],dark,2);line([[-4,-3],[-4,3]],dark,2);for(const [x,y] of [[4,-2],[7,1],[4,4]])circle(x,y,1.2,accent);break;
+ case "crown":poly([[-10,-7],[-5,-2],[0,-10],[5,-2],[10,-7],[8,7],[-8,7]],color);c.shadowBlur=0;line([[-7,4],[7,4]],accent,2);circle(0,0,2.5,light);break;
+ case "gem":poly([[0,-11],[8,-6],[10,2],[0,11],[-10,2],[-8,-6]],color);c.shadowBlur=0;poly([[0,-11],[0,2],[-10,2],[-8,-6]],accent);poly([[0,2],[10,2],[0,11]],dark);break;
+ case "ball":circle(0,0,10,variant===0?"#263043":color);c.shadowBlur=0;if(variant===0){circle(-1,-1,5.3,light);c.fillStyle=dark;c.font="bold 8px Arial";c.textAlign="center";c.fillText("8",-1,1.8)}else if(variant===1){for(const [x,y] of [[-3,-4],[2,-4],[0,1]])circle(x,y,1.5,dark)}else{oval(0,-1,9,3,-.7,accent);circle(-3,-4,2,light)}break;
+ case "helmet":circle(0,0,10,color);c.shadowBlur=0;oval(0,-2,8,5,0,dark);line([[-5,-4],[3,-4]],accent,1.5);line([[-6,5],[6,5]],light,1.5);break;
+ case "eye":oval(0,0,11,7,0,color);c.shadowBlur=0;circle(0,0,5.5,accent);circle(0,0,3,dark);circle(-1,-1,1.1,light);break;
+ case "core":poly(Array.from({length:6},(_,i)=>[11*Math.cos(i*Math.PI/3),11*Math.sin(i*Math.PI/3)]),color);c.shadowBlur=0;circle(0,0,7,dark);circle(0,0,4.5,accent);circle(0,0,2.5,light);break;
+ }
+}
+
 function drawAvatar(c,x,y,i,scale=1){
  const [, ,color,shape]=catalog[i];
  c.save();c.translate(x,y);c.scale(scale,scale);
+ if(shape.startsWith("chapter:")){
+  const n=shape==="chapter:sentinel"?6:shape==="chapter:executioner"?4:8,t=settings.reducedMotion?0:(state==="playing"?elapsed:previewTime);
+  c.shadowColor=color;c.shadowBlur=16;c.strokeStyle=color;c.fillStyle="#17293e";c.lineWidth=1.6;
+  c.beginPath();for(let j=0;j<n;j++){const a=j*2*Math.PI/n+t*.7,r=j%2===0?11:7;c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fill();c.stroke();
+  c.rotate(-t*.9);c.strokeStyle="#fff3d7";c.beginPath();c.ellipse(0,0,7,3,.5,0,Math.PI*2);c.stroke();c.fillStyle=color;c.beginPath();c.arc(0,0,3,0,Math.PI*2);c.fill();c.restore();return;
+ }
+ if(shape.startsWith("collection:")){drawCollectionAvatar(c,shape.slice(11),color,catalog[i][5]);c.restore();return;}
   if(["ghostblade","prism","vanguard","ascendant"].includes(shape)){
   const poly=(pts,fill)=>{c.fillStyle=fill;c.beginPath();c.moveTo(...pts[0]);for(const pt of pts.slice(1))c.lineTo(...pt);c.closePath();c.fill()};
   c.shadowColor=color;c.shadowBlur=18;
@@ -1887,7 +2114,20 @@ function upgradeMarkup(kind){
  const level=profile.upgrades[kind],spec=upgradeCatalog[kind],cost=spec.costs[level],maxed=level===spec.values.length-1,poor=profile.coins<cost;
  return '<div class="upgradeBlock"><div><span>Permanent upgrade · '+level+' / '+(spec.values.length-1)+'</span><strong>'+abilityText(kind,spec.values[level])+(maxed?"":" → "+abilityText(kind,spec.values[level+1]))+'</strong></div><progress aria-label="Permanent upgrade level" value="'+level+'" max="'+(spec.values.length-1)+'"></progress><button data-go="upgrade-'+kind+'-'+level+'" '+(maxed||poor?"disabled":"")+'>'+(maxed?"Fully upgraded":poor?"Need "+numberLabel(cost-profile.coins)+" more coins":"Upgrade · "+numberLabel(cost)+" coins")+'</button></div>';
 }
-let page="",selection=profile.skin,trailSelection=profile.trail,shopQuoteDay="";
+let page="",selection=profile.skin,trailSelection=profile.trail,shopQuoteDay="",skinFilter="All",trailFilter="All";
+
+function cosmeticFilterMarkup(kind){
+ const names=kind==="skin"?["All","New","Owned","Space","Creatures","Objects","Energy","Originals"]:["All","New","Owned","Originals"];
+ const selected=kind==="skin"?skinFilter:trailFilter;
+ return '<div class="cosmeticFilters" role="group" aria-label="Filter cosmetics">'+names.map(n=>'<button class="'+(n===selected?'current':'')+'" data-go="filter-'+n+'" aria-pressed="'+(n===selected)+'">'+n+'</button>').join("")+'</div>';
+}
+function cosmeticVisible(kind,i){
+ const f=kind==="skin"?skinFilter:trailFilter,old=kind==="skin"?25:15;
+ if(f==="All")return true;if(f==="New")return i>=old;if(f==="Originals")return i<old;
+ if(f==="Owned")return (kind==="skin"?profile.owned:profile.ownedTrails).includes(i);
+ return kind==="skin"&&catalog[i][4]===f;
+}
+
 function shopTabs(mode){
  return '<div class="shopTabs"><button class="'+(mode==="shop"?'current':'')+'" data-go="shop">Characters</button><button class="'+(mode==="trails"?'current':'')+'" data-go="trails">Trails</button><button class="'+(mode==="powers"?'current':'')+'" data-go="powers">Power-ups</button></div>';
 }
@@ -1933,17 +2173,17 @@ function showPanel(tab){
   shopQuoteDay=currentChallengeDay();
   const [name]=catalog[selection],cost=cosmeticPrice("skin",selection,shopQuoteDay),owned=profile.owned.includes(selection),exclusive=cost===null;
   const disabled=profile.skin===selection||(!owned&&(exclusive||profile.coins<cost));
-  const verb=owned?(profile.skin===selection?"Equipped":"Equip "+name):exclusive?"Achievement locked":disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins";
-  content+=shopTabs(tab)+shopOfferMarkup("skin",shopQuoteDay,profile.owned)+lockerPreviewMarkup(name,owned,profile.skin===selection)+dealMarkup("skin",selection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+verb+'</button>';
-  if(exclusive&&!owned){const a=achievements.find(a=>a.skin===selection);content+='<p class="lockedHint">'+a.description+' · '+Math.min(a.goal,a.progress(profile))+' / '+a.goal+'</p>';}
-  const tiles=catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected ':'')+(price===null&&!profile.owned.includes(i)?'locked':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+rarityMarkup("skin",i)+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':price===null?'Achievement':'◉ '+numberLabel(cosmeticPrice("skin",i,shopQuoteDay))+(cosmeticDeal("skin",shopQuoteDay).index===i?' · −15%':''))+'</small></button>');
-  content+='<div class="tiles">'+catalog.map((item,i)=>({price:item[1],tile:tiles[i]})).filter(item=>item.price!==null).sort((a,b)=>a.price-b.price).map(item=>item.tile).join("")+'</div><h3 class="sectionTitle">Achievement exclusives</h3><div class="tiles">'+tiles.filter((_,i)=>catalog[i][1]===null).join("")+'</div><button class="wide" data-go="achievements">VIEW ACHIEVEMENTS</button>';
+  const verb=owned?(profile.skin===selection?"Equipped":"Equip "+name):exclusive?"Reward locked":disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins";
+  content+=shopTabs(tab)+cosmeticFilterMarkup("skin")+shopOfferMarkup("skin",shopQuoteDay,profile.owned)+lockerPreviewMarkup(name,owned,profile.skin===selection)+dealMarkup("skin",selection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+verb+'</button>';
+  if(exclusive&&!owned){const a=achievements.find(a=>a.skin===selection);content+='<p class="lockedHint">'+(a?a.description+' · '+Math.min(a.goal,a.progress(profile))+' / '+a.goal:chapterRewardHint("skin",selection))+'</p>';}
+  const tiles=catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected ':'')+(price===null&&!profile.owned.includes(i)?'locked':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+rarityMarkup("skin",i)+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':price===null?(chapterReward("skin",i)?'Campaign reward':'Achievement'):'◉ '+numberLabel(cosmeticPrice("skin",i,shopQuoteDay))+(cosmeticDeal("skin",shopQuoteDay).index===i?' · −15%':''))+'</small></button>');
+  content+='<div class="tiles">'+catalog.map((item,i)=>({price:item[1],tile:tiles[i],i})).filter(item=>item.price!==null&&cosmeticVisible("skin",item.i)).sort((a,b)=>a.price-b.price).map(item=>item.tile).join("")+'</div>';const exclusives=tiles.filter((_,i)=>catalog[i][1]===null&&cosmeticVisible("skin",i));if(exclusives.length)content+='<h3 class="sectionTitle">Exclusive rewards</h3><div class="tiles">'+exclusives.join("")+'</div><button class="wide" data-go="achievements">VIEW ACHIEVEMENTS</button>';
  }else if(tab==="trails"){
   shopQuoteDay=currentChallengeDay();
   const [name]=trailCatalog[trailSelection],cost=cosmeticPrice("trail",trailSelection,shopQuoteDay),owned=profile.ownedTrails.includes(trailSelection);
-  const disabled=profile.trail===trailSelection||(!owned&&profile.coins<cost);
-  content+=shopTabs(tab)+shopOfferMarkup("trail",shopQuoteDay,profile.ownedTrails)+lockerPreviewMarkup(name,owned,profile.trail===trailSelection)+dealMarkup("trail",trailSelection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
-  content+='<div class="tiles">'+trailCatalog.map((item,i)=>({item,i})).sort((a,b)=>a.item[1]-b.item[1]).map(({item:[label,price,colors],i})=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+rarityMarkup("trail",i)+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':'◉ '+numberLabel(cosmeticPrice("trail",i,shopQuoteDay))+(cosmeticDeal("trail",shopQuoteDay).index===i?' · −15%':''))+'</small></button>').join("")+'</div>';
+  const disabled=profile.trail===trailSelection||(!owned&&(cost===null||profile.coins<cost));
+  content+=shopTabs(tab)+cosmeticFilterMarkup("trail")+shopOfferMarkup("trail",shopQuoteDay,profile.ownedTrails)+lockerPreviewMarkup(name,owned,profile.trail===trailSelection)+dealMarkup("trail",trailSelection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):cost===null?"Campaign locked":disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';if(cost===null&&!owned)content+='<p class="lockedHint">'+chapterRewardHint("trail",trailSelection)+'</p>';
+  content+='<div class="tiles">'+trailCatalog.map((item,i)=>({item,i})).filter(({i})=>cosmeticVisible("trail",i)).sort((a,b)=>(a.item[1]??Infinity)-(b.item[1]??Infinity)).map(({item:[label,price,colors],i})=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+rarityMarkup("trail",i)+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':price===null?'Campaign reward':'◉ '+numberLabel(cosmeticPrice("trail",i,shopQuoteDay))+(cosmeticDeal("trail",shopQuoteDay).index===i?' · −15%':''))+'</small></button>').join("")+'</div>';
  }else if(tab==="powers"){
   content+=shopTabs(tab)+'<p class="mini">Buy with earned coins and tap stored items while playing. Hyperdrive is Endless only. Other random pickups are free; Coin Rush is pickup-only.</p>';
   for(const [kind,item] of Object.entries(powerCatalog)){
@@ -1952,13 +2192,14 @@ function showPanel(tab){
    content+='<div class="powerCard" style="--ink:'+item.color+'"><div class="symbol">'+item.symbol+'</div><div><h3>'+item.name+'</h3><p>'+upgradedDescription(kind)+'</p><div class="stock">'+stock+' / '+MAX_STOCK+' stored</div></div><button data-go="power-'+kind+'" '+(full||poor?'disabled':'')+'>'+(full?'Inventory full':poor?'Need '+numberLabel(item.price-profile.coins)+' more coins':'Buy · '+item.price+' coins')+'</button>'+upgradeMarkup(kind)+'</div>';
   }
  }else if(tab==="levels"){
-  content+='<p class="mini">'+profile.clearedLevels+' / '+levels.length+' completed · Clear every wave to unlock the next level. A first clear earns the listed coins.</p><div class="levelList">';
+  content+='<p class="mini">'+profile.clearedLevels+' / '+levels.length+' completed · '+campaignStarTotal()+' / 225 stars. ★ Clear · ★★ coin goal · ★★★ coin goal and 400 skill points above the stage minimum.</p><div class="levelList">';
   content+=levels.map((l,i)=>{
    const done=i<profile.clearedLevels,open=levelUnlocked(i);
-   return '<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+l.name+'</strong><small>'+l.route.length+' waves · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
+   const c=chapters[l.chapter],header=i%15===0?'<div class="chapterHeader" style="--chapter:'+c.color+'"><strong>Chapter '+(l.chapter+1)+' · '+c.name+'</strong><small>'+c.mechanic+'</small><small>Boss: '+c.boss+' · Reward: '+(c.rewardKind==="skin"?catalog:trailCatalog)[c.rewardId][0]+'</small></div>':'';
+   return header+'<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+(l.boss?'BOSS · '+c.boss:l.name)+'</strong><small>'+starMarkup(profile.levelStars[i])+' · '+l.coinGoal+' coins · '+(l.baseline+400)+' score · '+campaignWorlds[l.world][0]+' · '+l.rule.name+' · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
   }).join("")+'</div><p class="mini">Hyperdrive is unavailable in levels: clear every wave yourself and cross the finish line.</p>';
  }else if(tab==="profile"){
-  content+=profileTabs(tab)+statsMarkup();
+  content+=profileTabs(tab)+(profile.bossCleared[4]?'<p class="campaignTitle">CELESTIAL SOVEREIGN</p>':'')+statsMarkup();
  }else if(tab==="achievements"){
   content+=profileTabs(tab)+achievementsMarkup();
  }else if(tab==="rewards"){
@@ -2004,6 +2245,7 @@ overlay.addEventListener("click",e=>{
  if(["shop","trails","tasks","powers","levels","profile","achievements","rewards","guide"].includes(action)){if(action==="shop")selection=profile.skin;if(action==="trails")trailSelection=profile.trail;showPanel(action);return}
  if(action.startsWith("level-")&&page==="levels"){startLevel(Number(action.slice(6)));return}
  if(action==="next-level"&&state==="complete"&&levelRun){startLevel(levelRun.index+1);return}
+ if(action.startsWith("filter-")&&["shop","trails"].includes(page)){const filter=action.slice(7),allowed=page==="shop"?["All","New","Owned","Space","Creatures","Objects","Energy","Originals"]:["All","New","Owned","Originals"];if(allowed.includes(filter)){if(page==="shop")skinFilter=filter;else trailFilter=filter;showPanel(page);}return;}
  if(action.startsWith("pick")&&page==="shop"){
   const i=Number(action.slice(4));if(catalog[i]){selection=i;showPanel("shop")}
  }
@@ -2042,7 +2284,7 @@ document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)refreshC
 function resetGame(levelIndex=null) {
   if(!ensureProfileReady()||(levelIndex!==null&&!levelUnlocked(levelIndex)))return false;
   flushPersonalBest();
-  levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0,finishY:null,finishCrossed:false};
+  levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0,finishY:null,finishCrossed:false,physicalCoins:0,usedStock:false,bossIntro:null,bossReward:"",stars:0,crossingSide:levelIndex%2?-1:1,lootIssued:new Set(),skillPoints:0,skillAwarded:new Set(),baseEarned:0};
   celebration=null;deathFx=null;pulseRings=[];powerFlashes=[];clearCoinFeedback();powerVisualTime=0;rewardPending=null;rewardOrigin=null;finishRewardVisual();hideNotice();musicOffset=0;overlay.classList.remove("impactReveal");
   levelRng=null;
   resetLoot();page="";runStartXP=profile.xp;runStartRank=playerRank(profile.xp).level;runFinalised=false;runUnlocks=[];runStreaks=0;runStarterReward=0;
@@ -2140,7 +2382,11 @@ function movementKey(key) {
 }
 
 window.addEventListener("keydown", e => {
-  if(e.key==="Escape"||e.key?.toLowerCase()==="p"){if(state==="paused")resumeGame();else if(state==="playing")pauseGame();return;}
+  if(e.key==="Escape"||e.key?.toLowerCase()==="p"){
+    // A held key emits repeated keydown events; only a fresh press toggles pause.
+    if(e.repeat)return;
+    if(state==="paused")resumeGame();else if(state==="playing")pauseGame();return;
+  }
   if (e.key === " " && state !== "playing" && (!page||page==="result") && e.target?.tagName !== "BUTTON") {
     e.preventDefault();
     if (!e.repeat) {if(page==="result")retryRun();else startGame();}
@@ -2162,6 +2408,19 @@ window.addEventListener("keyup", e => {
   pressedKeys.delete(e.code);
 });
 
+function campaignGravity(){
+ if(!levelRun)return 0;
+ const l=levels[levelRun.index];if(l.kind!=="gravity"&&l.kind!=="final")return 0;
+ // Smooth, bounded physical drift; the player always retains full control.
+ const strength=Math.min(W*.14, l.kind==="final"?55:39+(levelRun.index%15)*.65);
+ return Math.sin(elapsed*Math.PI/2.4)*strength;
+}
+function gravityOffsetAt(target){
+ return campaignGravity()*Math.min(1,Math.max(0,Math.min(target-PLAY_LEFT,PLAY_RIGHT-target)*W/(Math.min(W*.28,112))));
+}
+function gravityAdjustedTarget(target){
+ return clampPlayerX(target+gravityOffsetAt(target)/Math.max(W,1));
+}
 function updatePlayerMovement(dt) {
   if (activePointerId === null) {
     let left = false;
@@ -2175,12 +2434,13 @@ function updatePlayerMovement(dt) {
     );
   }
 
-  const delta = (player.targetXRatio - player.xRatio) * (1 - Math.exp(-20 * dt));
+  const gravity=gravityOffsetAt(player.targetXRatio);
+  const delta = (gravityAdjustedTarget(player.targetXRatio) - player.xRatio) * (1 - Math.exp(-20 * dt));
   const maxStep = MAX_MOVE_SPEED * dt / Math.max(W, 1);
   player.xRatio = clampPlayerX(
     player.xRatio + Math.max(-maxStep, Math.min(maxStep, delta))
   );
-  if(Math.abs(player.targetXRatio-player.xRatio)*W<.05)player.xRatio=player.targetXRatio;
+  if(!gravity&&Math.abs(player.targetXRatio-player.xRatio)*W<.05)player.xRatio=player.targetXRatio;
   player.y = H * 0.77;
 }
 
@@ -2203,6 +2463,13 @@ const randomHazardX = () => PLAY_LEFT + hazardRandom() * (PLAY_RIGHT - PLAY_LEFT
 
 function spawnTriangle(y = -35) {
   obstacles.push({ xRatio: randomHazardX(), y, size: 17, passed: false, type: "triangle", rotation: 0 });
+}
+
+// A single pursuer uses the same triangle collision geometry as campaign locks.
+function spawnProjectileLock(){
+ const progress=1-Math.exp(-spawnedWaves/48);
+ obstacles.push({xRatio:clampPlayerX(player.xRatio),y:-35,size:17,passed:false,
+  type:"triangle",rotation:0,pursuer:true,endlessPursuer:true,locked:false,lockAt:.43+.13*progress});
 }
 
 function spawnSpinner(y = -35, pairSide = null, inward = true) {
@@ -2289,7 +2556,7 @@ function spawnTrigate(){
  for(let i=0;i<3;i++)spawnShardWall(-35-i*gap,(i%2===0)===left?.10+.12*hazardRandom():.78+.12*hazardRandom());
  return gap*2+55;
 }
-// Endless-only hazards. One geometry definition drives both drawing and collision.
+// Shared Endless and campaign hazards. One geometry definition drives both drawing and collision.
 // Every formation reserves a stable escape route throughout its collision window.
 const SPECIAL_HAZARDS = {
  laserSweep:{name:"Laser Sweep",front:10,rear:10},
@@ -2305,7 +2572,7 @@ const isSpecialPattern = p => Object.hasOwn(SPECIAL_HAZARDS,p);
 const unit = n => Math.max(0,Math.min(1,n));
 function specialSafeX(o){
  const left=o.side<0;
- if(o.variant==="closingGate")return W*(left?.36:.64);
+ if(o.variant==="closingGate")return W*(o.gateLock!==undefined?o.gateLock:left?.36:.64);
  if(o.variant==="splittingShards")return W/2;
  if(o.variant==="crossfire")return W*corridorX(left?.02:.98);
  return W*corridorX(left?.92:.08);
@@ -2334,7 +2601,8 @@ function specialGeometry(o){
    rect(left?0:W-w,y-10,w,20,"laser");break;
   }
   case "closingGate":{
-   const center=specialSafeX(o),gap=Math.min(W*.61,Math.max(76,150-74*p));
+   const center=o.gateLock!==undefined?W*(o.gateStart+(o.gateLock-o.gateStart)*unit(p/.78)):specialSafeX(o),
+    gap=Math.min(W*.61,Math.max(o.gateLock!==undefined?48:60,(150-74*p)*(o.gapScale||1)));
    rect(0,y-14,center-gap/2,28,"gate");
    rect(center+gap/2,y-14,W-center-gap/2,28,"gate");break;
   }
@@ -2399,23 +2667,24 @@ function endlessSpawnClear(pattern){
  const active=obstacles.filter(o=>!o.passed);
  if(!active.length)return true;
  const special=isSpecialPattern(pattern);
- const demanding=special||HARD_PATTERNS.has(pattern)||active.some(o=>o.type==="special"||o.type==="wall"||o.groupDodge||o.pairSide);
+ const tracking=pattern==="projectileLock"||active.some(o=>o.endlessPursuer);
+ const demanding=special||HARD_PATTERNS.has(pattern)||active.some(o=>o.type==="special"||o.type==="wall"||o.groupDodge||o.pairSide||o.endlessPursuer);
  const front=-35+(special?SPECIAL_HAZARDS[pattern].front:35)+player.radius;
  const rear=Math.min(...active.map(o=>o.y-hazardRearExtent(o)-player.radius));
- const transfer=demanding?(W*(PLAY_RIGHT-PLAY_LEFT)/MAX_MOVE_SPEED+.30):.27;
+ const transfer=demanding?(W*(PLAY_RIGHT-PLAY_LEFT)/MAX_MOVE_SPEED+(tracking?.38:.30)):.27;
  return rear-front>=MAX_FALL_SPEED*transfer;
 }
 
-const PATTERNS = ["triangle","spinner","twister","wall","pair","mixed","switchback","sweepgate","minefield","zigzag","bladebank","cascade","gauntlet","trigate",...SPECIAL_PATTERNS];
-const HARD_PATTERNS = new Set(["wall","pair","mixed","switchback","sweepgate","minefield","bladebank","cascade","gauntlet","trigate",...SPECIAL_PATTERNS]);
+const PATTERNS = ["triangle","spinner","twister","wall","pair","mixed","switchback","sweepgate","minefield","zigzag","bladebank","cascade","gauntlet","trigate",...SPECIAL_PATTERNS,"projectileLock"];
+const HARD_PATTERNS = new Set(["wall","pair","mixed","switchback","sweepgate","minefield","bladebank","cascade","gauntlet","trigate",...SPECIAL_PATTERNS,"projectileLock"]);
 // A gentle opening gives new players room to learn. Every family remains
 // eligible, with pressure rising smoothly by waves survived, not by a timer.
 function patternWeights() {
   const progress = 1 - Math.exp(-spawnedWaves / 42);
   const openingProgress=1-Math.exp(-spawnedWaves/7);
-  const opening=[28,24,22,3,3,2,2,2,3,20,3,2,2,1,.4,.5,.5,.6,.3,.6,.4];
-  const early = [8,10,8,12,12,8,7,9,10,10,15,8,7,4,5,5,5,5,4,5,4];
-  const late  = [2,4,4,12,13,11,13,12,14,7,24,21,17,15,12,13,12,10,10,12,11];
+  const opening=[28,24,22,3,3,2,2,2,3,20,3,2,2,1,.4,.5,.5,.6,.3,.6,.4,1.4];
+  const early = [8,10,8,12,12,8,7,9,10,10,15,8,7,4,5,5,5,5,4,5,4,9];
+  const late  = [2,4,4,12,13,11,13,12,14,7,24,21,17,15,12,13,12,10,10,12,11,18];
   return PATTERNS.map((type,i) => {
     if (recoveryWaves > 0 && HARD_PATTERNS.has(type)) return 0;
     const openingWeight=opening[i]+(early[i]-opening[i])*openingProgress;
@@ -2467,7 +2736,7 @@ function difficultyProfile(waves = spawnedWaves) {
   if(levelRun){
     const l=levels[levelRun.index];
     const ramp=Math.min(1,waves/l.route.length);
-    return {speed:Math.min(MAX_FALL_SPEED,l.speed+45*ramp),interval:l.interval-.14*ramp};
+    return {speed:Math.min(MAX_FALL_SPEED,l.speed+26*ramp),interval:l.interval-.14*ramp};
   }
   const progress = 1 - Math.exp(-waves/14);
   const longRun = 1 - Math.exp(-waves/44);
@@ -2478,6 +2747,7 @@ function difficultyProfile(waves = spawnedWaves) {
 }
 
 function spawnPattern(pattern) {
+  if (pattern==="projectileLock"){spawnProjectileLock();return 0;}
   if (isSpecialPattern(pattern)) return spawnSpecial(pattern);
   // Extra pixels account for all rear rows so the next wave cannot overlap.
   if (pattern === "bladebank") {spawnBladebank();return 22;}
@@ -2502,20 +2772,71 @@ function spawnPattern(pattern) {
   return 0;
 }
 
+function campaignSpawnClear(pattern){
+ const active=obstacles.filter(o=>!o.passed);
+ if(!active.length)return true;
+ const special=isSpecialPattern(pattern),front=-35+(special?SPECIAL_HAZARDS[pattern].front:35)+player.radius;
+ const rear=Math.min(...active.map(o=>o.y-hazardRearExtent(o)-player.radius));
+ // Allow a full-width transfer plus reaction time; individual compounds retain their own spacing.
+ const transfer=W*(PLAY_RIGHT-PLAY_LEFT)/MAX_MOVE_SPEED+.17;
+ return rear-front>=MAX_FALL_SPEED*transfer;
+}
+function campaignLootForWave(l,wave,rows){
+ if(wave>=l.route.length-1||levelRun.lootIssued.has(wave))return;
+ levelRun.lootIssued.add(wave);
+ const last=rows.reduce((a,b)=>a.y<b.y?a:b);
+ let x=last.type==="wall"?wallGeometry(last).center/W:last.type==="special"?specialSafeX(last)/W:clampPlayerX(obstacleX(last)/W>.5?.22:.78);
+ // Five coins flow behind each encounter, with a separate orb on alternating waves.
+ x=clampPlayerX(x);for(let j=0;j<5;j++)loot.push({kind:"coin",x:clampPlayerX(x+(j-2)*.018),y:last.y-55-j*23,routeCoin:true});
+ if(wave%2===0||([8,25].includes(levelRun.index)&&wave%4===1)){const sx=clampPlayerX(x+(x>.5?-.10:.10));sparks.push({xRatio:sx,y:last.y-119,radius:7,pulse:0,routeSpark:true});}
+}
 function spawnObstacle() {
   if(levelRun){
     const l=levels[levelRun.index];
     if(levelRun.next>=l.route.length)return 0;
-    const wave=levelRun.next++;
+    const wave=levelRun.next;
+    if(l.boss&&wave===l.bossStart){
+     if(levelRun.cleared<l.bossStart||shield>0)return null;
+     if(levelRun.bossIntro===null){levelRun.bossIntro=elapsed;loot=loot.filter(d=>d.kind!=="shield"&&d.kind!=="rush");updateRunTools();playCue("finish");return null;}
+     if(elapsed-levelRun.bossIntro<1.5)return null;
+    }
+    if(!campaignSpawnClear(l.route[wave]))return null;
+    levelRun.next++;
     // Stable wave-specific layout; loot randomness cannot alter the route.
     levelRng=(Math.imul(levelRun.index+1,2654435761)^Math.imul(wave+1,1597334677))>>>0;
     const before=obstacles.length;
     const spacing=spawnPattern(l.route[wave]);
+    let gateSide=(wave+levelRun.index)%2?-1:1;
+    const bossAttack=l.boss&&wave>=l.bossStart;if(bossAttack)levelRun.bossStrikeAt=elapsed;
     levelRng=null;
     for(let i=before;i<obstacles.length;i++){
-      const o=obstacles[i];o.levelWave=wave;
-      if(o.type==="wall")o.gapScale=1-.12*(Math.min(24,levelRun.index)/24)-.035*(Math.max(0,levelRun.index-24)/25)-.10*(wave/Math.max(1,l.route.length-1));
+      const o=obstacles[i];o.levelWave=wave;o.masteryId=wave+":"+o.y;
+      const act=campaignAct(l,wave),pattern=l.route[wave],side=(wave+l.stage+l.world+act)%2===0?-1:1;
+      // Stage layouts change encounter side and motion, never the player's control speed.
+      if(o.type==="wall"){
+       o.gapScale=l.gapScale*(bossAttack?.82:1)*(1-.045*act);
+       if(bossAttack||pattern==="trigate")o.tightGate=true;
+       if(!o.sweep&&pattern==="wall"){
+        const pos=l.rule.layout==="edges"?.12:l.rule.layout==="mirror"?.24:.18;
+        o.gapPosition=gateSide<0?.10:.90;gateSide*=-1;
+       }
+      }
+      if(o.type==="special"){
+       o.side=side;o.gapScale=l.gapScale*(1-.035*act);
+       if(o.variant==="closingGate"&&(l.lockdown||bossAttack)){
+        o.gateLock=gateSide<0?.19:.81;gateSide*=-1;o.gateStart=1-o.gateLock;o.gapScale*=l.kind==="lockdown"?(bossAttack?.79:.93):(bossAttack?.85:1);
+       }
+      }
+      if(o.type==="spinner"){o.vx=Math.sign(o.vx)*SPINNER_SPEED*l.motion*(bossAttack?1.20:1);}
+      if(o.type==="twister"||o.type==="mine")o.rotationSpeed*=l.motion;
+      if(o.type==="zigzag"||o.sweep)o.campaignMotion=l.motion;
+      if(["triangle","twister"].includes(o.type)&&!o.groupDodge&&pattern!=="mixed"){
+       const range=l.rule.layout==="edges"?.20:l.rule.layout==="mirror"?.30:.38;
+       o.xRatio=corridorX(.5+side*range);o.size*=1+Math.min(.10,levelRun.index*.0014);
+       if(l.pursuit&&pattern==="triangle"){o.pursuer=true;o.xRatio=clampPlayerX(player.xRatio);o.locked=false;o.lockAt=l.kind==="pursuit"?(bossAttack?.63:.56):(bossAttack?.60:.53);}
+      }
     }
+    campaignLootForWave(l,wave,obstacles.slice(before));
     if(levelRun.next===l.route.length)levelRun.finishY=Math.min(...obstacles.slice(before).map(o=>o.y))-compoundSpacing();
     spawnedWaves=levelRun.next;
     return spacing;
@@ -2547,6 +2868,15 @@ function obstacleX(o) {
 
 function advanceObstacle(o, speed, dt) {
   o.y += speed * dt;
+  if(o.pursuer&&!o.locked){
+   // Follow the player only while far away; a visibly locked projectile is dodgeable.
+   // Endless locks earlier on short screens so the remaining approach is
+   // at least 0.38 seconds at the speed cap, plus the collision radius.
+   const nominal=player.y*(o.lockAt||.32);
+   const lockY=o.endlessPursuer?Math.min(nominal,player.y-MAX_FALL_SPEED*.38-o.size*HAZARD_RADIUS.triangle-player.radius):nominal;
+   if(o.y>=lockY)o.locked=true;
+   else o.xRatio=corridorX(o.xRatio+Math.max(-dt*1.15,Math.min(dt*1.15,player.xRatio-o.xRatio)));
+  }
   if (o.type === "spinner") {
     if (o.x === undefined) o.x = laneX(o.lane);
     if (o.vx === undefined) o.vx = Math.random() < 0.5 ? SPINNER_SPEED : -SPINNER_SPEED;
@@ -2558,10 +2888,10 @@ function advanceObstacle(o, speed, dt) {
   } else if (o.type === "twister"||o.type==="mine") {
     o.rotation = ((o.rotation || 0) + o.rotationSpeed * dt) % (2 * Math.PI);
   } else if(o.type==="wall"&&o.sweep){
-    o.phase=(o.phase+dt*1.55)%(Math.PI*2);
+    o.phase=(o.phase+dt*1.55*(o.campaignMotion||1))%(Math.PI*2);
     o.gapPosition=.5+.29*Math.sin(o.phase);
   } else if(o.type==="zigzag"){
-    o.phase=(o.phase+dt*2.15)%(Math.PI*2);
+    o.phase=(o.phase+dt*2.15*(o.campaignMotion||1))%(Math.PI*2);
     o.xRatio=corridorX(.5+.43*Math.sin(o.phase));
     o.rotation=.25*Math.cos(o.phase);
   }
@@ -2576,7 +2906,7 @@ function wallGapWidth() {
 function wallGeometry(o) {
   const left = W * PLAY_LEFT, right = W * PLAY_RIGHT;
   const span = right - left;
-  const gap = Math.min(span,Math.max(56,wallGapWidth()*(o.gapScale||1))+(o.sweep?10:0));
+  const gap = Math.min(span,Math.max(o.tightGate?48:56,wallGapWidth()*(o.gapScale||1))+(o.sweep?10:0));
   const center = left + gap / 2 + Math.max(0, span - gap) * o.gapPosition;
   const gapLeft = center - gap / 2, gapRight = center + gap / 2;
   const half = o.height / 2;
@@ -2661,6 +2991,17 @@ function completeLevel(){
  if(state!=="playing"||!levelRun||!levelRun.finishCrossed||levelRun.cleared!==levels[levelRun.index].route.length)return false;
  const i=levelRun.index,l=levels[i],first=i===profile.clearedLevels;
  if(first){profile.clearedLevels++;profile.coins+=l.reward;queueReward(l.reward);}
+ addCampaignBase(0,true);score=Math.round(score*1000)/1000;
+ const coinStar=levelRun.physicalCoins>=l.coinGoal,skillStar=levelRun.skillPoints>=400&&Math.floor(score)>=l.baseline+400;
+ const stars=1+Number(coinStar)+Number(coinStar&&skillStar);
+ levelRun.stars=stars;profile.levelStars[i]=Math.max(profile.levelStars[i],stars);
+ if(l.boss&&!profile.bossCleared[l.chapter]){
+  const c=chapters[l.chapter];profile.bossCleared[l.chapter]=true;
+  const collection=c.rewardKind==="skin"?profile.owned:profile.ownedTrails;
+  if(!collection.includes(c.rewardId)){collection.push(c.rewardId);
+  levelRun.bossReward=(c.rewardKind==="skin"?catalog:trailCatalog)[c.rewardId][0];
+  queueUnlock(c.rewardKind,c.rewardId,"CHAPTER REWARD");}
+ }
  profile.levelBest[i]=Math.max(profile.levelBest[i],Math.floor(score));challengeRunEnded(true);progressionRunEnded(true,first);recordRun();
  finishRunMilestones();state="celebrating";page="result";clearMovementInput();updateRunTools();syncGameAudio();playCue("finish");tactile("finish");
  celebration={time:0,index:i,first};
@@ -2679,7 +3020,7 @@ function showLevelResult(){
  if(state!=="celebrating"||!celebration)return false;
  const {index:i,first}=celebration,l=levels[i];
  state="complete";celebration=null;
- overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+resultCoinsMarkup()+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+nextRunGoalMarkup()+navMarkup()+'</div>';
+ overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+(l.boss?'<strong>'+chapters[l.chapter].boss+' defeated</strong><br>':'')+starMarkup(levelRun.stars)+'<br><small>'+levelRun.physicalCoins+' / '+l.coinGoal+' regular coins<br>'+levelRun.skillPoints+' / 400 skill points<br>Minimum '+l.baseline+' · Target '+(l.baseline+400)+'</small>'+(levelRun.bossReward?'<br><strong>Unlocked '+levelRun.bossReward+'</strong>':'')+(l.chapter===4&&l.boss?'<br>Title: Celestial Sovereign':'')+'<br>'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+resultCoinsMarkup()+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+nextRunGoalMarkup()+navMarkup()+'</div>';
  overlay.classList.remove("hidden");overlay.scrollTop=0;
  document.getElementById("restartButton").addEventListener("click",retryRun);renderResultCoin();presentReward();renderNotice();return true;
 }
@@ -2749,13 +3090,19 @@ function tickFeedback(dt){
   }
 }
 
+function addCampaignBase(dt=0,finish=false){
+ const l=levels[levelRun.index],n=l.route.length;
+ const floor=Math.floor(l.baseline*levelRun.cleared/n),cap=Math.floor(l.baseline*Math.min(n,levelRun.cleared+1)/n);
+ const target=finish?l.baseline:Math.max(floor,Math.min(cap,levelRun.baseEarned+dt*10));
+ const inc=Math.max(0,target-levelRun.baseEarned);score+=inc;levelRun.baseEarned+=inc;
+}
 function updateStep(dt) {
   if (state !== "playing") return;
 
   if(jet){updatePlayerMovement(dt);tickTrail(dt);tickJet(dt);tickMultipliers(dt);tickFeedback(dt);return}
   if(coinRush>0){updatePlayerMovement(dt);tickTrail(dt);tickCoinRush(dt,fallSpeed);tickMultipliers(dt);tickFeedback(dt);return}
   elapsed += dt;
-  score += dt * 10 * scoreFactor();
+  if(levelRun)addCampaignBase(dt);else score += dt * 10 * scoreFactor();
   updatePlayerMovement(dt);tickTrail(dt);
 
   const pace = difficultyProfile();
@@ -2769,11 +3116,11 @@ function updateStep(dt) {
     // Extra-wide desktop windows need more transfer time; iPhone cadence
     // remains unchanged. Spacing uses the actual available wall-centre travel.
     const wideScreenTransfer = (W*(PLAY_RIGHT-PLAY_LEFT)-wallGapWidth()) / MAX_MOVE_SPEED + .20;
-    spawnTimer = extraSpacing===null?.035:Math.max(difficultyProfile().interval,wideScreenTransfer) + (levelRun ? .12 : .06+Math.random()*.16) + extraSpacing / speed;
+    spawnTimer = extraSpacing===null?.035:Math.max(difficultyProfile().interval*(levelRun?campaignInterval(levels[levelRun.index],levelRun.next-1):1),wideScreenTransfer) + (levelRun ? .06 : .06+Math.random()*.16) + extraSpacing / speed;
   }
 
   sparkTimer -= dt;
-  if (sparkTimer <= 0) {
+  if (!levelRun&&sparkTimer <= 0) {
     spawnSpark();
     sparkTimer = 2.2 + Math.random() * 1.5;
   }
@@ -2816,6 +3163,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
   }
   if(levelRun){
     while(levelRun.cleared<levelRun.next&&!obstacles.some(o=>o.levelWave===levelRun.cleared&&!o.passed))levelRun.cleared++;
+    addCampaignBase();
     if(atFinish()){
       // No further pickups or boosts after all mandatory hazards are clear.
       if(levelRun.finishY===null)levelRun.finishY=-35;
@@ -2833,18 +3181,19 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
   if(jet){tickMultipliers(dt);return;}
   for (let i = sparks.length - 1; i >= 0; i--) {
     const s = sparks[i];
-    s.y += speed * 0.78 * dt;
+    s.y += speed * (s.routeSpark?1:.78) * dt;
     s.pulse += dt * 5;
 
-    const dx = Math.abs(laneX(s.lane) - playerX());
+    const sparkX=s.xRatio!==undefined?s.xRatio*W:laneX(s.lane);
+    const dx = Math.abs(sparkX - playerX());
     const dy = Math.abs(s.y - player.y);
 
     if (dx < 25 && dy < 25) {
-      const sparkPoints=50*scoreFactor();score += sparkPoints;addStat("sparks");grantXP(3);challengeEvent("sparks",1,false);saveProfile();
-      addParticles(laneX(s.lane), s.y, "#62eaff", 18);pulse(laneX(s.lane),s.y,"#62eaff",35);playCue("spark");
+      const sparkPoints=50*scoreFactor();score += sparkPoints;if(levelRun)levelRun.skillPoints+=50;addStat("sparks");grantXP(3);challengeEvent("sparks",1,false);saveProfile();
+      addParticles(sparkX, s.y, "#62eaff", 18);pulse(sparkX,s.y,"#62eaff",35);playCue("spark");
       popups.push({
         text: "SPARK +"+sparkPoints,
-        x: laneX(s.lane),
+        x: sparkX,
         y: player.y - 40,
         life: 1
       });
@@ -2861,7 +3210,40 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
 // The original black background stays fixed at every score and distance.
 function backgroundPaint(){return "#03060c";}
 
+
+function drawCampaignBackdrop(){
+ const l=levels[levelRun.index],[name,bg,accent,style]=campaignWorlds[l.world];
+ const gravityZone=l.kind==="gravity",ink=gravityZone?GRAVITY_COLOR:accent;
+ ctx.fillStyle=gravityZone?"#080f23":bg;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.globalAlpha=.105;ctx.lineWidth=1.1;
+ const offset=settings.reducedMotion?0:(elapsed*9+l.stage*32)%116;
+ for(let n=-1;n<Math.ceil(H/116)+1;n++){
+  const y=n*116+offset,shift=(l.stage%2?1:-1)*W*.08;
+  ctx.beginPath();
+  switch(style){
+   case "rails":ctx.moveTo(W*.10,y);ctx.lineTo(W*.10+shift,y+58);ctx.lineTo(W*.10,y+116);ctx.moveTo(W*.90,y);ctx.lineTo(W*.90-shift,y+58);ctx.lineTo(W*.90,y+116);break;
+   case "rings":ctx.ellipse(W/2,y,W*.37,23+l.stage*3,0,0,Math.PI*2);break;
+   case "crystals":ctx.moveTo(W*.14,y-18);ctx.lineTo(W*.32,y+15);ctx.lineTo(W*.12,y+40);ctx.moveTo(W*.86,y-18);ctx.lineTo(W*.68,y+15);ctx.lineTo(W*.88,y+40);break;
+   case "orbit":ctx.ellipse(W/2,y,W*.40,20,l.stage*.09,0,Math.PI*2);break;
+   case "sun":ctx.arc(W/2,y,36+l.stage*5,0,Math.PI*2);ctx.moveTo(W*.13,y);ctx.lineTo(W*.24,y);ctx.moveTo(W*.76,y);ctx.lineTo(W*.87,y);break;
+   case "ghost":ctx.moveTo(W*.07,y);ctx.bezierCurveTo(W*.36,y+15,W*.05,y+55,W*.23,y+91);ctx.moveTo(W*.93,y);ctx.bezierCurveTo(W*.64,y+15,W*.95,y+55,W*.77,y+91);break;
+   case "hex":for(const x of [W*.18,W*.82]){for(let k=0;k<6;k++){const a=k*Math.PI/3,lx=x+22*Math.cos(a),ly=y+22*Math.sin(a);k?ctx.lineTo(lx,ly):ctx.moveTo(lx,ly)}ctx.closePath()}break;
+   case "cross":ctx.moveTo(W*.07,y-22);ctx.lineTo(W*.26,y+22);ctx.moveTo(W*.07,y+22);ctx.lineTo(W*.26,y-22);ctx.moveTo(W*.74,y-22);ctx.lineTo(W*.93,y+22);ctx.moveTo(W*.74,y+22);ctx.lineTo(W*.93,y-22);break;
+   case "wave":ctx.moveTo(0,y);ctx.quadraticCurveTo(W*.25,y-36,W*.5,y);ctx.quadraticCurveTo(W*.75,y+36,W,y);break;
+   case "lattice":for(let k=1;k<5;k++){ctx.moveTo(W*k/5,y);ctx.lineTo(W*(k-1)/5,y+116);ctx.moveTo(W*k/5,y);ctx.lineTo(W*(k+1)/5,y+116)}break;
+   case "bars":ctx.rect(W*.04,y,25+l.stage*4,52);ctx.rect(W*.88,y,25+l.stage*4,52);break;
+   case "nebula":ctx.ellipse(W*.20,y,40,18,.7,0,Math.PI*2);ctx.ellipse(W*.80,y+42,40,18,-.7,0,Math.PI*2);break;
+   case "void":ctx.arc(W/2,y,40+l.stage*4,0,Math.PI*2);ctx.arc(W/2,y,55+l.stage*4,0,Math.PI*2);break;
+   case "crown":ctx.moveTo(W*.08,y+30);ctx.lineTo(W*.12,y);ctx.lineTo(W*.17,y+20);ctx.lineTo(W*.24,y-5);ctx.moveTo(W*.92,y+30);ctx.lineTo(W*.88,y);ctx.lineTo(W*.83,y+20);ctx.lineTo(W*.76,y-5);break;
+   case "apex":ctx.moveTo(W*.05,y+35);ctx.lineTo(W*.5,y-35);ctx.lineTo(W*.95,y+35);break;
+  }
+  ctx.stroke();
+ }
+ ctx.restore();
+}
+
 function drawBackground() {
+ if(levelRun){drawCampaignBackdrop();return;}
   ctx.fillStyle = backgroundPaint();
   ctx.fillRect(0, 0, W, H);
 
@@ -2896,7 +3278,9 @@ function drawBackground() {
 
 // Original neon hazards remain consistently visible on black.
 const DEFAULT_HAZARDS = { main:"#ff3656", twist:"#ff8745", edge:"#ffd2dc" };
-function hazardPalette(){return DEFAULT_HAZARDS;}
+const PROJECTILE_VISUAL={body:"#b9ff45",edge:"#e4ffaf"};
+const GRAVITY_HAZARDS={main:GRAVITY_COLOR,twist:"#88adff",edge:"#d0e0ff"};
+function hazardPalette(){return levelRun&&levels[levelRun.index].kind==="gravity"?GRAVITY_HAZARDS:DEFAULT_HAZARDS;}
 
 function drawPolygon(vertices, scale = 1) {
   ctx.beginPath();
@@ -3018,12 +3402,18 @@ function drawObstacle(o) {
     return;
   }
 
+  if(o.pursuer){
+   if(!o.locked){ctx.save();ctx.strokeStyle=PROJECTILE_VISUAL.body;ctx.setLineDash([4,7]);ctx.globalAlpha=.45;ctx.beginPath();ctx.moveTo(obstacleX(o),o.y);ctx.lineTo(obstacleX(o),player.y-20);ctx.stroke();ctx.restore();}
+   ctx.strokeStyle=o.locked?PROJECTILE_VISUAL.edge:PROJECTILE_VISUAL.body;ctx.lineWidth=o.locked?2:1.5;ctx.setLineDash(o.locked?[]:[4,3]);
+   ctx.beginPath();ctx.arc(obstacleX(o),o.y,o.size+8,0,Math.PI*2);ctx.stroke();
+   ctx.setLineDash([]);ctx.fillStyle=ctx.strokeStyle;ctx.font="bold 9px Arial";ctx.textAlign="center";if(o.y<player.y*.82)ctx.fillText(o.locked?"LOCKED":"TRACKING",obstacleX(o),o.y-24);
+  }
   ctx.translate(obstacleX(o), o.y);
   if (o.type !== "triangle") ctx.rotate(o.rotation || 0);
   const twister = o.type === "twister"||o.type==="mine"||o.type==="zigzag";
-  ctx.shadowColor = twister ? palette.twist : palette.main;
+  ctx.shadowColor = o.pursuer?PROJECTILE_VISUAL.body:twister ? palette.twist : palette.main;
   ctx.shadowBlur = o.type === "triangle" ? 18 : 24;
-  ctx.fillStyle = twister ? palette.twist : palette.main;
+  ctx.fillStyle = o.pursuer?PROJECTILE_VISUAL.body:twister ? palette.twist : palette.main;
   drawPolygon(HAZARD_SHAPES[o.type],o.size);
   if (o.type !== "triangle") {
     ctx.shadowBlur = 12;
@@ -3036,7 +3426,7 @@ function drawObstacle(o) {
 }
 
 function drawSpark(s) {
-  const x = laneX(s.lane);
+  const x = s.xRatio!==undefined?s.xRatio*W:laneX(s.lane);
   const pulse = Math.sin(s.pulse) * 2;
 
   ctx.save();
@@ -3059,6 +3449,26 @@ function strokeTrail(c,points,colors,scale=1,style=null){
   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
   c.globalAlpha=fade*.88;c.strokeStyle=color;c.lineWidth=(1+2.2*fade)*scale;
   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+ }
+
+ if(["stars","bubbles","rings","lightning","ribbon","chevrons","diamonds","dots","leaves","smoke","hearts","orbit","glitter"].includes(style)){
+  const stride=settings.reducedMotion?7:3;
+  for(let i=2;i<points.length;i+=stride){
+   const b=points[i],fade=Math.max(0,1-b.age/TRAIL_LIFE);if(fade<.06)continue;
+   const color=colors[i%colors.length],r=(1.8+2.4*fade)*scale,x=b.x+Math.sin(i*2.2)*5*scale,y=b.y;
+   c.globalAlpha=fade*.76;c.fillStyle=color;c.strokeStyle=color;c.lineWidth=Math.max(.75,scale);
+   c.beginPath();
+   if(style==="stars"||style==="glitter"){for(let k=0;k<8;k++){const a=k*Math.PI/4,q=k%2?r*.33:r;const px=x+Math.cos(a)*q,py=y+Math.sin(a)*q;k?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.fill();}
+   else if(style==="rings"||style==="bubbles"||style==="orbit"){c.ellipse(x,y,r*(style==="orbit"?1.8:1),r,style==="orbit"?.65:0,0,Math.PI*2);c.stroke();if(style==="bubbles"){c.beginPath();c.arc(x-r*.35,y-r*.35,r*.23,0,Math.PI*2);c.fill()}}
+   else if(style==="lightning"){c.moveTo(x-r,y-r);c.lineTo(x+r,y-r*.2);c.lineTo(x-r*.4,y+r*.2);c.lineTo(x+r,y+r);c.stroke()}
+   else if(style==="ribbon"){c.moveTo(x-r*2,y-r);c.quadraticCurveTo(x+r*2,y,x-r*2,y+r);c.stroke()}
+   else if(style==="chevrons"){c.moveTo(x-r,y-r);c.lineTo(x,y+r);c.lineTo(x+r,y-r);c.stroke()}
+   else if(style==="diamonds"){c.moveTo(x,y-r*1.4);c.lineTo(x+r,y);c.lineTo(x,y+r*1.4);c.lineTo(x-r,y);c.closePath();c.fill()}
+   else if(style==="dots"){c.fillRect(x-r,y-r,r*1.5,r*1.5)}
+   else if(style==="leaves"){c.ellipse(x,y,r*.65,r*1.7,i%2?.7:-.7,0,Math.PI*2);c.fill()}
+   else if(style==="smoke"){c.globalAlpha=fade*.22;c.arc(x,y,r*2,0,Math.PI*2);c.fill()}
+   else if(style==="hearts"){c.moveTo(x,y+r);c.bezierCurveTo(x-r*2,y-r*.4,x-r,y-r*2,x,y-r*.55);c.bezierCurveTo(x+r,y-r*2,x+r*2,y-r*.4,x,y+r);c.fill()}
+  }
  }
  // Premium tails use existing trail history, not unbounded particle objects.
  // Embers and snowflakes fade with age and stay close to the character's path.
@@ -3140,6 +3550,34 @@ function drawAura() {
   ctx.restore();
 }
 
+function drawChapterFX(){
+ if(!levelRun)return;
+ const l=levels[levelRun.index],c=chapters[l.chapter],gravity=campaignGravity();
+ if(gravity){
+  ctx.save();const side=gravity<0?0:W,gradient=ctx.createLinearGradient(side,0,side+(gravity<0?1:-1)*W*.35,0);
+  gradient.addColorStop(0,GRAVITY_COLOR+"60");gradient.addColorStop(1,GRAVITY_COLOR+"00");ctx.fillStyle=gradient;ctx.fillRect(gravity<0?0:W*.65,145,W*.35,H*.65);
+  ctx.globalAlpha=.85;ctx.fillStyle=GRAVITY_COLOR;ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("GRAVITY "+(gravity<0?"LEFT":"RIGHT"),W/2,164);ctx.restore();
+ }
+ if(l.lockdown&&obstacles.some(o=>o.gateLock!==undefined&&o.y>0&&!o.passed)){
+  ctx.save();ctx.strokeStyle="#ff9f93";ctx.lineWidth=2;ctx.strokeRect(2,151,W-4,H*.65);ctx.fillStyle="#ffbba8";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("LOCKDOWN",W/2,178);ctx.restore();
+ }
+ if(!l.boss||levelRun.bossIntro===null||levelRun.finishCrossed)return;
+ const t=elapsed-levelRun.bossIntro,progress=Math.max(0,Math.min(1,(levelRun.cleared-l.bossStart)/(l.route.length-l.bossStart)));
+ const x=W/2,y=Math.max(172,H*.23),r=32*(settings.reducedMotion?1:Math.min(1,t*2));
+ ctx.save();ctx.globalAlpha=.9*(progress>=1?.3:1);ctx.translate(x,y);ctx.strokeStyle=c.color;ctx.fillStyle="#111d2c";ctx.lineWidth=2;ctx.shadowColor=c.color;ctx.shadowBlur=12;
+ const spin=settings.reducedMotion?0:t*.6;
+ const polygon=pts=>{ctx.beginPath();pts.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();ctx.fill();ctx.stroke();};
+ if(l.chapter===0){ctx.rotate(spin);for(let j=0;j<4;j++){ctx.rotate(Math.PI/2);polygon([[0,-r],[r*.25,-r*.28],[0,-r*.08],[-r*.25,-r*.28]]);}}
+ else if(l.kind==="gravity"){for(let j=1;j<=3;j++){ctx.beginPath();ctx.ellipse(0,0,r*(.35+j*.20),r*(.22+j*.14),spin+j*Math.PI/3,0,Math.PI*2);ctx.stroke();}}
+ else if(l.kind==="lockdown"){polygon([[-r,-r*.35],[-r*.64,-r*.7],[r*.64,-r*.7],[r,-r*.35],[r,r*.35],[r*.64,r*.7],[-r*.64,r*.7],[-r,r*.35]]);for(const side of [-1,1]){ctx.fillStyle=c.color;ctx.fillRect(side*r*.7-3,-r*.32,6,r*.65);}}
+ else if(l.kind==="pursuit"){const aim=(playerX()-W/2)/W;polygon([[-r,0],[-r*.35,-r*.55],[r*.35,-r*.55],[r,0],[r*.35,r*.55],[-r*.35,r*.55]]);ctx.fillStyle=c.color;ctx.beginPath();ctx.ellipse(aim*r*.9,0,r*.22,r*.37,0,0,Math.PI*2);ctx.fill();}
+ else{ctx.rotate(spin);for(let j=0;j<8;j++){ctx.rotate(Math.PI/4);polygon([[0,-r],[r*.2,-r*.4],[0,-r*.15],[-r*.2,-r*.4]]);}ctx.beginPath();ctx.arc(0,0,r*.64,0,Math.PI*2);ctx.stroke();}
+ const flash=elapsed-(levelRun.bossStrikeAt??-100);if(!settings.reducedMotion&&flash<.32){ctx.save();ctx.globalAlpha=1-flash/.32;ctx.beginPath();ctx.arc(0,0,r+flash*72,0,Math.PI*2);ctx.stroke();ctx.restore();}
+ ctx.rotate(settings.reducedMotion?0:-t*.72);ctx.beginPath();ctx.arc(0,0,r*.47,0,Math.PI*2);ctx.stroke();ctx.fillStyle=c.color;ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.save();ctx.textAlign="center";ctx.font="bold 13px Arial";ctx.fillStyle=c.color;ctx.strokeStyle="#070d18";ctx.lineWidth=3;
+ const text=t<1.5?c.boss.toUpperCase()+" INCOMING":c.boss.toUpperCase()+" · PHASE "+Math.min(3,1+Math.floor(progress*3));
+ ctx.strokeText(text,x,y-45);ctx.fillText(text,x,y-45);if(t<2.6){ctx.font="10px Arial";ctx.fillText("SHIELD & RUSH DISABLED",x,y-31);}ctx.fillStyle="#26384c";ctx.fillRect(x-65,y+40,130,5);ctx.fillStyle=c.color;ctx.fillRect(x-65,y+40,130*(1-progress),5);ctx.restore();
+}
 function drawHUD() {
   ctx.save();
 
@@ -3188,8 +3626,9 @@ function drawHUD() {
     ctx.strokeText("BEST SCORE",W-22,57);ctx.fillText("BEST SCORE",W-22,57);
   }else{
     ctx.fillText("LEVEL "+(levelRun.index+1), W - 22, 42);
+    ctx.textAlign="left";ctx.fillStyle="#b6cbd8";ctx.fillText(levels[levelRun.index].name,18,114,W*.70);ctx.font="10px Arial";ctx.fillText(levelRun.physicalCoins+"/"+levels[levelRun.index].coinGoal+" COINS · "+levelRun.skillPoints+"/400 SKILL",18,129,W*.73);ctx.textAlign="right";
     const n=levels[levelRun.index].route.length;
-    ctx.fillText(levelRun.cleared+"/"+n+" WAVES",W-22,59);
+    ctx.fillText(levelRun.cleared+"/"+n+" WAVES",W-22,59);ctx.fillStyle="#e8ce91";ctx.fillText("★★★ "+(levels[levelRun.index].baseline+400),W-22,73);
     ctx.fillStyle="#213747";ctx.fillRect(W*.20,98,W*.60,4);
     ctx.fillStyle="#86eed6";ctx.fillRect(W*.20,98,W*.60*levelRun.cleared/n,4);
   }
@@ -3236,7 +3675,13 @@ function drawCelebration(){
   ctx.fillRect(x+Math.cos(angle)*r,y+Math.sin(angle)*r+40*t*t,3,7);
  }
  ctx.globalAlpha=Math.min(1,t*5);ctx.fillStyle="#d8f7ff";ctx.font="bold 30px Arial";ctx.textAlign="center";
- ctx.fillText("LEVEL CLEAR",W/2,H*.34);
+ ctx.fillText(levels[celebration.index].boss?"BOSS DEFEATED":"LEVEL CLEAR",W/2,H*.34);
+ if(levels[celebration.index].boss&&!settings.reducedMotion){
+  const color=chapters[levels[celebration.index].chapter].color,by=Math.max(172,H*.23);
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.globalAlpha=(1-t)*.8;ctx.beginPath();ctx.arc(W/2,by,24+100*p,0,Math.PI*2);ctx.stroke();
+  for(let j=0;j<18;j++){const a=j*2.39996,r=28+(55+j%4*13)*p;ctx.save();ctx.translate(W/2+Math.cos(a)*r,by+Math.sin(a)*r);ctx.rotate(a+t*4);ctx.fillStyle=color;ctx.fillRect(-3,-7,6,14);ctx.restore();}
+  ctx.globalAlpha=Math.min(1,t*5);
+ }
  ctx.font="bold 16px Arial";ctx.fillStyle="#ffd96b";
  ctx.fillText(celebration.first?"+"+levels[celebration.index].reward+" coins":"FINISH CROSSED",W/2,H*.40);
  ctx.restore();drawPlayer();
@@ -3248,7 +3693,7 @@ function draw() {
   const runVisible=state==="playing"||state==="paused";
   if (runVisible) {drawAura();if(jet)drawWarp();drawNeonTrail();drawPowerEffects()}
 
-  if(runVisible){drawLoot();drawFinishGate();}
+  if(runVisible){drawChapterFX();drawLoot();drawFinishGate();}
   for (const o of obstacles) if(o.y>-90&&o.y<H+hazardRearExtent(o)+40)drawObstacle(o);
   for (const s of sparks) drawSpark(s);
 

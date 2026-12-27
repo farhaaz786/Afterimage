@@ -154,7 +154,7 @@ test("hard waves force a recovery wave instead of an endless difficulty spike",(
 });
 test("seeded varied runs include every obstacle early and preserve later easy waves",()=>{
   const g=boot();g.setup();
-  const sequence=g.run("(()=>{let seed=2048;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};let seq=[];for(let i=0;i<100;i++){spawnObstacle();seq.push(recentPatterns[recentPatterns.length-1]);obstacles=[];}return seq.join(',');})()").split(",");
+  const sequence=g.run("(()=>{let seed=2048;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};let seq=[];for(let i=0;i<160;i++){spawnObstacle();seq.push(recentPatterns[recentPatterns.length-1]);obstacles=[];}return seq.join(',');})()").split(",");
   const hard=new Set(JSON.parse(g.run("JSON.stringify([...HARD_PATTERNS])")));
   assert.ok(new Set(sequence.slice(0,40)).size>=11);
   assert.equal(new Set(sequence).size,g.run("PATTERNS.length"));
