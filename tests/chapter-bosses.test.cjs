@@ -46,12 +46,15 @@ test('boss waits for prior waves, announces approach, spawns real attacks, and d
  const g=boot();g.run('profile.clearedLevels=14;startLevel(14);let l=levels[14];levelRun.next=l.bossStart;levelRun.cleared=l.bossStart-1');assert.equal(g.run('spawnObstacle()'),null);
  g.run('levelRun.cleared=l.bossStart');assert.equal(g.run('spawnObstacle()'),null);assert.equal(g.run('levelRun.bossIntro'),0);g.run('draw();elapsed=1.6');assert.notEqual(g.run('spawnObstacle()'),null);assert.ok(g.run('obstacles.length>0'));g.run('draw()');
 });
-test('reordered chapters retain original IDs, stronger lockdown and 18 dedicated Hunter boss locks',()=>{
+test('reordered chapters retain original IDs, stronger lockdown and 42 dedicated Hunter boss locks',()=>{
  const g=boot();
  assert.deepEqual(plain(g.run('chapters.map(c=>c.id)')),["awakening","lockdown","pursuit","gravity","final"]);
  assert.equal(g.run('levels.slice(15,30).every(l=>l.lockdown&&!l.pursuit&&l.acts.every(a=>a.filter(p=>p==="closingGate").length>=3))'),true);
- assert.equal(g.run('levels.slice(30,45).every(l=>l.pursuit&&!l.lockdown&&l.acts.every(a=>a.filter(p=>p==="triangle").length>=3))'),true);
- assert.equal(g.run('levels[44].route.slice(levels[44].bossStart).filter(p=>p==="triangle").length'),18);
+ assert.equal(g.run('levels.slice(30,45).every(l=>l.pursuit&&!l.lockdown&&l.acts.every(a=>a.filter(p=>p==="triangle").length>=8))'),true);
+ assert.equal(g.run('levels[44].route.slice(levels[44].bossStart).filter(p=>p==="triangle").length'),42);
+ assert.equal(g.run('levels[44].route.filter(p=>p==="triangle").length'),82);
+ assert.equal(g.run('chapters[2].attacks.every(a=>[...a].filter(p=>p==="T").length===14)'),true);
+ assert.equal(g.run('levels.slice(30,45).every(l=>l.route.slice(0,l.bossStart).filter(p=>p==="triangle").length>=28)'),true);
  g.run('profile.clearedLevels=74;startLevel(44);levelRun.next=levels[44].bossStart;levelRun.cleared=levelRun.next;levelRun.bossIntro=-2;spawnObstacle()');
  assert.ok(g.run('obstacles.some(o=>o.pursuer&&o.lockAt===.63)'));
  for(let i=0;i<75;i++){

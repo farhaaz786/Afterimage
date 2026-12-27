@@ -1,5 +1,5 @@
 // Nova Streak static web build. Each release is cached as one coherent bundle.
-const VERSION="nova-streak-launch-ba88a1489388816b";
+const VERSION="nova-streak-launch-b2561a575c41916e";
 const root=new URL(self.registration.scope);
 const core=["index.html","audio-assets.js","app-icon.png","app-icon-192.png","app-icon-512.png","manifest.webmanifest"];
 const urlFor=name=>new URL(name,root).href;
