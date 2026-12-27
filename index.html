@@ -247,7 +247,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
     <canvas id="homeAvatar" width="196" height="164" aria-hidden="true"></canvas>
     <h1 class="homeBrand">NOVA STREAK</h1>
     <div class="homeTag">WEAVE THROUGH THE GAPS</div>
-    <div class="modeButtons"><button id="startButton">ENDLESS<span>Beat your best</span></button><button class="secondary" data-go="levels">LEVELS<span>50 stages</span></button></div>
+    <div class="modeButtons"><button id="startButton">ENDLESS<span>Beat your best</span></button><button class="secondary" data-go="levels">LEVELS<span>75 stages</span></button></div>
     <div class="best" id="menuBest">ENDLESS BEST: 0</div><div id="friendChallenge" class="hidden"></div><div id="homeNav"></div>
   </div>
 </div>
@@ -946,8 +946,30 @@ function extendedRoute(i){
  return route.slice(0,count-end.length)+end;
 }
 extendedNames.forEach((name,i)=>campaign.push([name,650+i*35,extendedRoute(i)]));
+// Expert campaign: append levels 51–75 without changing any earlier route,
+// score record, unlock or saved ID. Harder sequences are longer and denser,
+// while the existing safe movement/spacing limits still apply.
+const expertNames=["Afterburn","Oblivion Gate","Gravity Shatter","Starfall","Hypernova","Celestial Fracture","Neutron Forge","Cosmic Tempest","Rift Sentinel","Astral Inferno","Eclipse Reactor","Eventide","Singularity Storm","Nebula Siege","Void Dominion","Prism Cataclysm","Lightbreaker","Cosmic Crucible","Final Horizon","Quasar Fury","Quantum Collapse","Infinity Gate","Starfire Citadel","Absolute Zero","Stellar Apex"];
+const expertOpenings=["XFCGBNDXMP","CFXGBXNDMP","FXBCGNDXMP","XGCFBNDMXP","CBXFGXNDMP"];
+const expertMiddle=[
+ ["XCFBGXNDMP","FCXGBXCDNP","XGCFXBDNMP","CFXBGXFDNP","XFCBGCXNDM"],
+ ["XCFXGBXFDN","FCXBGXCFND","XGCFXBCXDP","CFXGBCFXDN","XFCBXGCFND"],
+ ["XCFXGBCFXD","FCXBGXCFXD","XGCFXBCFXN","CFXGBCFXGD","XFCBXGCFXD"]
+];
+const expertFinales=["XCFXGBXCFXCFD","FCXBGXCFXGCFD","XGCFXBCFXCFXD","CFXGBCFXGXCFD","XFCBXGCFXCFXD"];
+function expertRoute(i){
+ const count=65+2*i;
+ const tier=Math.min(2,Math.floor(i/9)),pool=expertMiddle[tier];
+ const start=expertOpenings[i%expertOpenings.length],end=expertFinales[i%expertFinales.length];
+ let route=start;
+ while(route.length<count-end.length)route+=pool[(i+Math.floor(route.length/10))%pool.length];
+ return route.slice(0,count-end.length)+end;
+}
+expertNames.forEach((name,i)=>campaign.push([name,1550+i*60,expertRoute(i)]));
 const levels=campaign.map(([name,reward,route],i)=>({
- name,reward,speed:i<25?280+5*i:402+38*(i-25)/24,interval:i<25?.84-.009*i:.620-.065*(i-25)/24,
+ name,reward,
+ speed:i<25?280+5*i:i<50?402+38*(i-25)/24:440+.6*(i-49),
+ interval:i<25?.84-.009*i:i<50?.620-.065*(i-25)/24:.555-.0028*(i-49),
  route:[...route.replace(/\|/g,"")].map(c=>routeCodes[c])
 }));
 let levelRun=null;
