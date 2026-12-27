@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-G/ogXcHOA7Yf/0tf11ugaNGxHm2r7lkcN4BjOW5IcCU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Cnc7jVD9MNvaQxA0Jm1EtwgbfGfqVwB57Sw9mYA+ob8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
 <meta name="theme-color" content="#03060c">
@@ -93,6 +93,7 @@ button{cursor:pointer;border-radius:12px;letter-spacing:1px;font-size:14px}
 .nav button,.top button,.task button,.tile{padding:13px 10px;background:#0c1a2c;color:#dbf6ff;box-shadow:none;border:1px solid #244059;letter-spacing:0}
 .nav button{flex:1}.top button{padding:12px 20px}
 h2{font-size:28px;letter-spacing:1px;margin:18px auto}
+.cosmeticFilters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.cosmeticFilters button{padding:7px 10px;font-size:13px;background:#0c1a2c;border:1px solid #29465b;color:#b4d6e5;box-shadow:none}.cosmeticFilters .current{border-color:#70eaff;color:#70eaff}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{padding:5px 1px 11px;background:radial-gradient(ellipse at 50% 25%,#16283e,#07111e);font-size:13px}
 .tile canvas{width:62px;height:52px;margin:auto}.tile.selected{border-color:var(--ink);box-shadow:inset 0 0 14px #ffffff14}
@@ -811,7 +812,67 @@ const catalog = [
  ["Starship Rocket",7500,"#ffc664","rocket"],
  ["Ghostblade",null,"#a9faff","ghostblade"],["Apex Prism",null,"#fd9cff","prism"],["Vanguard",null,"#84ffd1","vanguard"],["Ascendant",null,"#ffe49a","ascendant"],
  ["Basketball",1600,"#ff963f","basketball"],["Football",2200,"#e8f5ff","football"],["UFO",6200,"#80fbd7","ufo"],
- ["Tennis Ball",1500,"#d7f85a","tennis"],["Baseball",1900,"#fff4e6","baseball"]
+ ["Tennis Ball",1500,"#d7f85a","tennis"],["Baseball",1900,"#fff4e6","baseball"],
+ ["Azure Planet",850,"#63c7ff","collection:planet","Space",0],
+ ["Crimson Planet",1800,"#ff746c","collection:planet","Space",1],
+ ["Sapphire Saturn",4200,"#a2a0ff","collection:planet","Space",2],
+ ["Lilac Comet",950,"#c39bff","collection:comet","Space",0],
+ ["Sunstreak Comet",2200,"#ffb85f","collection:comet","Space",1],
+ ["Glacier Comet",4700,"#a5f9ff","collection:comet","Space",2],
+ ["Scout Shuttle",2300,"#86dffc","collection:shuttle","Space",0],
+ ["Crimson Shuttle",3800,"#ff737a","collection:shuttle","Space",1],
+ ["Aurora Shuttle",6900,"#8decc5","collection:shuttle","Space",2],
+ ["Signal Scout",1700,"#f7da82","collection:satellite","Space",0],
+ ["Lunar Relay",2900,"#84b4ff","collection:satellite","Space",1],
+ ["Deep Space Probe",5600,"#c0e3ff","collection:satellite","Space",2],
+ ["Silver Moon",700,"#c6d7e7","collection:moon","Space",0],
+ ["Blood Moon",2100,"#ff806d","collection:moon","Space",1],
+ ["Obsidian Moon",4500,"#a4a0c2","collection:moon","Space",2],
+ ["Stardust",800,"#fff2a1","collection:star","Space",0],
+ ["Ruby Star",2400,"#ff789e","collection:star","Space",1],
+ ["Diamond Star",5500,"#aefaff","collection:star","Space",2],
+ ["Coral Octopus",1200,"#ff8caa","collection:octopus","Creatures",0],
+ ["Moon Jelly",2700,"#a4b3ff","collection:octopus","Creatures",1],
+ ["Abyss Jelly",5200,"#69e4d8","collection:octopus","Creatures",2],
+ ["Dusk Owl",1300,"#e6b088","collection:owl","Creatures",0],
+ ["Frost Owl",3000,"#b9e7ff","collection:owl","Creatures",1],
+ ["Astral Owl",5700,"#d8a2ff","collection:owl","Creatures",2],
+ ["Koi",1100,"#ff9c68","collection:fish","Creatures",0],
+ ["Neon Puffer",2550,"#aade6a","collection:fish","Creatures",1],
+ ["Ghost Fish",4800,"#a0e8ff","collection:fish","Creatures",2],
+ ["Monarch",1450,"#ffbd62","collection:butterfly","Creatures",0],
+ ["Silkwing",3100,"#f6b3ef","collection:butterfly","Creatures",1],
+ ["Nebula Butterfly",5900,"#9d8dff","collection:butterfly","Creatures",2],
+ ["Honey Bee",1050,"#ffda68","collection:bee","Creatures",0],
+ ["Jade Bee",2600,"#9ceaa5","collection:bee","Creatures",1],
+ ["Cyber Bee",4600,"#8bcaff","collection:bee","Creatures",2],
+ ["Snow Bunny",1400,"#e3efff","collection:bunny","Creatures",0],
+ ["Peach Bunny",2300,"#ffbbad","collection:bunny","Creatures",1],
+ ["Galaxy Bunny",5100,"#b49bff","collection:bunny","Creatures",2],
+ ["Ivory Dice",600,"#f7f2e7","collection:dice","Objects",0],
+ ["Ruby Dice",1750,"#ff7c8f","collection:dice","Objects",1],
+ ["Crystal Dice",3900,"#9de6ff","collection:dice","Objects",2],
+ ["Retro Pad",1550,"#bccbdf","collection:controller","Objects",0],
+ ["Arcade Pad",2900,"#f6a7ff","collection:controller","Objects",1],
+ ["Quantum Pad",5200,"#74dfee","collection:controller","Objects",2],
+ ["Silver Tiara",2000,"#c1d4ef","collection:crown","Objects",0],
+ ["Ruby Crown",3700,"#f18b9c","collection:crown","Objects",1],
+ ["Royal Diadem",7100,"#f4d380","collection:crown","Objects",2],
+ ["Emerald",900,"#58d7a7","collection:gem","Objects",0],
+ ["Amethyst",2050,"#c39cff","collection:gem","Objects",1],
+ ["Black Diamond",6800,"#9dacc8","collection:gem","Objects",2],
+ ["8 Ball",750,"#dbe1ef","collection:ball","Objects",0],
+ ["Bowling Ball",1700,"#8e8fe0","collection:ball","Objects",1],
+ ["Marble",3200,"#7ae4d7","collection:ball","Objects",2],
+ ["Pilot Helm",1900,"#b7d5e9","collection:helmet","Objects",0],
+ ["Pulse Helmet",3550,"#ffb46d","collection:helmet","Objects",1],
+ ["Astral Helmet",7200,"#c0a0ff","collection:helmet","Objects",2],
+ ["Watcher",1550,"#70def0","collection:eye","Energy",0],
+ ["Solar Eye",2850,"#fccc69","collection:eye","Energy",1],
+ ["Void Eye",6500,"#c9a4ff","collection:eye","Energy",2],
+ ["Fusion Core",2600,"#f8a36d","collection:core","Energy",0],
+ ["Cryo Core",4400,"#a5eaff","collection:core","Energy",1],
+ ["Singularity Core",7350,"#c49aff","collection:core","Energy",2]
 ];
 // Cosmetic-only trails, selected independently of the character.
 const trailCatalog=[
@@ -827,7 +888,46 @@ const trailCatalog=[
  ["Ice Comet",1800,["#e7fcff","#69cfff"]],["Rose Voltage",3200,["#ffb7df","#ff69aa","#bd91ff"]],
  ["Cosmic Gold",6500,["#fff3c3","#ffd46c","#f59b45"]],["Nova Crown",12000,["#f4fcff","#87edff","#9a9dff","#ffd976","#fff5e0"]],
  ["Fire Trail",15000,["#fff0ab","#ffbe52","#ff792f","#e34c39","#8e2936"],"fire"],
- ["Snow Trail",18000,["#f7ffff","#d9f7ff","#a2dcff","#7aabe9","#5f83b4"],"snow"]
+ ["Snow Trail",18000,["#f7ffff","#d9f7ff","#a2dcff","#7aabe9","#5f83b4"],"snow"],
+ ["Starlit Dust",1300,["#f5d985","#fff2c5"],"stars"],
+ ["Sapphire Stars",3700,["#7aaeff","#b7e8ff"],"stars"],
+ ["Galaxy Constellation",11200,["#bda0ff","#ffb5db"],"stars"],
+ ["Pearl Bubbles",900,["#b9e9ef","#f4ffff"],"bubbles"],
+ ["Coral Bubbles",2200,["#ffb1ca","#ffdaac"],"bubbles"],
+ ["Aurora Bubbles",6200,["#71e9cf","#bd9dff"],"bubbles"],
+ ["Cyan Ripples",1400,["#70eaff","#8ba9ff"],"rings"],
+ ["Ruby Ripples",3200,["#ff8d91","#ffc8a3"],"rings"],
+ ["Event Horizon",12600,["#b9a0ef","#6b6ca7"],"rings"],
+ ["Static Charge",1700,["#d6e9ff","#70a6ff"],"lightning"],
+ ["Amber Lightning",4200,["#ffcd70","#fff4ad"],"lightning"],
+ ["Thunderbolt",13800,["#8edcff","#c4a3ff"],"lightning"],
+ ["Silk Ribbon",1250,["#f0a8d7","#b892ed"],"ribbon"],
+ ["Ocean Ribbon",3100,["#64d8dc","#99c3ff"],"ribbon"],
+ ["Celestial Silk",10400,["#d0b4ff","#f9d9a5"],"ribbon"],
+ ["Jet Vector",1550,["#90c8ff","#e8f6ff"],"chevrons"],
+ ["Solar Vector",3500,["#ffae68","#fbd27e"],"chevrons"],
+ ["Hyper Vector",9400,["#ad9dff","#77e6e7"],"chevrons"],
+ ["Jade Shards",1800,["#7feab0","#dbffe5"],"diamonds"],
+ ["Ruby Shards",3800,["#ff8197","#ffd1d6"],"diamonds"],
+ ["Diamond Cascade",14400,["#bde7ff","#f5f8ff"],"diamonds"],
+ ["Pixel Dust",700,["#a2c6ee","#d7f1ff"],"dots"],
+ ["Candy Pixels",2100,["#fba9de","#a3e9e4"],"dots"],
+ ["Digital Matrix",5800,["#8cf3a4","#c7ffbb"],"dots"],
+ ["Mint Leaves",1000,["#91d9a3","#c1ec9a"],"leaves"],
+ ["Autumn Leaves",2850,["#eab571","#f78c72"],"leaves"],
+ ["Spirit Leaves",7400,["#a1e7d7","#c5c6f9"],"leaves"],
+ ["Silver Mist",1100,["#a7b7cc","#f0f7ff"],"smoke"],
+ ["Orchid Mist",4800,["#b092de","#e5b6ef"],"smoke"],
+ ["Dark Nebula",11500,["#7767b0","#c1a1f1"],"smoke"],
+ ["Rose Hearts",1500,["#f5a5be","#ffdddc"],"hearts"],
+ ["Lavender Hearts",3000,["#c3a5e9","#f1ceff"],"hearts"],
+ ["Heart of Nova",8100,["#ff95c7","#ffc5a8"],"hearts"],
+ ["Copper Orbit",2400,["#ebac80","#f9ddae"],"orbit"],
+ ["Lunar Orbit",5300,["#9cc4f6","#d5eaff"],"orbit"],
+ ["Supernova Orbit",14200,["#ffc779","#b9a5ff"],"orbit"],
+ ["Gold Glitter",2700,["#f4cf7a","#fff3ba"],"glitter"],
+ ["Fae Glitter",4950,["#c2b0f5","#f7cee8"],"glitter"],
+ ["Cosmic Glitter",13200,["#97ebee","#f9c6ff"],"glitter"]
 ];
 const rarityColors={Common:"#afc5d0",Rare:"#78bae8",Epic:"#bb9cee",Legendary:"#ffd280"};
 function cosmeticRarity(kind,i){
@@ -1717,9 +1817,43 @@ function drawWarp(){
  ctx.fillStyle="#9dfaff";ctx.fillRect(W*.28,H*.31,W*.44*t,4);
  ctx.restore();
 }
+
+function drawCollectionAvatar(c,shape,color,variant){
+ const dark="#142036",light="#f0faff",accent=["#d8f5ff","#ffe6b7","#c4c4ff"][variant];
+ const circle=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
+ const oval=(x,y,rx,ry,rot,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,rx,ry,rot,0,Math.PI*2);c.fill()};
+ const poly=(p,f)=>{c.fillStyle=f;c.beginPath();c.moveTo(...p[0]);for(const a of p.slice(1))c.lineTo(...a);c.closePath();c.fill()};
+ const line=(p,f,w=1.3)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap="round";c.beginPath();c.moveTo(...p[0]);for(const a of p.slice(1))c.lineTo(...a);c.stroke()};
+ const eyes=(y=-1)=>{for(const x of [-3,3]){circle(x,y,1.65,dark);circle(x-.35,y-.6,.55,light)}};
+ c.shadowColor=color;c.shadowBlur=13;
+ switch(shape){
+ case "planet": oval(0,1,11,4,-.45,accent);circle(0,0,8.3,color);c.shadowBlur=0;oval(-2,-3,4,2,-.45,accent);line([[-10,5],[-5,3],[5,-1],[10,-5]],light,1.35);break;
+ case "comet":poly([[-9,10],[-6,0],[0,-10],[9,-7],[10,1],[3,7]],color);c.shadowBlur=0;circle(3,-3,6,accent);circle(4,-4,3.5,light);line([[-8,9],[-1,3]],light,1.8);break;
+ case "shuttle":poly([[0,-11],[4,-4],[10,6],[4,5],[0,10],[-4,5],[-10,6],[-4,-4]],color);c.shadowBlur=0;poly([[0,-9],[3,0],[0,4],[-3,0]],light);poly([[-2,5],[2,5],[0,10]],accent);break;
+ case "satellite":poly([[-11,-5],[-4,-5],[-4,4],[-11,4]],color);poly([[4,-5],[11,-5],[11,4],[4,4]],color);circle(0,0,5,accent);c.shadowBlur=0;for(const x of [-8,8])line([[x,-4],[x,3]],dark);line([[0,-5],[0,-10],[5,-8]],light);break;
+ case "moon":circle(0,0,10,color);c.shadowBlur=0;for(const [x,y,r] of [[-4,-3,2.8],[4,3,3],[1,-6,1.7],[-5,5,1.4]])circle(x,y,r,accent);break;
+ case "star":poly(Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?4.6:11;return [Math.cos(a)*r,Math.sin(a)*r]}),color);c.shadowBlur=0;circle(0,0,3.5,accent);break;
+ case "octopus":oval(0,-3,9,7,0,color);for(const x of [-7,-3,3,7])oval(x,5,2,5,x*.07,color);c.shadowBlur=0;eyes(-3);circle(0,0,1,accent);break;
+ case "owl":poly([[-10,-10],[-3,-6],[3,-6],[10,-10],[9,5],[0,10],[-9,5]],color);c.shadowBlur=0;for(const x of [-4,4])circle(x,-1,3.7,accent);eyes(-1);poly([[-2,2],[2,2],[0,5]],"#ffcf79");break;
+ case "fish":poly([[-9,0],[-11,-8],[-2,-4],[4,-8],[9,-4],[10,2],[5,8],[-2,4],[-11,8]],color);c.shadowBlur=0;oval(1,1,5,4,0,accent);circle(6,-2,1.8,dark);break;
+ case "butterfly":for(const d of [-1,1]){oval(d*5,-4,5,7,d*.45,color);oval(d*5,5,4,5,-d*.55,accent)}c.shadowBlur=0;oval(0,0,1.8,9,0,dark);break;
+ case "bee":for(const d of [-1,1])oval(d*7,-3,4,5,d*.45,accent);oval(0,1,6.5,9,0,color);c.shadowBlur=0;line([[-5,0],[5,0]],dark,2.3);line([[-4,5],[4,5]],dark,2.3);eyes(-4);break;
+ case "bunny":oval(-4,-6,2.8,6,-.23,color);oval(4,-6,2.8,6,.23,color);circle(0,3,8,color);c.shadowBlur=0;eyes(2);circle(0,5,1.5,accent);break;
+ case "dice":poly([[-8,-8],[7,-9],[10,-4],[8,8],[-7,10],[-10,5]],color);c.shadowBlur=0;for(const [x,y] of (variant===0?[[-4,-4],[0,0],[4,4]]:variant===1?[[-4,-4],[4,-4],[-4,4],[4,4],[0,0]]:[[-4,-5],[4,-5],[-4,0],[4,0],[-4,5],[4,5]]))circle(x,y,1.4,dark);break;
+ case "controller":poly([[-9,-5],[9,-5],[11,4],[7,8],[3,4],[-3,4],[-7,8],[-11,4]],color);c.shadowBlur=0;line([[-7,0],[-1,0]],dark,2);line([[-4,-3],[-4,3]],dark,2);for(const [x,y] of [[4,-2],[7,1],[4,4]])circle(x,y,1.2,accent);break;
+ case "crown":poly([[-10,-7],[-5,-2],[0,-10],[5,-2],[10,-7],[8,7],[-8,7]],color);c.shadowBlur=0;line([[-7,4],[7,4]],accent,2);circle(0,0,2.5,light);break;
+ case "gem":poly([[0,-11],[8,-6],[10,2],[0,11],[-10,2],[-8,-6]],color);c.shadowBlur=0;poly([[0,-11],[0,2],[-10,2],[-8,-6]],accent);poly([[0,2],[10,2],[0,11]],dark);break;
+ case "ball":circle(0,0,10,variant===0?"#263043":color);c.shadowBlur=0;if(variant===0){circle(-1,-1,5.3,light);c.fillStyle=dark;c.font="bold 8px Arial";c.textAlign="center";c.fillText("8",-1,1.8)}else if(variant===1){for(const [x,y] of [[-3,-4],[2,-4],[0,1]])circle(x,y,1.5,dark)}else{oval(0,-1,9,3,-.7,accent);circle(-3,-4,2,light)}break;
+ case "helmet":circle(0,0,10,color);c.shadowBlur=0;oval(0,-2,8,5,0,dark);line([[-5,-4],[3,-4]],accent,1.5);line([[-6,5],[6,5]],light,1.5);break;
+ case "eye":oval(0,0,11,7,0,color);c.shadowBlur=0;circle(0,0,5.5,accent);circle(0,0,3,dark);circle(-1,-1,1.1,light);break;
+ case "core":poly(Array.from({length:6},(_,i)=>[11*Math.cos(i*Math.PI/3),11*Math.sin(i*Math.PI/3)]),color);c.shadowBlur=0;circle(0,0,7,dark);circle(0,0,4.5,accent);circle(0,0,2.5,light);break;
+ }
+}
+
 function drawAvatar(c,x,y,i,scale=1){
  const [, ,color,shape]=catalog[i];
  c.save();c.translate(x,y);c.scale(scale,scale);
+ if(shape.startsWith("collection:")){drawCollectionAvatar(c,shape.slice(11),color,catalog[i][5]);c.restore();return;}
   if(["ghostblade","prism","vanguard","ascendant"].includes(shape)){
   const poly=(pts,fill)=>{c.fillStyle=fill;c.beginPath();c.moveTo(...pts[0]);for(const pt of pts.slice(1))c.lineTo(...pt);c.closePath();c.fill()};
   c.shadowColor=color;c.shadowBlur=18;
@@ -1887,7 +2021,20 @@ function upgradeMarkup(kind){
  const level=profile.upgrades[kind],spec=upgradeCatalog[kind],cost=spec.costs[level],maxed=level===spec.values.length-1,poor=profile.coins<cost;
  return '<div class="upgradeBlock"><div><span>Permanent upgrade · '+level+' / '+(spec.values.length-1)+'</span><strong>'+abilityText(kind,spec.values[level])+(maxed?"":" → "+abilityText(kind,spec.values[level+1]))+'</strong></div><progress aria-label="Permanent upgrade level" value="'+level+'" max="'+(spec.values.length-1)+'"></progress><button data-go="upgrade-'+kind+'-'+level+'" '+(maxed||poor?"disabled":"")+'>'+(maxed?"Fully upgraded":poor?"Need "+numberLabel(cost-profile.coins)+" more coins":"Upgrade · "+numberLabel(cost)+" coins")+'</button></div>';
 }
-let page="",selection=profile.skin,trailSelection=profile.trail,shopQuoteDay="";
+let page="",selection=profile.skin,trailSelection=profile.trail,shopQuoteDay="",skinFilter="All",trailFilter="All";
+
+function cosmeticFilterMarkup(kind){
+ const names=kind==="skin"?["All","New","Owned","Space","Creatures","Objects","Energy","Originals"]:["All","New","Owned","Originals"];
+ const selected=kind==="skin"?skinFilter:trailFilter;
+ return '<div class="cosmeticFilters" role="group" aria-label="Filter cosmetics">'+names.map(n=>'<button class="'+(n===selected?'current':'')+'" data-go="filter-'+n+'" aria-pressed="'+(n===selected)+'">'+n+'</button>').join("")+'</div>';
+}
+function cosmeticVisible(kind,i){
+ const f=kind==="skin"?skinFilter:trailFilter,old=kind==="skin"?25:15;
+ if(f==="All")return true;if(f==="New")return i>=old;if(f==="Originals")return i<old;
+ if(f==="Owned")return (kind==="skin"?profile.owned:profile.ownedTrails).includes(i);
+ return kind==="skin"&&catalog[i][4]===f;
+}
+
 function shopTabs(mode){
  return '<div class="shopTabs"><button class="'+(mode==="shop"?'current':'')+'" data-go="shop">Characters</button><button class="'+(mode==="trails"?'current':'')+'" data-go="trails">Trails</button><button class="'+(mode==="powers"?'current':'')+'" data-go="powers">Power-ups</button></div>';
 }
@@ -1934,16 +2081,16 @@ function showPanel(tab){
   const [name]=catalog[selection],cost=cosmeticPrice("skin",selection,shopQuoteDay),owned=profile.owned.includes(selection),exclusive=cost===null;
   const disabled=profile.skin===selection||(!owned&&(exclusive||profile.coins<cost));
   const verb=owned?(profile.skin===selection?"Equipped":"Equip "+name):exclusive?"Achievement locked":disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins";
-  content+=shopTabs(tab)+shopOfferMarkup("skin",shopQuoteDay,profile.owned)+lockerPreviewMarkup(name,owned,profile.skin===selection)+dealMarkup("skin",selection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+verb+'</button>';
+  content+=shopTabs(tab)+cosmeticFilterMarkup("skin")+shopOfferMarkup("skin",shopQuoteDay,profile.owned)+lockerPreviewMarkup(name,owned,profile.skin===selection)+dealMarkup("skin",selection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+verb+'</button>';
   if(exclusive&&!owned){const a=achievements.find(a=>a.skin===selection);content+='<p class="lockedHint">'+a.description+' · '+Math.min(a.goal,a.progress(profile))+' / '+a.goal+'</p>';}
   const tiles=catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected ':'')+(price===null&&!profile.owned.includes(i)?'locked':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+rarityMarkup("skin",i)+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':price===null?'Achievement':'◉ '+numberLabel(cosmeticPrice("skin",i,shopQuoteDay))+(cosmeticDeal("skin",shopQuoteDay).index===i?' · −15%':''))+'</small></button>');
-  content+='<div class="tiles">'+catalog.map((item,i)=>({price:item[1],tile:tiles[i]})).filter(item=>item.price!==null).sort((a,b)=>a.price-b.price).map(item=>item.tile).join("")+'</div><h3 class="sectionTitle">Achievement exclusives</h3><div class="tiles">'+tiles.filter((_,i)=>catalog[i][1]===null).join("")+'</div><button class="wide" data-go="achievements">VIEW ACHIEVEMENTS</button>';
+  content+='<div class="tiles">'+catalog.map((item,i)=>({price:item[1],tile:tiles[i],i})).filter(item=>item.price!==null&&cosmeticVisible("skin",item.i)).sort((a,b)=>a.price-b.price).map(item=>item.tile).join("")+'</div>';const exclusives=tiles.filter((_,i)=>catalog[i][1]===null&&cosmeticVisible("skin",i));if(exclusives.length)content+='<h3 class="sectionTitle">Achievement exclusives</h3><div class="tiles">'+exclusives.join("")+'</div><button class="wide" data-go="achievements">VIEW ACHIEVEMENTS</button>';
  }else if(tab==="trails"){
   shopQuoteDay=currentChallengeDay();
   const [name]=trailCatalog[trailSelection],cost=cosmeticPrice("trail",trailSelection,shopQuoteDay),owned=profile.ownedTrails.includes(trailSelection);
   const disabled=profile.trail===trailSelection||(!owned&&profile.coins<cost);
-  content+=shopTabs(tab)+shopOfferMarkup("trail",shopQuoteDay,profile.ownedTrails)+lockerPreviewMarkup(name,owned,profile.trail===trailSelection)+dealMarkup("trail",trailSelection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
-  content+='<div class="tiles">'+trailCatalog.map((item,i)=>({item,i})).sort((a,b)=>a.item[1]-b.item[1]).map(({item:[label,price,colors],i})=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+rarityMarkup("trail",i)+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':'◉ '+numberLabel(cosmeticPrice("trail",i,shopQuoteDay))+(cosmeticDeal("trail",shopQuoteDay).index===i?' · −15%':''))+'</small></button>').join("")+'</div>';
+  content+=shopTabs(tab)+cosmeticFilterMarkup("trail")+shopOfferMarkup("trail",shopQuoteDay,profile.ownedTrails)+lockerPreviewMarkup(name,owned,profile.trail===trailSelection)+dealMarkup("trail",trailSelection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
+  content+='<div class="tiles">'+trailCatalog.map((item,i)=>({item,i})).filter(({i})=>cosmeticVisible("trail",i)).sort((a,b)=>a.item[1]-b.item[1]).map(({item:[label,price,colors],i})=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+rarityMarkup("trail",i)+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':'◉ '+numberLabel(cosmeticPrice("trail",i,shopQuoteDay))+(cosmeticDeal("trail",shopQuoteDay).index===i?' · −15%':''))+'</small></button>').join("")+'</div>';
  }else if(tab==="powers"){
   content+=shopTabs(tab)+'<p class="mini">Buy with earned coins and tap stored items while playing. Hyperdrive is Endless only. Other random pickups are free; Coin Rush is pickup-only.</p>';
   for(const [kind,item] of Object.entries(powerCatalog)){
@@ -2004,6 +2151,7 @@ overlay.addEventListener("click",e=>{
  if(["shop","trails","tasks","powers","levels","profile","achievements","rewards","guide"].includes(action)){if(action==="shop")selection=profile.skin;if(action==="trails")trailSelection=profile.trail;showPanel(action);return}
  if(action.startsWith("level-")&&page==="levels"){startLevel(Number(action.slice(6)));return}
  if(action==="next-level"&&state==="complete"&&levelRun){startLevel(levelRun.index+1);return}
+ if(action.startsWith("filter-")&&["shop","trails"].includes(page)){const filter=action.slice(7),allowed=page==="shop"?["All","New","Owned","Space","Creatures","Objects","Energy","Originals"]:["All","New","Owned","Originals"];if(allowed.includes(filter)){if(page==="shop")skinFilter=filter;else trailFilter=filter;showPanel(page);}return;}
  if(action.startsWith("pick")&&page==="shop"){
   const i=Number(action.slice(4));if(catalog[i]){selection=i;showPanel("shop")}
  }
@@ -3063,6 +3211,26 @@ function strokeTrail(c,points,colors,scale=1,style=null){
   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
   c.globalAlpha=fade*.88;c.strokeStyle=color;c.lineWidth=(1+2.2*fade)*scale;
   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+ }
+
+ if(["stars","bubbles","rings","lightning","ribbon","chevrons","diamonds","dots","leaves","smoke","hearts","orbit","glitter"].includes(style)){
+  const stride=settings.reducedMotion?7:3;
+  for(let i=2;i<points.length;i+=stride){
+   const b=points[i],fade=Math.max(0,1-b.age/TRAIL_LIFE);if(fade<.06)continue;
+   const color=colors[i%colors.length],r=(1.8+2.4*fade)*scale,x=b.x+Math.sin(i*2.2)*5*scale,y=b.y;
+   c.globalAlpha=fade*.76;c.fillStyle=color;c.strokeStyle=color;c.lineWidth=Math.max(.75,scale);
+   c.beginPath();
+   if(style==="stars"||style==="glitter"){for(let k=0;k<8;k++){const a=k*Math.PI/4,q=k%2?r*.33:r;const px=x+Math.cos(a)*q,py=y+Math.sin(a)*q;k?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.fill();}
+   else if(style==="rings"||style==="bubbles"||style==="orbit"){c.ellipse(x,y,r*(style==="orbit"?1.8:1),r,style==="orbit"?.65:0,0,Math.PI*2);c.stroke();if(style==="bubbles"){c.beginPath();c.arc(x-r*.35,y-r*.35,r*.23,0,Math.PI*2);c.fill()}}
+   else if(style==="lightning"){c.moveTo(x-r,y-r);c.lineTo(x+r,y-r*.2);c.lineTo(x-r*.4,y+r*.2);c.lineTo(x+r,y+r);c.stroke()}
+   else if(style==="ribbon"){c.moveTo(x-r*2,y-r);c.quadraticCurveTo(x+r*2,y,x-r*2,y+r);c.stroke()}
+   else if(style==="chevrons"){c.moveTo(x-r,y-r);c.lineTo(x,y+r);c.lineTo(x+r,y-r);c.stroke()}
+   else if(style==="diamonds"){c.moveTo(x,y-r*1.4);c.lineTo(x+r,y);c.lineTo(x,y+r*1.4);c.lineTo(x-r,y);c.closePath();c.fill()}
+   else if(style==="dots"){c.fillRect(x-r,y-r,r*1.5,r*1.5)}
+   else if(style==="leaves"){c.ellipse(x,y,r*.65,r*1.7,i%2?.7:-.7,0,Math.PI*2);c.fill()}
+   else if(style==="smoke"){c.globalAlpha=fade*.22;c.arc(x,y,r*2,0,Math.PI*2);c.fill()}
+   else if(style==="hearts"){c.moveTo(x,y+r);c.bezierCurveTo(x-r*2,y-r*.4,x-r,y-r*2,x,y-r*.55);c.bezierCurveTo(x+r,y-r*2,x+r*2,y-r*.4,x,y+r);c.fill()}
+  }
  }
  // Premium tails use existing trail history, not unbounded particle objects.
  // Embers and snowflakes fade with age and stay close to the character's path.

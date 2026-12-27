@@ -351,3 +351,8 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Local Node regression and fault-injection checks; real browser smoke test wired into hosted CI. Local Chromium executable unavailable, so hosted browser result and physical iPhone tests pending.
 - [ ] Enforce required passing checks on main through GitHub repository settings (connected integration lacks administration access).
 - [ ] Founder approval before release. No gameplay balance changes.
+
+## Cosmetic expansion — development candidate
+- Added 60 purchasable character variants across 20 original silhouettes and 39 purchasable trails across 13 distinct effects. Totals: 80 paid characters, 52 paid trails, plus existing free and achievement items.
+- Preserved existing catalogue IDs, prices, equipped selections and collision radius. Starship Rocket remains the highest-priced character; Fire and Snow remain the top-priced trails. Added shop collection/owned filters.
+- Automated purchase, reload, render-path, filter and legacy economy tests added; native iPhone playtesting and founder release approval remain pending.

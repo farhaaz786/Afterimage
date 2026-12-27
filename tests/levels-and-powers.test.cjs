@@ -42,7 +42,7 @@ test("legacy wallet, claimed challenges and owned/equipped designs survive highe
  assert.equal(g.run("profile.coins"),120);assert.equal(g.run("profile.skin"),8);
  assert.equal(g.run("profile.owned.includes(8)"),true);
  assert.equal(g.run("equip(1)"),true);assert.equal(g.run("profile.coins"),120);
- assert.equal(g.run("catalog[8][1]"),2800);assert.equal(g.run("catalog.length"),25);
+ assert.equal(g.run("catalog[8][1]"),2800);assert.equal(g.run("catalog.length"),85);
  assert.equal(g.run("claimNormal(0,0)"),false);
 });
 test("power-up purchases use earned coins, survive reload, and cap at nine each",()=>{
