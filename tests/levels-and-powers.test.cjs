@@ -1,29 +1,7 @@
 const test=require("node:test"),assert=require("node:assert/strict");
 const {boot}=require("./helpers/game-fixture.cjs");
-const steering=`function steerTest(){
- const next=obstacles.filter(o=>!o.passed).sort((a,b)=>b.y-a.y)[0];
- if(!next)return;
- // Once the orb has passed a moving blade centre, avoid crossing its path until its tail clears.
- if(next.y>=player.y&&next.type!=="wall")return;
- const row=obstacles.filter(o=>!o.passed&&Math.abs(o.y-next.y)<.01);
- const eta=Math.max(0,(player.y-next.y)/fallSpeed);
- if(next.type==="wall"){
-   const p={...next};advanceObstacle(p,fallSpeed,eta);
-   player.targetXRatio=wallGeometry(p).center/W;return;
- }
- if(row.some(o=>o.pairSide)){player.targetXRatio=.5;return}
- const predicted=row.map(o=>{const p={...o}; const n=Math.max(1,Math.ceil(eta*60));for(let i=0;i<n;i++)advanceObstacle(p,fallSpeed,eta/n);return p});
- let choice=player.targetXRatio,bestVal=-Infinity;
- for(let i=0;i<=30;i++){
-  const r=PLAY_LEFT+(PLAY_RIGHT-PLAY_LEFT)*i/30;
-  const margin=Math.min(...predicted.map(o=>Math.abs(r*W-obstacleX(o))-o.size*HAZARD_RADIUS[o.type]-player.radius));
-  const val=(margin>8?1000:0)+margin-.35*Math.abs(r*W-playerX())-.10*Math.abs(r*W-player.targetXRatio*W);
-  if(val>bestVal){choice=r;bestVal=val}
- }
- player.targetXRatio=choice;
-}`;
-
-test("original 25 routes are physically traversable on four iPhone viewports using actual movement and collisions",()=>{
+const steering=require("./helpers/campaign-steering.cjs");
+test("first 25 redesigned routes are physically traversable on four iPhone viewports using actual movement and collisions",()=>{
  for(const [width,height] of [[320,568],[375,667],[390,844],[430,932]]){
   const g=boot();g.win.innerWidth=width;g.win.innerHeight=height;g.fire("window","resize");g.run(steering);
   for(let i=0;i<25;i++){
@@ -42,7 +20,7 @@ test("legacy wallet, claimed challenges and owned/equipped designs survive highe
  assert.equal(g.run("profile.coins"),120);assert.equal(g.run("profile.skin"),8);
  assert.equal(g.run("profile.owned.includes(8)"),true);
  assert.equal(g.run("equip(1)"),true);assert.equal(g.run("profile.coins"),120);
- assert.equal(g.run("catalog[8][1]"),2800);assert.equal(g.run("catalog.length"),25);
+ assert.equal(g.run("catalog[8][1]"),9350);assert.equal(g.run("catalog.length"),85);
  assert.equal(g.run("claimNormal(0,0)"),false);
 });
 test("power-up purchases use earned coins, survive reload, and cap at nine each",()=>{
@@ -93,7 +71,7 @@ test("Hyperdrive is prohibited in campaign; Coin Rush rewinds unfinished waves d
 });
 test("level routes use stable geometry and only authorised hazards",()=>{
  const g=boot();g.run("profile.clearedLevels=12;startLevel(11)");
- assert.ok(g.run("levels.length===75&&levels.every(l=>l.route.every(p=>PATTERNS.includes(p)&&!isSpecialPattern(p)))"));
+ assert.ok(g.run("levels.length===75&&levels.every(l=>l.route.every(p=>PATTERNS.includes(p)))"));
  const first=g.run("spawnObstacle();JSON.stringify(obstacles)");
  g.run("gameOver();retryRun();Math.random=()=>.01");
  assert.equal(g.run("spawnObstacle();JSON.stringify(obstacles)"),first);

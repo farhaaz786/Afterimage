@@ -13,7 +13,7 @@ test("contact banks a coin once and reload keeps it",()=>{
 });
 test("shop guards prices, unlocks, ownership and repeat equips",()=>{
  const g=boot();assert.equal(g.run("equip(1)"),false);
- g.run("profile.coins=2050;equip(1);equip(0);equip(1);equip(6);showPanel('shop');showPanel('tasks')");
+ g.run("profile.coins=cosmeticPrice(\"skin\",1)+cosmeticPrice(\"skin\",6);equip(1);equip(0);equip(1);equip(6);showPanel('shop');showPanel('tasks')");
  assert.equal(g.run("profile.coins"),0);
  const fresh=boot(g.storage);assert.equal(fresh.run("profile.skin"),6);
  assert.equal(fresh.run("profile.owned.includes(1)"),true);
@@ -72,11 +72,11 @@ test("temporary ad callbacks award nothing",()=>{
 test("Starship Rocket is the most expensive purchasable character; purchase and equip persist",()=>{
  const g=boot();
  assert.equal(g.run("catalog[15][0]"),"Starship Rocket");
- assert.equal(g.run("catalog[15][1]"),7500);
+ assert.equal(g.run("catalog[15][1]"),25000);
  assert.ok(g.run("catalog.every((c,i)=>i===15||!Number.isFinite(c[1])||c[1]<catalog[15][1])"));
- g.run("profile.coins=7499");assert.equal(g.run("equip(15)"),false);
- assert.equal(g.run("profile.coins"),7499);
- g.run("profile.coins=7500");assert.equal(g.run("equip(15)"),true);
+ g.run("profile.coins=cosmeticPrice('skin',15)-1");assert.equal(g.run("equip(15)"),false);
+ assert.equal(g.run("profile.coins"),g.run("cosmeticPrice('skin',15)-1"));
+ g.run("profile.coins=cosmeticPrice('skin',15)");assert.equal(g.run("equip(15)"),true);
  assert.equal(g.run("profile.coins"),0);
  const r=boot(g.storage);assert.equal(r.run("profile.skin"),15);
  r.setup();r.run("drawPlayer()");assert.equal(r.run("player.radius"),11);

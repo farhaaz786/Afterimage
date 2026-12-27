@@ -27,7 +27,7 @@ function boot(now,previous,existing){
 let b=boot('2026-12-26T09:00:00Z',{coins:20000,total:400,longest:700,chain:3,jets:2,high:1500,owned:[0,1,15],skin:15,ownedTrails:[0,1],trail:1,stock:{boost:3,magnet:3,shield:3,doubleCoins:3,doubleScore:3},clearedLevels:10,claimed:[0]});
 let r=b.run;
 for(const [query,value] of [['profile.coins',20000],['profile.total',400],['profile.longest',700],['profile.high',1500],['profile.skin',15],['profile.trail',1],['profile.stock.boost',3],['profile.clearedLevels',10],['profile.normal[0].tier',1],['profile.stats.levelClears',10],['profile.stats.normalClaims',1],['profile.xp',1090]])eq(r(query),value);
-eq(r('catalog.length'),25);eq(r('catalog[15][0]'),'Starship Rocket');eq(r('Object.values(profile.upgrades)'),[0,0,0,0,0]);
+eq(r('catalog.length'),85);eq(r('catalog[15][0]'),'Starship Rocket');eq(r('Object.values(profile.upgrades)'),[0,0,0,0,0]);
 ck(r('profile.owned.includes(18)'));ck(!r('profile.owned.includes(19)'));ck(!r('equip(19)'));eq(r('profile.coins'),20000);
 ck(r('equip(18)'));eq(r('profile.coins'),20000);
 for(const [i,x] of [[1,0],[2,100],[5,520],[10,1620],[50,28420]]){

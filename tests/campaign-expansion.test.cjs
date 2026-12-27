@@ -1,13 +1,13 @@
 const test=require("node:test"),assert=require("node:assert/strict");
 const {boot}=require("./helpers/game-fixture.cjs");
 
-test("75 levels get longer and harder across levels and within each level",()=>{
+test("75 distinct levels get harder without mandatory increasing length",()=>{
  const g=boot();g.setup();
  const levels=JSON.parse(g.run("JSON.stringify(levels)"));
- assert.equal(levels.length,75);assert.ok(levels[0].route.length>=14);
+ assert.equal(levels.length,75);assert.equal(new Set(levels.map(l=>l.route.join(","))).size,75);assert.equal(new Set(levels.map(l=>l.world)).size,15);assert.equal(new Set(levels.flatMap(l=>l.route)).size,21);assert.ok(levels.every(l=>l.acts.length===3));assert.ok(levels[0].route.length>=14);
  for(let i=0;i<levels.length;i++){
   const l=levels[i];
-  if(i){assert.ok(l.speed>levels[i-1].speed);assert.ok(l.interval<levels[i-1].interval);assert.ok(l.route.length>=levels[i-1].route.length);assert.ok(l.reward>levels[i-1].reward)}
+  if(i){assert.ok(l.speed>levels[i-1].speed);assert.ok(l.interval<levels[i-1].interval);assert.ok(l.reward>levels[i-1].reward)}
   g.run("state='menu';profile.clearedLevels="+i+";startLevel("+i+")");
   const start=JSON.parse(g.run("JSON.stringify(difficultyProfile(0))"));
   const end=JSON.parse(g.run("JSON.stringify(difficultyProfile(levels[levelRun.index].route.length))"));

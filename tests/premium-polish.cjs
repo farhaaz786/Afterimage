@@ -229,7 +229,7 @@ b=boot("2026-12-26T09:00:00Z",{coins:735,owned:[0,1],skin:1,ownedTrails:[0,1,2],
 ck(html.includes("<title>NOVA STREAK</title>"));ck(html.includes('aria-label="Loading NOVA STREAK"'));ck(!/\bAFTERIMAGE\b|\bAfterimage\b/.test(html));
 eq(r('profile.coins'),735);eq(r('profile.skin'),1);eq(r('profile.trail'),2);eq(r('profile.clearedLevels'),12);eq(r('profile.stock.magnet'),3);
 ck(html.includes('<h1 class="homeBrand">NOVA STREAK</h1>'));
-r('showPanel("levels")');ck(r('overlay.innerHTML.includes("Nova Surge")&&overlay.innerHTML.includes("Nova Ascendant")'));
+r('showPanel("levels")');ck(r('overlay.innerHTML.includes("Launch Bay")&&overlay.innerHTML.includes("Stellar Apex")'));
 r('showPanel("achievements")');ck(r('overlay.innerHTML.includes("Nova Streak Veteran")'));
 r('showPanel("profile")');ck(r('overlay.innerHTML.includes("Nova Streak combos")'));
 eq(r('weaveTitles[5]'),"NOVA STREAK");eq(r('levels.length'),75);
@@ -240,7 +240,7 @@ b=boot("2026-12-26T09:00:00Z",{coins:50000,clearedLevels:25,levelBest:Array.from
 eq(r('profile.clearedLevels'),25);eq(r('profile.levelBest.length'),75);eq(r('profile.levelBest.slice(0,25)'),Array.from({length:25},(_,i)=>100+i));ck(r('profile.owned.includes(19)'));eq(r('profile.skin'),15);eq(r('profile.trail'),8);
 ck(r('levelUnlocked(25)'));ck(!r('levelUnlocked(26)'));ck(r('levels.every(l=>l.route.length&&l.route.every(p=>PATTERNS.includes(p)))'));eq(r('new Set(levels.map(l=>l.name)).size'),75);
 for(let i=25;i<75;i++){
- ck(r('levels['+i+'].route.length>levels['+(i-1)+'].route.length'));
+ ck(r('levels['+i+'].route.join()!==levels['+(i-1)+'].route.join()'));
  ck(r('levels['+i+'].speed>levels['+(i-1)+'].speed'));
  ck(r('levels['+i+'].interval<levels['+(i-1)+'].interval'));
  ck(r('levels['+i+'].reward>levels['+(i-1)+'].reward'));
@@ -253,9 +253,9 @@ ck(r('usePower("magnet")'));eq(r('profile.stock.magnet'),1);
 r('let prevCoins=profile.coins;levelRun.cleared=levels[25].route.length');ck(!r('completeLevel()'));r('levelRun.finishCrossed=true');ck(r('completeLevel()'));eq(r('profile.coins-prevCoins'),650);eq(r('profile.clearedLevels'),26);ck(!r('completeLevel()'));
 r('showLevelResult()');ck(r('overlay.innerHTML.includes("NEXT LEVEL")'));ck(r('levelUnlocked(26)'));
 r('showHome();startGame()');ck(!b.ids.useBoost.classes.has("hidden"));ck(!b.ids.runTools.classes.has("levelTools"));ck(r('usePower("boost")'));eq(r('profile.stock.boost'),2);ck(r('jet!==null'));r('tickJet(10);gameOver();showHome()');
-r('profile.coins=50000;saveProfile()');for(const [i,name,cost] of [[20,"Basketball",1600],[21,"Football",2200],[22,"UFO",6200]]){eq(r('catalog['+i+'].slice(0,2)'),[name,cost]);r('let cBefore'+i+'=profile.coins');ck(r('equip('+i+')'));eq(r('profile.coins'),r('cBefore'+i+'-cosmeticPrice("skin",'+i+')'));r('drawAvatar(ctx,50,50,'+i+');startGame()');eq(r('player.radius'),11);r('drawPlayer();gameOver();showHome()')}
+r('profile.coins=200000;saveProfile()');for(const [i,name,cost] of [[20,"Basketball",5350],[21,"Football",7350],[22,"UFO",20650]]){eq(r('catalog['+i+'].slice(0,2)'),[name,cost]);r('let cBefore'+i+'=profile.coins');ck(r('equip('+i+')'));eq(r('profile.coins'),r('cBefore'+i+'-cosmeticPrice("skin",'+i+')'));r('drawAvatar(ctx,50,50,'+i+');startGame()');eq(r('player.radius'),11);r('drawPlayer();gameOver();showHome()')}
 r('showPanel("shop")');for(const label of ["Basketball","Football","UFO"])ck(r('overlay.innerHTML.includes("'+label+'")'));ck(r('overlay.innerHTML.indexOf("id=\\"look22\\"")<overlay.innerHTML.indexOf("id=\\"look15\\"")'));eq(r('catalog[15][0]'),"Starship Rocket");
-eq(r('trailCatalog.length'),15);
+eq(r('trailCatalog.length'),54);
 for(const [i,cost] of [[9,1800],[10,3200],[11,6500],[12,12000]]){r('let trailBefore'+i+'=profile.coins');ck(r('equipTrail('+i+')'));eq(r('profile.coins'),r('trailBefore'+i+'-cosmeticPrice("trail",'+i+')'));r('drawTrailPreview(ctx,trailCatalog['+i+']);startGame();tickTrail(.04);tickTrail(.04);drawNeonTrail();gameOver();showHome()')}
 let switched=boot("2026-12-26T09:00:00Z",null,b.storage);eq(switched.run('profile.skin'),22);eq(switched.run('profile.trail'),12);eq(switched.run('profile.clearedLevels'),26);eq(switched.run('profile.levelBest[0]'),100);eq(switched.run('profile.stock.boost'),2);
 
@@ -308,15 +308,15 @@ r('gameOver();showHome();startGame();profile.stock.rush=1');ck(!r('usePower("rus
 r('profile.stock.magnet=1;usePower("magnet");rareAt=0;nextTrail=nextSingle=999;Math.random=()=>.60;tickLoot(.01,275)');ck(!r('loot.some(d=>d.kind==="rush")'));ck(!r('collectDrop({kind:"rush"})'));eq(r('coinRush'),0);
 // Newly released sports characters and premium effects use append-only cosmetic IDs.
 b=boot("2026-12-26T23:52:00Z",{coins:100000,owned:[0,15,22],skin:22,ownedTrails:[0,1,12],trail:12});r=b.run;
-eq(r('catalog.length'),25);eq(r('trailCatalog.length'),15);eq(r('profile.skin'),22);eq(r('profile.trail'),12);
-for(const [i,name,cost] of [[23,"Tennis Ball",1500],[24,"Baseball",1900]]){
+eq(r('catalog.length'),85);eq(r('trailCatalog.length'),54);eq(r('profile.skin'),22);eq(r('profile.trail'),12);
+for(const [i,name,cost] of [[23,"Tennis Ball",5000],[24,"Baseball",6350]]){
  eq(r('catalog['+i+'].slice(0,2)'),[name,cost]);const before=r('profile.coins'),actual=r('cosmeticPrice("skin",'+i+')');
  ck(r('equip('+i+')'));eq(r('profile.coins'),before-actual);ck(r('equip('+i+')'));eq(r('profile.coins'),before-actual);
  r('drawAvatar(ctx,50,50,'+i+',3.5);startGame();drawPlayer()');eq(r('player.radius'),11);r('gameOver();showHome()');
 }
-eq(r('catalog[15][0]'),"Starship Rocket");eq(r('catalog[15][1]'),7500);
+eq(r('catalog[15][0]'),"Starship Rocket");eq(r('catalog[15][1]'),25000);
 r('showPanel("shop")');ck(r('overlay.innerHTML.includes("Tennis Ball")'));ck(r('overlay.innerHTML.includes("Baseball")'));
-for(const [i,name,cost,style] of [[13,"Fire Trail",15000,"fire"],[14,"Snow Trail",18000,"snow"]]){
+for(const [i,name,cost,style] of [[13,"Fire Trail",30000,"fire"],[14,"Snow Trail",36000,"snow"]]){
  eq(r('[trailCatalog['+i+'][0],trailCatalog['+i+'][1],trailCatalog['+i+'][3]]'),[name,cost,style]);
  ck(r('trailCatalog['+i+'][1]>Math.max(...trailCatalog.slice(0,13).map(t=>t[1]))'));
  const before=r('profile.coins'),actual=r('cosmeticPrice("trail",'+i+')');ck(r('equipTrail('+i+')'));eq(r('profile.coins'),before-actual);
@@ -331,8 +331,8 @@ b=boot("2026-12-26T23:53:00Z");r=b.run;ck(!r('equip(23)'));ck(!r('equipTrail(13)
 
 // Expert levels append after Nova Streak; completed players unlock level 51, not all 75.
 b=boot("2026-12-27T03:10:00Z",{coins:1000,clearedLevels:50,levelBest:Array.from({length:50},(_,i)=>i+10)});r=b.run;
-eq(r('levels[49].name'),"Nova Streak");eq(r('levels[49].route.length'),63);eq(r('levels[49].speed'),440);
-eq(r('levels[50].route.length'),65);eq(r('levels[74].route.length'),113);eq(r('levels[74].name'),"Stellar Apex");
+eq(r('levels[49].name'),"Lattice collapse");ck(r('levels[49].route.length>=18'));ck(r('levels[49].speed>400'));
+ck(r('levels[50].route.length>=18'));ck(r('levels[74].route.length>=22'));eq(r('levels[74].name'),"Stellar Apex");
 eq(r('profile.levelBest.slice(0,50)'),Array.from({length:50},(_,i)=>i+10));eq(r('profile.levelBest.slice(50)'),Array(25).fill(0));
 ck(r('levelUnlocked(50)'));ck(!r('levelUnlocked(51)'));ck(!r('levelUnlocked(74)'));
 r('showPanel("levels")');ck(r('overlay.innerHTML.includes("50 / 75 completed")'));ck(r('overlay.innerHTML.includes("Stellar Apex")'));
@@ -346,7 +346,7 @@ r('startGame();tickTrail(.04);tickTrail(.04)');ck(r('trailHistory.length>=2'));r
 r('showHome();equipTrail(0);startGame();tickTrail(.04)');eq(r('trailHistory.length'),0);eq(r('profile.trail'),0);eq(r('profile.coins'),0);
 let trailReload=boot("2026-12-26T09:00:00Z",null,b.storage);r=trailReload.run;eq(r('profile.trail'),0);eq(r('profile.ownedTrails'),[0,1]);
 ck(r('equipTrail(1)'));eq(r('profile.coins'),0);eq(r('profile.trail'),1);ck(!r('equipTrail(2)'));eq(r('profile.coins'),0);
-r('profile.coins=1000;saveProfile();let emberTrailBalance=1000-cosmeticPrice("trail",2)');ck(r('equipTrail(2)'));eq(r('profile.coins'),r('emberTrailBalance'));eq(r('profile.trail'),2);eq(r('profile.ownedTrails'),[0,1,2]);
+r('profile.coins=2000;saveProfile();let emberTrailBalance=2000-cosmeticPrice("trail",2)');ck(r('equipTrail(2)'));eq(r('profile.coins'),r('emberTrailBalance'));eq(r('profile.trail'),2);eq(r('profile.ownedTrails'),[0,1,2]);
 ck(r('equipTrail(2)'));eq(r('profile.coins'),r('emberTrailBalance'));ck(r('equipTrail(1)'));eq(r('profile.coins'),r('emberTrailBalance'));
 r('equipTrail(2)');trailReload=boot("2026-12-26T09:00:00Z",null,trailReload.storage);eq(trailReload.run('profile.trail'),2);
 for(const [savedTrail,expected] of [[0,0],[1,1],[2,2],[99,1]]){
@@ -398,7 +398,7 @@ for(const [width,height] of [[320,568],[390,844],[430,932]]){
  s('window.innerWidth='+width+';window.innerHeight='+height+';resize();startGame();');
  eq(s('SPECIAL_PATTERNS.length'),7);
  ck(s('SPECIAL_PATTERNS.every(p=>PATTERNS.includes(p)&&HARD_PATTERNS.has(p))'));
- ck(s('levels.every(l=>l.route.every(p=>!isSpecialPattern(p)))'));
+ ck(s("SPECIAL_PATTERNS.every(p=>levels.some(l=>l.route.includes(p)))"));
  for(const variant of s('SPECIAL_PATTERNS')){
   for(const side of [-1,1]){
    const spec=JSON.stringify({variant,side,type:"special",passed:false});

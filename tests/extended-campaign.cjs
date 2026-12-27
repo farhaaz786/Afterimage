@@ -24,30 +24,8 @@ function boot(now,previous,existing,reduce=false,href=null){
  return {run,storage,ids,setTime:s=>{time=Date.parse(s)}};
 }
 
-const steering=`function steerTest(){
- const next=obstacles.filter(o=>!o.passed).sort((a,b)=>b.y-a.y)[0];
- if(!next)return;
- // Once the orb has passed a moving blade centre, avoid crossing its path until its tail clears.
- if(next.y>=player.y&&next.type!=="wall")return;
- const row=obstacles.filter(o=>!o.passed&&Math.abs(o.y-next.y)<.01);
- const eta=Math.max(0,(player.y-next.y)/fallSpeed);
- if(next.type==="wall"){
-   const p={...next};advanceObstacle(p,fallSpeed,eta);
-   player.targetXRatio=wallGeometry(p).center/W;return;
- }
- if(row.some(o=>o.pairSide)){player.targetXRatio=.5;return}
- const predicted=row.map(o=>{const p={...o}; const n=Math.max(1,Math.ceil(eta*60));for(let i=0;i<n;i++)advanceObstacle(p,fallSpeed,eta/n);return p});
- let choice=player.targetXRatio,bestVal=-Infinity;
- for(let i=0;i<=30;i++){
-  const r=PLAY_LEFT+(PLAY_RIGHT-PLAY_LEFT)*i/30;
-  const margin=Math.min(...predicted.map(o=>Math.abs(r*W-obstacleX(o))-o.size*HAZARD_RADIUS[o.type]-player.radius));
-  const val=(margin>8?1000:0)+margin-.35*Math.abs(r*W-playerX())-.10*Math.abs(r*W-player.targetXRatio*W);
-  if(val>bestVal){choice=r;bestVal=val}
- }
- player.targetXRatio=choice;
-}`;
-
-for(const [width,height] of [[320,568],[390,844],[430,932]]){
+const steering=require("./helpers/campaign-steering.cjs");
+for(const [width,height] of [[320,568],[375,667],[390,844],[430,932]]){
  const b=boot("2026-12-26T09:00:00Z",{clearedLevels:25}),r=b.run;
  r('window.innerWidth='+width+';window.innerHeight='+height+';resize()');r(steering);
  let completed=0;
