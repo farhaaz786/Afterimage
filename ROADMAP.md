@@ -282,3 +282,7 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Full-screen dense rush approved after founder playtest. Reduced chance among rare-power rolls from 15% to 10% in Endless and 23% to 15% in campaign.
 - [x] Coin Magnet and Coin Rush are mutually exclusive (supersedes the previous combined-magnet behavior). Existing stock is not consumed on a blocked activation; 2× Coins and 2× Score remain usable.
 - [x] 884 premium-polish, 240 progression, 491 daily, 186 toolbar and 231 campaign traversal assertions passed. New balance rules tested via automated simulation; no separate iPhone test requested before release.
+
+## Corrected Coin Rush / Magnet rule — founder approved release
+- [x] No free Coin Rush pickup may spawn or be collected while a magnet is active; uncollected Rush drops are cleared when a magnet begins. The bought/stored magnet is usable during an active Coin Rush and consumes exactly one stored item. Free magnet pickup stacking remains disabled. Coin Rush remains pickup-only; 10% Endless / 15% campaign of rare rolls unchanged.
+- [x] 904 premium polish, 240 progression, 491 daily, 186 toolbar and 231 campaign traversal automated assertions passed. Supersedes previous mutually exclusive rule. Founder requested direct main update; physical iPhone retest pending.
