@@ -231,20 +231,20 @@ ck(html.includes('<h1 class="homeBrand">NOVA STREAK</h1>'));
 r('showPanel("levels")');ck(r('overlay.innerHTML.includes("Nova Surge")&&overlay.innerHTML.includes("Nova Ascendant")'));
 r('showPanel("achievements")');ck(r('overlay.innerHTML.includes("Nova Streak Veteran")'));
 r('showPanel("profile")');ck(r('overlay.innerHTML.includes("Nova Streak combos")'));
-eq(r('weaveTitles[5]'),"NOVA STREAK");eq(r('levels.length'),50);
+eq(r('weaveTitles[5]'),"NOVA STREAK");eq(r('levels.length'),75);
 r('startGame();for(const offset of [40,-40,40,-40,40])awardPass({type:"spinner",crossingOffset:offset});gameOver()');ck(r('overlay.innerHTML.includes("Nova Streak combos: 1")'));
 
 // 50-stage campaign, Endless-only Hyperdrive and expanded cosmetics.
 b=boot("2026-12-26T09:00:00Z",{coins:50000,clearedLevels:25,levelBest:Array.from({length:25},(_,i)=>100+i),owned:[0,15,19],skin:15,ownedTrails:[0,1,8],trail:8,stock:{boost:3,magnet:2}});r=b.run;
-eq(r('profile.clearedLevels'),25);eq(r('profile.levelBest.length'),50);eq(r('profile.levelBest.slice(0,25)'),Array.from({length:25},(_,i)=>100+i));ck(r('profile.owned.includes(19)'));eq(r('profile.skin'),15);eq(r('profile.trail'),8);
-ck(r('levelUnlocked(25)'));ck(!r('levelUnlocked(26)'));ck(r('levels.every(l=>l.route.length&&l.route.every(p=>PATTERNS.includes(p)))'));eq(r('new Set(levels.map(l=>l.name)).size'),50);
-for(let i=25;i<50;i++){
+eq(r('profile.clearedLevels'),25);eq(r('profile.levelBest.length'),75);eq(r('profile.levelBest.slice(0,25)'),Array.from({length:25},(_,i)=>100+i));ck(r('profile.owned.includes(19)'));eq(r('profile.skin'),15);eq(r('profile.trail'),8);
+ck(r('levelUnlocked(25)'));ck(!r('levelUnlocked(26)'));ck(r('levels.every(l=>l.route.length&&l.route.every(p=>PATTERNS.includes(p)))'));eq(r('new Set(levels.map(l=>l.name)).size'),75);
+for(let i=25;i<75;i++){
  ck(r('levels['+i+'].route.length>levels['+(i-1)+'].route.length'));
  ck(r('levels['+i+'].speed>levels['+(i-1)+'].speed'));
  ck(r('levels['+i+'].interval<levels['+(i-1)+'].interval'));
  ck(r('levels['+i+'].reward>levels['+(i-1)+'].reward'));
 }
-r('showPanel("levels")');ck(r('overlay.innerHTML.includes("25 / 50 completed")'));ck(r('overlay.innerHTML.includes("Hyperdrive is unavailable in levels")'));
+r('showPanel("levels")');ck(r('overlay.innerHTML.includes("25 / 75 completed")'));ck(r('overlay.innerHTML.includes("Hyperdrive is unavailable in levels")'));
 ck(r('startLevel(25)'));ck(b.ids.useBoost.classes.has("hidden"));ck(b.ids.useBoost.disabled);ck(b.ids.runTools.classes.has("levelTools"));
 ck(!r('usePower("boost")'));ck(!r('collectDrop({kind:"boost"})'));eq(r('profile.stock.boost'),3);eq(r('jet'),null);
 for(const roll of [.01,.25,.36,.6,.9]){r('loot=[];obstacles=[];rareAt=0;nextTrail=nextSingle=999;Math.random=()=>'+roll+';tickLoot(.01,350)');ck(r('loot.some(d=>d.kind!=="coin")'));ck(!r('loot.some(d=>d.kind==="boost")'))}
@@ -328,6 +328,15 @@ eq(cosmeticReload.run('profile.skin'),24);eq(cosmeticReload.run('profile.trail')
 ck(cosmeticReload.run('profile.owned.includes(23)&&profile.owned.includes(24)&&profile.ownedTrails.includes(13)&&profile.ownedTrails.includes(14)'));
 b=boot("2026-12-26T23:53:00Z");r=b.run;ck(!r('equip(23)'));ck(!r('equipTrail(13)'));ck(!r('equipTrail(14)'));eq(r('profile.coins'),0);
 
+// Expert levels append after Nova Streak; completed players unlock level 51, not all 75.
+b=boot("2026-12-27T03:10:00Z",{coins:1000,clearedLevels:50,levelBest:Array.from({length:50},(_,i)=>i+10)});r=b.run;
+eq(r('levels[49].name'),"Nova Streak");eq(r('levels[49].route.length'),63);eq(r('levels[49].speed'),440);
+eq(r('levels[50].route.length'),65);eq(r('levels[74].route.length'),113);eq(r('levels[74].name'),"Stellar Apex");
+eq(r('profile.levelBest.slice(0,50)'),Array.from({length:50},(_,i)=>i+10));eq(r('profile.levelBest.slice(50)'),Array(25).fill(0));
+ck(r('levelUnlocked(50)'));ck(!r('levelUnlocked(51)'));ck(!r('levelUnlocked(74)'));
+r('showPanel("levels")');ck(r('overlay.innerHTML.includes("50 / 75 completed")'));ck(r('overlay.innerHTML.includes("Stellar Apex")'));
+ck(r('startLevel(50)'));ck(!r('collectDrop({kind:"boost"})'));r('levelRun.cleared=levels[50].route.length;levelRun.finishCrossed=true;score=800;completeLevel();showLevelResult()');eq(r('profile.clearedLevels'),51);eq(r('profile.coins'),2550);eq(r('profile.levelBest[50]'),800);ck(r('levelUnlocked(51)'));
+let expertReload=boot("2026-12-27T03:10:00Z",null,b.storage);eq(expertReload.run('profile.clearedLevels'),51);eq(expertReload.run('profile.levelBest[50]'),800);
 // Free Ion Stream starter trail: equip on first launch, preserve saved selections and wallet.
 b=boot("2026-12-26T09:00:00Z");r=b.run;
 eq(r('profile.ownedTrails'),[0,1]);eq(r('profile.trail'),1);eq(r('trailCatalog[1][1]'),0);eq(r('profile.coins'),0);
