@@ -250,6 +250,31 @@ eq(r('trailCatalog.length'),15);
 for(const [i,cost] of [[9,1800],[10,3200],[11,6500],[12,12000]]){r('let trailBefore'+i+'=profile.coins');ck(r('equipTrail('+i+')'));eq(r('profile.coins'),r('trailBefore'+i+'-'+cost));r('drawTrailPreview(ctx,trailCatalog['+i+']);startGame();tickTrail(.04);tickTrail(.04);drawNeonTrail();gameOver();showHome()')}
 let switched=boot("2026-12-26T09:00:00Z",null,b.storage);eq(switched.run('profile.skin'),22);eq(switched.run('profile.trail'),12);eq(switched.run('profile.clearedLevels'),26);eq(switched.run('profile.levelBest[0]'),100);eq(switched.run('profile.stock.boost'),2);
 
+// Full-screen Coin Rush: dense immediately, stable row spacing as speed changes,
+ // actual pickup credit only, paused timer, rare pickup and finite cleanup.
+for(const [width,height] of [[320,568],[390,844],[430,932],[1440,900]]){
+ b=boot("2026-12-27T00:01:00Z");r=b.run;
+ r('window.innerWidth='+width+';window.innerHeight='+height+';resize();startGame()');
+ ck(!r('buyPower("rush")'));ck(r('collectDrop({kind:"rush"})'));eq(r('coinRush'),15);
+ eq(r('runCoins'),0);eq(r('profile.coins'),0);
+ ck(r('loot.every(d=>d.kind==="coin")'));ck(r('loot.some(d=>d.y>player.y)'));
+ ck(r('loot.length>100&&loot.length<1500'));
+ ck(r('Math.min(...loot.map(d=>d.x*W))<=13&&Math.max(...loot.map(d=>d.x*W))>=W-13.001'));
+ ck(r('Math.min(...loot.map(d=>d.y))===0&&Math.max(...loot.map(d=>d.y))>=H'));
+ ck(r('(()=>{const row=loot.filter(d=>d.y===0);return row.every((d,i)=>i===0||(d.x-row[i-1].x)*W<=rushSpacingPx+1e-7)})()'));
+ if(width<=430)eq(r('rushSpacingPx'),22);
+ r('let initCount=loot.length;update(.5)');ck(r('runCoins>0'));eq(r('profile.coins'),r('runCoins'));eq(r('obstacles.length'),0);
+ ck(r('loot.length<1600'));ck(r('rushRowY>=0&&rushRowY<rushSpacingPx'));r('drawLoot()');
+ const before=r('coinRush'),coins=r('runCoins');r('pauseGame();update(3)');eq(r('coinRush'),before);eq(r('runCoins'),coins);
+ r('resumeGame();doubleCoins=30;magnet=8;update(.5)');ck(r('runCoins>'+coins));eq(r('profile.coins'),r('runCoins'));
+ r('for(let j=0;j<15;j++)if(coinRush>0)tickCoinRush(Math.min(1/60,coinRush),330)');
+ ck(r('rushRowY>=0&&rushRowY<rushSpacingPx'));ck(r('loot.length<1600'));
+ r('while(coinRush>0)tickCoinRush(Math.min(1/60,coinRush),330)');
+ eq(r('coinRush'),0);eq(r('loot.length'),0);eq(r('obstacles.length'),0);eq(r('spawnTimer'),.75);
+ ck(r('popups.some(p=>p.text==="RUSH COMPLETE")'));
+}
+b=boot("2026-12-27T00:02:00Z");r=b.run;
+r('let draws=0,created=0;document.createElement=()=>{created++;return {getContext:()=>ctx}};ctx.drawImage=()=>draws++;startGame();collectDrop({kind:"rush"});drawLoot();drawLoot()');eq(r('created'),1);ck(r('draws>500'));
 // Newly released sports characters and premium effects use append-only cosmetic IDs.
 b=boot("2026-12-26T23:52:00Z",{coins:100000,owned:[0,15,22],skin:22,ownedTrails:[0,1,12],trail:12});r=b.run;
 eq(r('catalog.length'),25);eq(r('trailCatalog.length'),15);eq(r('profile.skin'),22);eq(r('profile.trail'),12);
