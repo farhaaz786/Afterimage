@@ -403,10 +403,15 @@ for(const [width,height] of [[320,568],[390,844],[430,932]]){
    const spec=JSON.stringify({variant,side,type:"special",passed:false});
    ck(s('(()=>{const o='+spec+';for(let phase=0;phase<6;phase+=1.7){o.phase=phase;for(let y=-35;y<H+110;y+=3){o.y=y;const x=specialSafeX(o);if(x<PLAY_LEFT*W||x>PLAY_RIGHT*W||hitsObstacle(o,x,player.y,player.radius))return false;}}return true})()'),variant+" safe exit "+width+" side "+side);
    ck(s('(()=>{const o={...'+spec+',y:player.y,phase:1};const shapes=specialGeometry(o);return shapes.length>0&&shapes.every(a=>hitsObstacle(o,a.kind==="rect"?a.x+a.w/2:a.x,a.kind==="rect"?a.y+a.h/2:a.y,player.radius))})()'),variant+" actual collision "+width);
-   s('drawObstacle({...'+spec+',y:player.y,phase:1})');
+   ck(s('(()=>{const previous=ctx.fillText,labels=[];ctx.fillText=(...args)=>labels.push(args[0]);try{drawObstacle({...'+spec+',y:H*.30,phase:1});drawObstacle({...'+spec+',y:player.y,phase:1});return labels.length===0}finally{ctx.fillText=previous}})()'),variant+" no hazard text");
+   ck(s('(()=>{const o={...'+spec+',y:player.y,phase:1},limit=SPECIAL_HAZARDS[o.variant];return specialGeometry(o).every(shape=>shape.kind!=="polygon"||shape.points.every(([x,y])=>y<=o.y+limit.front+1e-8&&y>=o.y-limit.rear-1e-8))})()'),variant+" silhouette inside collision envelope");
   }
  }
  ck(s('!specialHits({type:"special",variant:"laserSweep",y:0,side:-1},20,0,11)'),"laser warning itself harmless");
+ ck(s(`(()=>{const a={type:"special",variant:"crossfire",side:-1,y:player.y-120,phase:0};const before=specialGeometry(a);a.y+=20;const after=specialGeometry(a);return before.length===2&&before.every((shape,i)=>shape.points.length===4&&(shape.points[0][0]-shape.x)*(after[i].x-shape.x)>0&&shape.points[0][1]>shape.y)&&before[0].x<after[0].x&&before[1].x>after[1].x})()`),"crossfire arrow tips follow diagonal motion");
+ ck(s('SPECIAL_VISUALS.crossfire.color!==DEFAULT_HAZARDS.main&&SPECIAL_VISUALS.crossfire.color!==DEFAULT_HAZARDS.twist'));
+ ck(s('specialGeometry({type:"special",variant:"splittingShards",side:1,y:-35,phase:0}).length===1&&specialGeometry({type:"special",variant:"splittingShards",side:1,y:player.y,phase:0}).length===2'));
+
  s('startGame();Math.random=()=>.5;chooseHazardPattern=()=>"laserSweep";obstacles=[{type:"wall",gapPosition:0,height:24,y:-25,passed:false}]');
  eq(s('spawnObstacle()'),null);eq(s('pendingEndlessPattern'),"laserSweep");eq(s('spawnedWaves'),0);eq(s('obstacles.length'),1);
  s('obstacles[0].y=600;obstacles[0].passed=true');ck(s('spawnObstacle()!==null'));eq(s('spawnedWaves'),1);eq(s('pendingEndlessPattern'),null);
