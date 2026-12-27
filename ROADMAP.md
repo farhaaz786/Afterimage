@@ -286,3 +286,8 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 ## Corrected Coin Rush / Magnet rule — founder approved release
 - [x] No free Coin Rush pickup may spawn or be collected while a magnet is active; uncollected Rush drops are cleared when a magnet begins. The bought/stored magnet is usable during an active Coin Rush and consumes exactly one stored item. Free magnet pickup stacking remains disabled. Coin Rush remains pickup-only; 10% Endless / 15% campaign of rare rolls unchanged.
 - [x] 904 premium polish, 240 progression, 491 daily, 186 toolbar and 231 campaign traversal automated assertions passed. Supersedes previous mutually exclusive rule. Founder requested direct main update; physical iPhone retest pending.
+
+## Result coins — private candidate
+- [x] Show the exact collected amount followed by the actual game coin glyph and 'collected' on all result screens; no reward calculations changed. Accessibility label retains the coin meaning.
+- [x] 915 polish, 240 progression, 491 daily, 186 toolbar, 231 campaign traversal and seven isolated preview assertions passed. iPhone visual review pending.
+- [ ] Founder approval to update main.
