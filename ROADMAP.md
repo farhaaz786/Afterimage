@@ -291,3 +291,8 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Show the exact collected amount followed by the actual game coin glyph and 'collected' on all result screens; no reward calculations changed. Accessibility label retains the coin meaning.
 - [x] 915 polish, 240 progression, 491 daily, 186 toolbar, 231 campaign traversal and seven isolated preview assertions passed. iPhone visual review pending.
 - [ ] Founder approval to update main.
+
+## Expert campaign: 75 total levels — private candidate
+- [x] Append fixed levels 51–75 (65–113 waves); higher starting speed within existing cap, gradually tighter wave intervals and gate openings, more advanced formations, increased first-clear rewards. Level 75: Stellar Apex. First 50 definitions verified exactly unchanged; save IDs preserved.
+- [x] 1,036 premium-polish, 240 progression, 491 daily, 186 toolbar, 456 campaign traversal and 8 isolated expert-sandbox assertions passed. All 150 simulated completions of levels 26–75 succeeded across three phone sizes. Level 75: 150–176 seconds without pickups or failures. No physical iPhone retest yet.
+- [ ] Founder approval before updating main.
