@@ -789,7 +789,7 @@ const powerCatalog={
  boost:{name:"Hyperdrive",short:"Boost",tag:"+350 pts",symbol:"↑",color:"#91ffa4",price:350,desc:"Endless only: earn 350 points as you boost along a flowing coin trail."},
  magnet:{name:"Coin Magnet",short:"Magnet",tag:"MAGNET",symbol:"M",color:"#ff9dea",price:200,desc:"Pull nearby coins toward you for 8 seconds."},
  shield:{name:"Shield",short:"Shield",tag:"10s SHIELD",symbol:"S",color:"#72d6ff",price:450,desc:"Become immune to every hazard for 10 seconds."},
- rush:{name:"Coin Rush",short:"Rush",tag:"15s RUSH",symbol:"C",color:"#ffd34e",price:null,desc:"Rare free pickup: 15 hazard-free seconds of flowing coins."},
+ rush:{name:"Coin Rush",short:"Rush",tag:"15s RUSH",symbol:"C",color:"#ffd34e",price:null,desc:"Rare free pickup: 15 hazard-free seconds in a full-screen carpet of coins."},
  doubleCoins:{name:"2× Coin Booster",short:"Coins",tag:"2× COINS",symbol:"2×",color:"#ffcf6b",price:200,desc:"Double every collected coin for 30 seconds."},
  doubleScore:{name:"2× Score Booster",short:"Score",tag:"2× SCORE",symbol:"2×",color:"#91c4ff",price:200,desc:"Double survival, spark, near-miss and Hyperdrive points for 30 seconds."}
 };
@@ -1192,7 +1192,7 @@ function challengeRunEnded(completedLevel=false){
 }
 // Inert adapter callbacks, for future verified ad-provider integration.
 const rewardCallbacks={onRewardedAdComplete(){},onRewardedAdFailed(){},onReviveReward(){},onDoubleCoinsReward(){},onPowerUpTrialReward(){}};
-let loot=[],metres=0,runCoins=0,jet=null,magnet=0,shield=0,coinRush=0,doubleCoins=0,doubleScore=0,rushTimer=0,rushPhase=0,nextTrail=0,nextSingle=0,rareAt=0,burst=0;
+let loot=[],metres=0,runCoins=0,jet=null,magnet=0,shield=0,coinRush=0,doubleCoins=0,doubleScore=0,rushRowY=0,rushSpacingPx=22,nextTrail=0,nextSingle=0,rareAt=0,burst=0;
 let trailHistory=[],trailSample=0;
 const TRAIL_LIFE=.65, TRAIL_SAMPLE=.025;
 function resetTrail(){trailHistory=[];trailSample=0;}
@@ -1215,7 +1215,7 @@ function tickMultipliers(dt){
 }
 function resetLoot(){
  resetTrail();
- loot=[];metres=runCoins=magnet=shield=coinRush=doubleCoins=doubleScore=rushTimer=rushPhase=burst=0;jet=null;nextTrail=.55;nextSingle=levelRun?2.8+Math.random()*2:.9+Math.random()*.6;rareAt=12+Math.random()*10;
+ loot=[];metres=runCoins=magnet=shield=coinRush=doubleCoins=doubleScore=rushRowY=burst=0;rushSpacingPx=22;jet=null;nextTrail=.55;nextSingle=levelRun?2.8+Math.random()*2:.9+Math.random()*.6;rareAt=12+Math.random()*10;
 }
 function recordRun(){
  profile.longest=Math.max(profile.longest,Math.floor(metres));
@@ -1263,10 +1263,21 @@ function jetTrail(duration=2.35){
  }
  return speed;
 }
+// A tightly packed carpet across the entire screen, not sparse coin lanes.
+const RUSH_MIN_SPACING=22,RUSH_MAX_VISIBLE=1100;
+function rushCellSize(){
+ // Full-density phone layout; adapt very large windows to bound memory and draw cost.
+ return Math.max(RUSH_MIN_SPACING,Math.sqrt(Math.max(1,W)*(Math.max(1,H)+48)/RUSH_MAX_VISIBLE));
+}
 function rushRow(y){
- // Five gently shifting columns across the entire reachable play corridor.
- const phase=rushPhase++*.62;
- for(let i=0;i<5;i++)loot.push({kind:"coin",x:corridorX(.05+i*.225+.022*Math.sin(phase+i*.8)),y});
+ const span=Math.max(0,(PLAY_RIGHT-PLAY_LEFT)*W);
+ const columns=Math.max(2,Math.ceil(span/rushSpacingPx)+1);
+ for(let i=0;i<columns;i++)loot.push({kind:"coin",x:corridorX(i/(columns-1)),y});
+}
+function fillCoinRush(){
+ rushSpacingPx=rushCellSize();rushRowY=0;
+ // Seed every visible row immediately, including below the player.
+ for(let y=0;y<=H+rushSpacingPx;y+=rushSpacingPx)rushRow(y);
 }
 function collectDrop(d){
  if(d.kind==="coin"){bankCoin(d);return true}
@@ -1284,8 +1295,7 @@ function collectDrop(d){
   const distance=powerValue("boost");
   jet={start:metres,time:0,speed:0,distance,duration:2.35*distance/350,basePoints:0,points:0};jet.speed=jetTrail(jet.duration);
  }else if(d.kind==="rush"){
-  rewindUnfinishedWaves();coinRush=15;rushPhase=0;rushTimer=.18;
-  for(let y=25;y<player.y-55;y+=48)rushRow(y);
+  rewindUnfinishedWaves();coinRush=15;fillCoinRush();
  }
  addStat("powerUses");saveProfile();updateRunTools();pulse(playerX(),player.y,powerCatalog[d.kind].color,54);startPowerVisual(d.kind);playCue(d.kind);tactile("power");return true;
 }
@@ -1296,7 +1306,8 @@ function advanceCoinFlow(dt,speed){
   const d=loot[i];d.y+=speed*dt;
   const dy=d.y-player.y;
   if(magnet>0&&Math.abs(dy)<175)d.x+=(player.xRatio-d.x)*(1-Math.exp(-14*dt));
-  if(Math.hypot(d.x*W-playerX(),dy)<22){loot.splice(i,1);bankCoin(d,false);collected++}
+  const dx=d.x*W-playerX();
+  if(Math.abs(dy)<22&&dx*dx+dy*dy<22*22){loot.splice(i,1);bankCoin(d,false);collected++}
   else if(d.y>H+30)loot.splice(i,1);
  }
  if(collected)saveProfile();
@@ -1334,9 +1345,11 @@ function tickCoinRush(dt,speed){
  const step=Math.min(dt,coinRush);
  const flowSpeed=Math.min(330,speed);
  metres+=speed*step/20;elapsed+=step;score+=step*10*scoreFactor();
- rushTimer-=step;
- while(rushTimer<=0){rushRow(-20);rushTimer+=.18}
- advanceCoinFlow(step,flowSpeed);tickMagnet(step);
+ // Spawn by travelled pixels, so spacing remains constant at any game speed.
+ advanceCoinFlow(step,flowSpeed);
+ rushRowY+=flowSpeed*step;
+ while(rushRowY>=rushSpacingPx){rushRowY-=rushSpacingPx;rushRow(rushRowY);}
+ tickMagnet(step);
  coinRush=Math.max(0,coinRush-step);
  if(coinRush<1e-8){
   coinRush=0;loot=[];spawnTimer=.75;sparkTimer=.9;nextTrail=.65;nextSingle=1.2;rareAt=Math.max(rareAt,8);
@@ -1369,21 +1382,42 @@ function tickLoot(dt,speed){
   }else if(d.y>H+30)loot.splice(i,1);
  }
 }
+function drawCoinGlyph(c,x,y){
+ c.fillStyle="#985908";c.strokeStyle="#100b1a";c.lineWidth=5;
+ c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.stroke();c.fill();
+ c.strokeStyle="#ffd34e";c.lineWidth=2.5;c.stroke();
+ c.fillStyle="#ffd34e";c.fillRect(x-1.7,y-4,3.4,8);
+ c.fillStyle="#fff6b7";c.fillRect(x-4,y-6,5,1.6);
+}
+let rushCoinSprite=null,rushCoinSpriteDPR=0;
+function getRushCoinSprite(){
+ if(rushCoinSprite&&rushCoinSpriteDPR===DPR)return rushCoinSprite;
+ try{
+  const sprite=document.createElement?.("canvas");if(!sprite)return null;
+  sprite.width=sprite.height=Math.ceil(24*DPR);
+  const c=sprite.getContext("2d");if(!c)return null;
+  c.setTransform(DPR,0,0,DPR,0,0);drawCoinGlyph(c,12,12);
+  rushCoinSprite=sprite;rushCoinSpriteDPR=DPR;
+  return sprite;
+ }catch{return null}
+}
 function drawLoot(){
  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
+ // One cached coin image keeps hundreds of coins cheap to render on phones.
+ const sprite=coinRush>0?getRushCoinSprite():null;
  for(const d of loot){
   if(d.y<-44||d.y>H+30)continue;
-  const x=d.x*W,y=d.y,coin=d.kind==="coin",r=coin?8:16;
-  const color=coin?"#ffd34e":powerCatalog[d.kind].color;
-  ctx.fillStyle=coin?"#985908":"#090d20";ctx.strokeStyle="#100b1a";ctx.lineWidth=5;
-  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.fill();
-  ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
-  ctx.fillStyle=color;
-  if(coin){ctx.fillRect(x-1.7,y-4,3.4,8);ctx.fillStyle="#fff6b7";ctx.fillRect(x-4,y-6,5,1.6)}
-  else{
-   ctx.font="bold 17px Arial";ctx.fillText(powerCatalog[d.kind].symbol,x,y);
-   ctx.font="bold 11px Arial";ctx.fillText(d.kind==="boost"?"+"+powerValue("boost")+" pts":d.kind==="shield"?powerValue("shield")+"s SHIELD":powerCatalog[d.kind].tag,x,y-26);
+  const x=d.x*W,y=d.y;
+  if(d.kind==="coin"){
+   if(sprite)ctx.drawImage(sprite,x-12,y-12,24,24);else drawCoinGlyph(ctx,x,y);
+   continue;
   }
+  const color=powerCatalog[d.kind].color;
+  ctx.fillStyle="#090d20";ctx.strokeStyle="#100b1a";ctx.lineWidth=5;
+  ctx.beginPath();ctx.arc(x,y,16,0,Math.PI*2);ctx.stroke();ctx.fill();
+  ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle=color;
+  ctx.font="bold 17px Arial";ctx.fillText(powerCatalog[d.kind].symbol,x,y);
+  ctx.font="bold 11px Arial";ctx.fillText(d.kind==="boost"?"+"+powerValue("boost")+" pts":d.kind==="shield"?powerValue("shield")+"s SHIELD":powerCatalog[d.kind].tag,x,y-26);
  }
  ctx.restore();
 }
@@ -2631,7 +2665,9 @@ function drawHUD() {
   if(magnet>0){ctx.fillStyle="#ff9dea";ctx.fillText("M "+Math.ceil(magnet)+"s",W/2,powerHUDY)}
   if(shield>0||coinRush>0){
     ctx.fillStyle=shield>0?"#72d6ff":"#ffd34e";ctx.font="bold 13px Arial";
-    ctx.fillText(shield>0?"SHIELD "+Math.ceil(shield)+"s":"COIN RUSH "+Math.ceil(coinRush)+"s",W/2,powerHUDY+16);
+    const status=shield>0?"SHIELD "+Math.ceil(shield)+"s":"COIN RUSH "+Math.ceil(coinRush)+"s";
+    ctx.strokeStyle="rgba(3,6,12,.95)";ctx.lineWidth=4;ctx.lineJoin="round";
+    ctx.strokeText(status,W/2,powerHUDY+16);ctx.fillText(status,W/2,powerHUDY+16);
   }
   if(doubleCoins>0||doubleScore>0){
     const labels=[];if(doubleCoins>0)labels.push("2× COINS "+Math.ceil(doubleCoins)+"s");if(doubleScore>0)labels.push("2× SCORE "+Math.ceil(doubleScore)+"s");
