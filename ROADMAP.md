@@ -277,3 +277,8 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Immediately fill the entire screen with closely packed coins; preserve 15 seconds, hazard-free play, rare pickup-only availability, real pickup accounting, magnet and 2× coins. Coin rows advance by pixel distance, with cached glyphs and bounded density for large screens.
 - [x] Automated checks: 849 premium polish, 240 progression, 491 daily, 186 toolbar, 231 campaign traversal, nine isolated immediate-rush demo checks. Mobile rendering quality and increased coin earnings need physical iPhone review.
 - [ ] Founder approval before updating main.
+
+## Coin Rush balance — founder approved main release
+- [x] Full-screen dense rush approved after founder playtest. Reduced chance among rare-power rolls from 15% to 10% in Endless and 23% to 15% in campaign.
+- [x] Coin Magnet and Coin Rush are mutually exclusive (supersedes the previous combined-magnet behavior). Existing stock is not consumed on a blocked activation; 2× Coins and 2× Score remain usable.
+- [x] 884 premium-polish, 240 progression, 491 daily, 186 toolbar and 231 campaign traversal assertions passed. New balance rules tested via automated simulation; no separate iPhone test requested before release.
