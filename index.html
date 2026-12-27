@@ -2688,11 +2688,9 @@ function specialStroke(points,color,width=1,alpha=1,dash=[]){
  ctx.beginPath();ctx.moveTo(...points[0]);for(let i=1;i<points.length;i++)ctx.lineTo(...points[i]);ctx.stroke();ctx.restore();
 }
 function drawSpecialObstacle(o){
- const shapes=specialGeometry(o),safe=specialSafeX(o),look=SPECIAL_VISUALS[o.variant];
- // A subtle cyan opening marker is informational, never a collider.
- ctx.shadowBlur=0;ctx.strokeStyle="#75dfe7";ctx.lineWidth=1.5;ctx.globalAlpha=.68;
- ctx.beginPath();ctx.moveTo(safe-19,o.y-8);ctx.lineTo(safe-13,o.y);ctx.lineTo(safe-19,o.y+8);
- ctx.moveTo(safe+19,o.y-8);ctx.lineTo(safe+13,o.y);ctx.lineTo(safe+19,o.y+8);ctx.stroke();ctx.globalAlpha=1;
+ // Reveal the obstacle, not the solution. Safe paths remain in the
+ // collision geometry and scheduler but are no longer marked on-screen.
+ const shapes=specialGeometry(o),look=SPECIAL_VISUALS[o.variant];
  if(o.variant==="laserSweep"&&(!shapes.length||o.y<H*.77-145)){
   const w=W*.69,x=o.side<0?0:W-w;
   ctx.strokeStyle=look.edge;ctx.globalAlpha=.58;ctx.setLineDash([7,6]);ctx.lineWidth=2;
