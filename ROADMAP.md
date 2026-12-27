@@ -319,3 +319,14 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Founder approved the seven new Endless hazards and label-free artwork after iPhone playtesting, conditional on removing blue escape-route arrows. Removed the cyan guidance chevrons from every new hazard; their real safe routes, shared collision geometry and spacing protections remain intact. Laser warning outline and hazard-specific direction cues retained. Campaign routes, speed and player saves unchanged.
 - [x] 1,300 premium-polish, 240 progression, 491 daily, 186 toolbar and 456 campaign traversal assertions passed. Native-canvas inspection confirmed the removal of the blue arrows. Previous main backed up at backup/pre-endless-seven-hazards-20261227.
 - [x] Founder authorised updating main and the original GitHub Pages link.
+
+
+## Launch-readiness candidate — private, founder review pending
+- [x] Original opaque 1024×1024 Nova Streak icon, with 192 and 512 px web icon assets and install manifest. Source assets ready for future native packaging, not yet an iOS build.
+- [x] Local progress backup and recovery, cross-tab stale-write protection, redundant best-score snapshot and per-physics-frame save batching. Existing save identifiers and cosmetic/level IDs preserved. Recovery is local only; browser data deletion and device loss are not covered by this backup.
+- [x] Cache the core web build and bundled audio/icon assets for offline use after a successful online visit. Service-worker tests simulate offline operation; native iOS airplane-mode test remains pending. Bump SW cache version with future changed static assets.
+- [x] Reuse cached coin artwork, compact dense coin arrays in place, batch wallet rendering and saves, cull offscreen hazards and avoid unused collision geometry allocations. A deterministic 15-second Rush with stored magnet and 2× coins produced the same 4,202 coins before and after; primary writes 334 → 298. This is a synthetic test, not a representative player earnings or iPhone FPS claim.
+- [x] Common/Rare/Epic/Legendary cosmetic categories; one consistent 15% character deal and one trail deal per London calendar day, generated from the date; no change to base prices or power-up prices. Quotes expire at rollover; elite achievement cosmetics remain non-purchasable. Review real-player progression before adjusting base prices/rewards.
+- [x] Locally rendered shareable score card (run score, personal best, equipped character/trail), native file sharing when supported and PNG download fallback. Existing friend challenge links remain available.
+- [x] 1,356 polish, 240 progression, 491 daily, 186 toolbar and 456 campaign-traversal assertions plus offline-cache simulation passed; card/icon rendered with real canvas. iPhone physical offline, sharing and performance test pending. Founder opted out of a new-player tutorial.
+- [ ] Founder approval before main release; iOS packaging is the next milestone.

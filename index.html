@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
+<meta name="theme-color" content="#03060c">
+<link rel="icon" type="image/png" href="./app-icon-192.png">
+<link rel="apple-touch-icon" href="./app-icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
 <style>
 * {
   box-sizing: border-box;
@@ -105,7 +109,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .challengeHint{text-align:left;color:#9db5c7;font-size:12px;line-height:1.45;margin:6px 0 14px}.normalHeading{border-top:1px solid #29465b;padding-top:18px;margin-top:20px}
 .modeButtons{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modeButtons button{padding:18px 5px;letter-spacing:1px}.modeButtons button.secondary{background:#10263a;color:#caf4ff;box-shadow:none}
 .shopTabs{display:flex;gap:8px;margin:0 0 14px}.shopTabs button{flex:1;padding:12px 5px;border-color:#29465b;background:#0c1a2c;color:#b4d6e5;box-shadow:none}.shopTabs .current{border-color:#70eaff;color:#70eaff}
-.shopAction{margin:0 0 12px}.tile{min-height:94px;font-size:12px;line-height:1.25}.tile canvas{width:62px;height:52px}.levelList{display:grid;gap:8px;text-align:left}
+.rarity{font-size:10px!important;font-weight:700;letter-spacing:.2px}.dailyDeal{font-size:12px;color:#ffd280;background:#172331;border:1px solid #645237;border-radius:8px;padding:9px;margin:0 0 9px}.dailyDeal s{color:#b9c6ce;margin-left:5px}.dailyOffer{width:100%;margin:0 0 9px;background:#172331;color:#ffd280;border:1px solid #645237;box-shadow:none;font-size:12px;letter-spacing:0;padding:9px}.shopAction{margin:0 0 12px}.tile{min-height:94px;font-size:12px;line-height:1.25}.tile canvas{width:62px;height:52px}.levelList{display:grid;gap:8px;text-align:left}
 .levelRow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;text-align:left;letter-spacing:0;padding:13px 12px;border-radius:12px;background:#0b182a;color:#d7f7ff;border:1px solid #243b53;box-shadow:none;width:100%}.levelRow:not(:disabled){border-color:#3b7085}.levelRow:disabled{opacity:.5}.levelRow .levelNo{font-size:19px;color:#81eaff}.levelRow .levelStatus{font-size:12px;color:#8fdcce}.levelRow strong{font-size:14px}.levelRow small{color:#9cabbe;font-size:12px;line-height:1.35}
 .powerCard{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:12px;text-align:left;padding:16px;background:#101e30;border:1px solid #2c465b;border-radius:14px;margin:12px 0}.powerCard .symbol{font-size:30px;font-weight:bold;text-align:center;color:var(--ink)}.powerCard h3{font-size:17px;margin:0 0 5px}.powerCard p{color:#abc2d1;font-size:13px;margin:0;line-height:1.5}.powerCard button{grid-column:1/-1;padding:12px 8px;color:#091320;background:#8feaff;box-shadow:none;font-size:14px}.powerCard .stock{font-size:12px;color:#ffd96b}
 /* Progression panels share the current dark arcade palette. */
@@ -344,7 +348,7 @@ function friendResultMarkup(){
  return '<div class="friendGoal">'+(gap<=0?'Friend challenge beaten! · '+numberLabel(friendTarget)+' points':'Friend challenge · '+numberLabel(gap)+' more point'+(gap===1?"":"s")+' to beat '+numberLabel(friendTarget))+'</div>';
 }
 function shareControls(){
- return !levelRun&&Math.floor(score)>0?'<button class="secondary" data-go="share-score">CHALLENGE A FRIEND</button><div id="shareFeedback" class="hidden" role="status"></div><input id="shareLink" class="hidden" aria-label="Friend challenge link" readonly>':'';
+ return !levelRun&&Math.floor(score)>0?'<button class="secondary" data-go="share-score">CHALLENGE A FRIEND</button><button class="secondary" data-go="share-card">SHARE SCORE CARD</button><div id="shareFeedback" class="hidden" role="status"></div><input id="shareLink" class="hidden" aria-label="Friend challenge link" readonly>':'';
 }
 function shareFeedback(message,link=""){
  if(state!=="over"||page!=="result")return;
@@ -363,6 +367,40 @@ async function shareScore(){
  }
  try{if(nav?.clipboard?.writeText){await nav.clipboard.writeText(text+" "+url);shareFeedback("Challenge link copied. Send it to a friend.");return true;}}catch{}
  shareFeedback("Copy this link to challenge a friend.",url);return true;
+}
+// Share a locally rendered, original image; never include wallet balances,
+// identity, or any private profile data.
+function makeScoreCard(target,personalBest){
+ if(!Number.isSafeInteger(target)||target<1)return null;
+ const card=document.createElement?.("canvas");if(!card)return null;
+ card.width=1080;card.height=1080;const c=card.getContext("2d");if(!c)return null;
+ c.fillStyle="#050a14";c.fillRect(0,0,1080,1080);
+ const glow=c.createRadialGradient(540,310,25,540,310,420);glow.addColorStop(0,"#164c65");glow.addColorStop(1,"#050a14");c.fillStyle=glow;c.fillRect(0,0,1080,1080);
+ c.fillStyle="#0d1e30";c.fillRect(45,45,990,990);c.strokeStyle="#315b72";c.lineWidth=4;c.strokeRect(45,45,990,990);
+ c.textAlign="center";c.fillStyle="#82e8fb";c.font="bold 65px Arial";c.fillText("NOVA STREAK",540,150);
+ const points=Array.from({length:22},(_,i)=>({x:540-86*Math.sin(i/12),y:310+i*8,age:i/21*TRAIL_LIFE}));
+ strokeTrail(c,points,trailCatalog[profile.trail][2],3,trailCatalog[profile.trail][3]);drawAvatar(c,540,310,profile.skin,6);
+ c.fillStyle="#b6d1df";c.font="bold 35px Arial";c.fillText("ENDLESS SCORE",540,568);
+ const value=numberLabel(target);c.font="bold "+Math.min(130,Math.floor(920/Math.max(5,value.length)*1.4))+"px Arial";c.fillStyle="#84e9fa";c.fillText(value,540,716,900);
+ c.fillStyle="#f6d58a";c.font="bold 37px Arial";c.fillText("PERSONAL BEST  "+numberLabel(personalBest),540,800,900);
+ c.fillStyle="#d3e6ef";c.font="bold 34px Arial";c.fillText("CAN YOU BEAT ME?",540,927);
+ return card;
+}
+async function shareScoreCard(){
+ if(state!=="over"||page!=="result"||levelRun)return false;
+ const target=Math.floor(score),url=friendChallengeURL(target),nav=window.navigator;
+ try{
+  const card=makeScoreCard(target,Math.max(target,best));if(!card)return shareScore();
+  // Synchronous encoding retains the user gesture for native file sharing.
+  const data=card.toDataURL("image/png"),name="nova-streak-"+target+".png";
+  if(typeof File==="function"&&nav?.share&&nav?.canShare){
+   const bytes=Uint8Array.from(atob(data.split(",")[1]),x=>x.charCodeAt(0)),file=new File([bytes],name,{type:"image/png"});
+   if(nav.canShare({files:[file]})){
+    try{await nav.share({title:"NOVA STREAK",text:"Can you beat my score of "+numberLabel(target)+"?",url,files:[file]});return true;}catch(err){if(err?.name==="AbortError")return false;}
+   }
+  }
+  const a=document.createElement("a");a.href=data;a.download=name;a.click();shareFeedback("Score card saved. Share the image with your friends.",url);return true;
+ }catch{return shareScore();}
 }
 // Audio, accessibility and tactile feedback are independent of gameplay.
 const SETTINGS_KEY="afterimage.settings.v1";
@@ -659,8 +697,8 @@ function visiblePersonalBest(current=Math.floor(score)){
 const BEST_KEY="afterimageWeaveBest";
 function readStoredPersonalBest(){
  try{
-  const n=Number(localStorage.getItem(BEST_KEY));
-  return Number.isSafeInteger(n)&&n>=0?n:0;
+  const values=[BEST_KEY,BEST_KEY+".backup.v1"].map(key=>Number(localStorage.getItem(key)));
+  return Math.max(0,...values.filter(n=>Number.isSafeInteger(n)&&n>=0));
  }catch{return null}
 }
 function mergeStoredPersonalBest(stored=readStoredPersonalBest()){
@@ -676,7 +714,7 @@ function flushPersonalBest(){
  mergeStoredPersonalBest();
  if((state==="playing"||state==="paused")&&!levelRun)best=visiblePersonalBest();
  if(best===lastSavedBest)return;
- try{localStorage.setItem(BEST_KEY,String(best));lastSavedBest=best;}catch{}
+ try{localStorage.setItem(BEST_KEY,String(best));lastSavedBest=best;try{localStorage.setItem(BEST_KEY+".backup.v1",String(best));}catch{}}catch{}
 }
 function updateLiveRecord(dt=0,celebrate=true){
  if(state!=="playing"||levelRun)return;
@@ -788,6 +826,44 @@ const trailCatalog=[
  ["Fire Trail",15000,["#fff0ab","#ffbe52","#ff792f","#e34c39","#8e2936"],"fire"],
  ["Snow Trail",18000,["#f7ffff","#d9f7ff","#a2dcff","#7aabe9","#5f83b4"],"snow"]
 ];
+const rarityColors={Common:"#afc5d0",Rare:"#78bae8",Epic:"#bb9cee",Legendary:"#ffd280"};
+function cosmeticRarity(kind,i){
+ const item=(kind==="skin"?catalog:trailCatalog)[i];
+ if(!item)return "Common";
+ const price=item[1];
+ if(price===null)return "Legendary";
+ const limits=kind==="skin"?[900,2200,5000]:[1000,4500,9000];
+ return price<limits[0]?"Common":price<limits[1]?"Rare":price<limits[2]?"Epic":"Legendary";
+}
+function cosmeticDeal(kind,day=currentChallengeDay()){
+ const items=kind==="skin"?catalog:trailCatalog;
+ const eligible=items.map((item,i)=>({i,price:item[1]})).filter(x=>Number.isSafeInteger(x.price)&&x.price>0);
+ // Deterministic daily rotation; refreshing or reopening cannot reroll a deal.
+ let seed=2166136261;for(const c of day+kind)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;
+ const picked=eligible[seed%eligible.length];
+ return {day,index:picked.i,percent:15,base:picked.price,price:Math.ceil(picked.price*.85)};
+}
+function cosmeticPrice(kind,i,day=currentChallengeDay()){
+ const item=(kind==="skin"?catalog:trailCatalog)[i];
+ if(!item||item[1]===null)return null;
+ if(item[1]===0)return 0;
+ const deal=cosmeticDeal(kind,day);
+ return i===deal.index?deal.price:item[1];
+}
+function rarityMarkup(kind,i){
+ const rarity=cosmeticRarity(kind,i);return '<small class="rarity" style="color:'+rarityColors[rarity]+'">'+rarity+'</small>';
+}
+function shopOfferMarkup(kind,day,owned){
+ const deal=cosmeticDeal(kind,day);
+ if(owned.includes(deal.index))return "";
+ const name=(kind==="skin"?catalog:trailCatalog)[deal.index][0],action=(kind==="skin"?"pick":"trail-")+deal.index;
+ return '<button class="dailyOffer" data-go="'+action+'">TODAY’S DEAL · '+name+' · 15% OFF</button>';
+}
+function dealMarkup(kind,i,day,owned){
+ const deal=cosmeticDeal(kind,day);
+ if(owned||i!==deal.index)return "";
+ return '<div class="dailyDeal">DAILY DEAL · 15% OFF <s>'+numberLabel(deal.base)+'</s> <strong>'+numberLabel(deal.price)+' coins</strong></div>';
+}
 const powerCatalog={
  boost:{name:"Hyperdrive",short:"Boost",tag:"+350 pts",symbol:"↑",color:"#91ffa4",price:350,desc:"Endless only: earn 350 points as you boost along a flowing coin trail."},
  magnet:{name:"Coin Magnet",short:"Magnet",tag:"MAGNET",symbol:"M",color:"#ff9dea",price:200,desc:"Pull nearby coins toward you for 8 seconds."},
@@ -853,6 +929,7 @@ function loginStatus(now=Date.now()){
  return {day,available:true,step:((nextStreak-1)%7)+1,streak:nextStreak};
 }
 function claimLogin(day){
+ if(!profileWriteAllowed()&&saveConflict)return false;
  const status=loginStatus();
  if(!status.available||day!==status.day||!Number.isSafeInteger(profile.coins+loginRewards[status.step-1]))return false;
  profile.coins+=loginRewards[status.step-1];profile.login.lastDay=day;profile.login.streak=status.streak;
@@ -1048,11 +1125,40 @@ function restoreChallenges(p,v){
  }else p.daily=freshDaily(currentChallengeDay());
 }
 const walletKey="afterimage.progress.v1";
-let savedOK=true;
+const walletBackupKey=walletKey+".backup.v1";
+let savedOK=true,backupOK=true,saveConflict=false,saveRecovered=false,lastProfileRaw=null,lastBackupAt=-Infinity,profileDirty=false,profileBatchDepth=0;
+function parseProfileRaw(raw){
+ if(typeof raw!=="string")return null;
+ try{const value=JSON.parse(raw);return value&&typeof value==="object"&&!Array.isArray(value)?value:null;}catch{return null;}
+}
+function readProfileSource(){
+ try{lastProfileRaw=localStorage.getItem(walletKey)??null;}catch{savedOK=false;}
+ const primary=parseProfileRaw(lastProfileRaw);
+ let fallback=null;
+ try{fallback=parseProfileRaw(localStorage.getItem(walletBackupKey));}catch{backupOK=false;}
+ // Existing partial legacy profiles are still migrated. If a complete backup
+ // exists, reject a torn/empty primary rather than erasing purchases.
+ const complete=v=>v&&Number.isSafeInteger(v.coins)&&v.coins>=0&&Number.isSafeInteger(v.total)&&v.total>=0&&Array.isArray(v.owned)&&Array.isArray(v.ownedTrails)&&v.stock&&typeof v.stock==="object"&&Number.isSafeInteger(v.clearedLevels)&&Array.isArray(v.levelBest);
+ if(primary&&(!complete(fallback)||complete(primary)))return primary;
+ if(fallback){saveRecovered=true;return fallback;}
+ if(lastProfileRaw!==null)savedOK=false;
+ return null;
+}
+function profileWriteAllowed(){
+ if(saveConflict)return false;
+ try{
+  const current=localStorage.getItem(walletKey)??null;
+  if(current!==lastProfileRaw){saveConflict=true;savedOK=false;return false;}
+  return true;
+ }catch{savedOK=false;return false;}
+}
+function saveStatusMarkup(){
+ return saveConflict?'<p role="status">Progress changed in another tab. Close this tab and reopen the latest game to protect your save.</p>':!savedOK?'<p role="status">Storage unavailable. Progress may be temporary.</p>':!backupOK?'<p role="status">Progress saved, but the backup could not be written.</p>':saveRecovered?'<p role="status">Your local backup was recovered.</p>':"";
+}
 function readProfile(){
  const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,starter100Claimed:false,owned:[0],skin:0,ownedTrails:[0,1],trail:1,claimed:[],stock:{boost:0,magnet:0,shield:0,rush:0,doubleCoins:0,doubleScore:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
  try{
-  const v=JSON.parse(localStorage.getItem(walletKey)||"null");
+  const v=readProfileSource();
   if(!v){restoreChallenges(p,null);restoreProgression(p,null);return p;}
   p.starter100Claimed=v.starter100Claimed===true;
   for(const k of ["coins","total","longest","chain","jets","high"])
@@ -1070,32 +1176,58 @@ function readProfile(){
  return p;
 }
 const profile=readProfile();
+function persistProfile(forceBackup=false){
+ if(!profileWriteAllowed())return false;
+ const raw=JSON.stringify(profile);
+ try{
+  if(raw!==lastProfileRaw){localStorage.setItem(walletKey,raw);lastProfileRaw=raw;}
+  savedOK=true;profileDirty=false;
+ }catch{savedOK=false;return false;}
+ // A second validated snapshot is refreshed periodically during gameplay
+ // and immediately after important transactions/interruption. It never
+ // replaces a successful primary write with an earlier balance.
+ if(forceBackup||Date.now()-lastBackupAt>=1000){
+  try{localStorage.setItem(walletBackupKey,raw);lastBackupAt=Date.now();backupOK=true;}catch{backupOK=false;}
+ }
+ return true;
+}
 function saveProfile(){
  const unlocked=unlockAchievements(profile);
  if(state==="playing")runUnlocks.push(...unlocked);for(const i of unlocked)queueUnlock("skin",i,"ACHIEVEMENT UNLOCKED");
- try{localStorage.setItem(walletKey,JSON.stringify(profile));savedOK=true}
- catch(e){savedOK=false}
+ profileDirty=true;
+ if(!profileBatchDepth)persistProfile(true);
 }
-function equip(i){
+if(saveRecovered)persistProfile(true);
+window.addEventListener?.("storage",e=>{
+ if(e.key===walletKey&&e.newValue!==lastProfileRaw){saveConflict=true;savedOK=false;}
+});
+window.addEventListener?.("pagehide",()=>{if(profileDirty||lastProfileRaw!==null)persistProfile(true);});
+document.addEventListener?.("visibilitychange",()=>{if(document.hidden&&(profileDirty||lastProfileRaw!==null))persistProfile(true);});
+function equip(i,quotedDay=currentChallengeDay()){
+ if(!profileWriteAllowed()&&saveConflict)return false;
  if(!Number.isInteger(i)||!catalog[i])return false;
  if(!profile.owned.includes(i)){
-  const cost=catalog[i][1];
+  if(quotedDay!==currentChallengeDay())return false;
+  const cost=cosmeticPrice("skin",i,quotedDay);
   // Achievement characters are never purchasable, even with a large balance.
   if(!Number.isSafeInteger(cost)||cost<0||profile.coins<cost)return false;
   profile.coins-=cost;profile.owned.push(i);queueUnlock("skin",i,"PURCHASE COMPLETE");
  }
  profile.skin=i;saveProfile();return true;
 }
-function equipTrail(i){
+function equipTrail(i,quotedDay=currentChallengeDay()){
+ if(!profileWriteAllowed()&&saveConflict)return false;
  if(!Number.isInteger(i)||!trailCatalog[i])return false;
  if(!profile.ownedTrails.includes(i)){
-  const cost=trailCatalog[i][1];
+  if(quotedDay!==currentChallengeDay())return false;
+  const cost=cosmeticPrice("trail",i,quotedDay);
   if(profile.coins<cost)return false;
   profile.coins-=cost;profile.ownedTrails.push(i);queueUnlock("trail",i,"PURCHASE COMPLETE");
  }
  profile.trail=i;saveProfile();return true;
 }
 function buyPower(kind){
+ if(!profileWriteAllowed()&&saveConflict)return false;
  if(!Object.hasOwn(powerCatalog,kind))return false;
  const cost=powerCatalog[kind].price;
  // Coin Rush is pickup-only. Reject attempts through the UI or function.
@@ -1104,6 +1236,7 @@ function buyPower(kind){
  profile.coins-=cost;profile.stock[kind]++;saveProfile();return true;
 }
 function buyUpgrade(kind,expectedLevel){
+ if(!profileWriteAllowed()&&saveConflict)return false;
  if(!Object.hasOwn(upgradeCatalog,kind)||state==="playing"||state==="paused"||state==="celebrating")return false;
  const level=profile.upgrades[kind],cost=upgradeCatalog[kind].costs[level];
  if(level!==expectedLevel||!Number.isSafeInteger(cost)||profile.coins<cost)return false;
@@ -1145,6 +1278,7 @@ function renderPowerTimers(){
  }
 }
 function usePower(kind){
+ if(!profileWriteAllowed()&&saveConflict)return false;
  if(!canActivate(kind,"stock")||profile.stock[kind]<=0)return false;
  profile.stock[kind]--;saveProfile();collectDrop({kind},"stock");updateRunTools();return true;
 }
@@ -1195,6 +1329,7 @@ function challengeEvent(metric,amount=1,save=true){
  if(changed&&save)saveProfile();
 }
 function claimNormal(i,tier){
+ if(!profileWriteAllowed()&&saveConflict)return false;
  if(!Number.isInteger(i)||!profile.normal[i]||profile.normal[i].tier!==tier)return false;
  const def=normalDefinition(i,tier);
  if(normalProgress(i)<def.goal||!Number.isSafeInteger(profile.coins+def.reward))return false;
@@ -1204,6 +1339,7 @@ function claimNormal(i,tier){
  addStat("normalClaims");grantXP(20);saveProfile();queueReward(def.reward);playCue("reward");return true;
 }
 function claimDaily(i,day){
+ if(!profileWriteAllowed()&&saveConflict)return false;
  syncDaily();
  if(day!==profile.daily.day||!Number.isInteger(i)||i<0||i>=3||profile.daily.claimed[i])return false;
  const def=dailyDefinitions(day)[i];
@@ -1271,7 +1407,7 @@ function rewindUnfinishedWaves(){
 }
 function bankCoin(d,save=true){
  const amount=doubleCoins>0?2:1;runCoins+=amount;profile.total+=amount;profile.coins+=amount;grantXP(amount);challengeEvent("coins",amount,false);if(save)saveProfile();
- addParticles(d.x*W,d.y,"#ffda52",4);launchCoinVisual(d,amount);renderRunWallet();playCue("coin");
+ addParticles(d.x*W,d.y,"#ffda52",4);launchCoinVisual(d,amount);if(save)renderRunWallet();playCue("coin");
 }
 function tickMagnet(dt){
  const active=magnet>0;magnet=Math.max(0,magnet-dt);
@@ -1331,16 +1467,22 @@ function collectDrop(d,source="pickup"){
 }
 // Collect coins using actual player position. No pre-awarded or duplicate rewards.
 function advanceCoinFlow(dt,speed){
- let collected=0;
+ let collected=0,write=loot.length-1;
+ const delta=speed*dt,px=playerX(),py=player.y,pull=magnet>0?1-Math.exp(-14*dt):0;
+ // Compact survivors in reverse iteration order, preserving the exact
+ // original collection order, without hundreds of individual array splices.
  for(let i=loot.length-1;i>=0;i--){
-  const d=loot[i];d.y+=speed*dt;
-  const dy=d.y-player.y;
-  if(magnet>0&&Math.abs(dy)<175)d.x+=(player.xRatio-d.x)*(1-Math.exp(-14*dt));
-  const dx=d.x*W-playerX();
-  if(Math.abs(dy)<22&&dx*dx+dy*dy<22*22){loot.splice(i,1);bankCoin(d,false);collected++}
-  else if(d.y>H+30)loot.splice(i,1);
+  const d=loot[i];d.y+=delta;
+  const dy=d.y-py;
+  if(pull&&Math.abs(dy)<175)d.x+=(player.xRatio-d.x)*pull;
+  const dx=d.x*W-px;
+  if(Math.abs(dy)<22&&dx*dx+dy*dy<22*22){bankCoin(d,false);collected++}
+  else if(d.y<=H+30)loot[write--]=d;
  }
- if(collected)saveProfile();
+ const survivors=loot.length-write-1;
+ // When all survive, write is -1; when all are removed, survivors is 0.
+ if(survivors!==loot.length){loot.copyWithin(0,write+1);loot.length=survivors;}
+ if(collected){saveProfile();renderRunWallet();}
 }
 function boostProgress(t){return t*t*(3-2*t)}
 function boostBasePoints(distance,time,duration){
@@ -1439,7 +1581,7 @@ function getRushCoinSprite(){
 function drawLoot(){
  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
  // One cached coin image keeps hundreds of coins cheap to render on phones.
- const sprite=coinRush>0?getRushCoinSprite():null;
+ const sprite=getRushCoinSprite();
  for(const d of loot){
   if(d.y<-44||d.y>H+30)continue;
   const x=d.x*W,y=d.y;
@@ -1628,7 +1770,7 @@ function navMarkup(){
  return (state==="menu"?rankMarkup():"")+'<div class="wallet">◉ <span id="walletAmount">'+numberLabel(profile.coins)+'</span> coins</div><div class="nav"><button data-go="shop">Shop</button><button data-go="tasks">Challenges'+(n?' · '+n:'')+'</button></div>'+
  '<div class="nav secondaryNav"><button data-go="profile">Profile</button><button data-go="rewards">Daily rewards'+(login.available?' · Ready':'')+'</button></div>'+
  '<div class="nav secondaryNav utilityNav"><button data-go="guide">How to play</button><button data-go="settings">Settings</button></div>'+
- (savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>');
+ saveStatusMarkup();
 }
 function profileTabs(tab){
  return '<div class="profileTabs"><button class="'+(tab==="profile"?"current":"")+'" data-go="profile">Statistics</button><button class="'+(tab==="achievements"?"current":"")+'" data-go="achievements">Achievements</button></div>';
@@ -1652,7 +1794,7 @@ function upgradeMarkup(kind){
  const level=profile.upgrades[kind],spec=upgradeCatalog[kind],cost=spec.costs[level],maxed=level===spec.values.length-1,poor=profile.coins<cost;
  return '<div class="upgradeBlock"><div><span>Permanent upgrade · '+level+' / '+(spec.values.length-1)+'</span><strong>'+abilityText(kind,spec.values[level])+(maxed?"":" → "+abilityText(kind,spec.values[level+1]))+'</strong></div><progress aria-label="Permanent upgrade level" value="'+level+'" max="'+(spec.values.length-1)+'"></progress><button data-go="upgrade-'+kind+'-'+level+'" '+(maxed||poor?"disabled":"")+'>'+(maxed?"Fully upgraded":poor?"Need "+numberLabel(cost-profile.coins)+" more coins":"Upgrade · "+numberLabel(cost)+" coins")+'</button></div>';
 }
-let page="",selection=profile.skin,trailSelection=profile.trail;
+let page="",selection=profile.skin,trailSelection=profile.trail,shopQuoteDay="";
 function shopTabs(mode){
  return '<div class="shopTabs"><button class="'+(mode==="shop"?'current':'')+'" data-go="shop">Characters</button><button class="'+(mode==="trails"?'current':'')+'" data-go="trails">Trails</button><button class="'+(mode==="powers"?'current':'')+'" data-go="powers">Power-ups</button></div>';
 }
@@ -1695,18 +1837,20 @@ function showPanel(tab){
  if(!title)return;
  let content='<div class="panel"><div class="top"><button data-go="back">‹ Back</button><strong>◉ <span id="walletAmount">'+numberLabel(profile.coins)+'</span></strong></div><h2>'+title+'</h2>';
  if(tab==="shop"){
-  const [name,cost]=catalog[selection],owned=profile.owned.includes(selection),exclusive=cost===null;
+  shopQuoteDay=currentChallengeDay();
+  const [name]=catalog[selection],cost=cosmeticPrice("skin",selection,shopQuoteDay),owned=profile.owned.includes(selection),exclusive=cost===null;
   const disabled=profile.skin===selection||(!owned&&(exclusive||profile.coins<cost));
   const verb=owned?(profile.skin===selection?"Equipped":"Equip "+name):exclusive?"Achievement locked":disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins";
-  content+=shopTabs(tab)+lockerPreviewMarkup(name,owned,profile.skin===selection)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+verb+'</button>';
+  content+=shopTabs(tab)+shopOfferMarkup("skin",shopQuoteDay,profile.owned)+lockerPreviewMarkup(name,owned,profile.skin===selection)+dealMarkup("skin",selection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+verb+'</button>';
   if(exclusive&&!owned){const a=achievements.find(a=>a.skin===selection);content+='<p class="lockedHint">'+a.description+' · '+Math.min(a.goal,a.progress(profile))+' / '+a.goal+'</p>';}
-  const tiles=catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected ':'')+(price===null&&!profile.owned.includes(i)?'locked':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':price===null?'Achievement':'◉ '+numberLabel(price))+'</small></button>');
+  const tiles=catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected ':'')+(price===null&&!profile.owned.includes(i)?'locked':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+rarityMarkup("skin",i)+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':price===null?'Achievement':'◉ '+numberLabel(cosmeticPrice("skin",i,shopQuoteDay))+(cosmeticDeal("skin",shopQuoteDay).index===i?' · −15%':''))+'</small></button>');
   content+='<div class="tiles">'+catalog.map((item,i)=>({price:item[1],tile:tiles[i]})).filter(item=>item.price!==null).sort((a,b)=>a.price-b.price).map(item=>item.tile).join("")+'</div><h3 class="sectionTitle">Achievement exclusives</h3><div class="tiles">'+tiles.filter((_,i)=>catalog[i][1]===null).join("")+'</div><button class="wide" data-go="achievements">VIEW ACHIEVEMENTS</button>';
  }else if(tab==="trails"){
-  const [name,cost]=trailCatalog[trailSelection],owned=profile.ownedTrails.includes(trailSelection);
+  shopQuoteDay=currentChallengeDay();
+  const [name]=trailCatalog[trailSelection],cost=cosmeticPrice("trail",trailSelection,shopQuoteDay),owned=profile.ownedTrails.includes(trailSelection);
   const disabled=profile.trail===trailSelection||(!owned&&profile.coins<cost);
-  content+=shopTabs(tab)+lockerPreviewMarkup(name,owned,profile.trail===trailSelection)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
-  content+='<div class="tiles">'+trailCatalog.map((item,i)=>({item,i})).sort((a,b)=>a.item[1]-b.item[1]).map(({item:[label,price,colors],i})=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':'◉ '+numberLabel(price))+'</small></button>').join("")+'</div>';
+  content+=shopTabs(tab)+shopOfferMarkup("trail",shopQuoteDay,profile.ownedTrails)+lockerPreviewMarkup(name,owned,profile.trail===trailSelection)+dealMarkup("trail",trailSelection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
+  content+='<div class="tiles">'+trailCatalog.map((item,i)=>({item,i})).sort((a,b)=>a.item[1]-b.item[1]).map(({item:[label,price,colors],i})=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+rarityMarkup("trail",i)+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':'◉ '+numberLabel(cosmeticPrice("trail",i,shopQuoteDay))+(cosmeticDeal("trail",shopQuoteDay).index===i?' · −15%':''))+'</small></button>').join("")+'</div>';
  }else if(tab==="powers"){
   content+=shopTabs(tab)+'<p class="mini">Buy with earned coins and tap stored items while playing. Hyperdrive is Endless only. Other random pickups are free; Coin Rush is pickup-only.</p>';
   for(const [kind,item] of Object.entries(powerCatalog)){
@@ -1729,7 +1873,7 @@ function showPanel(tab){
  }else{
   content+=challengeMarkup();
  }
- overlay.innerHTML=content+(savedOK?'':'<p>Storage unavailable. Progress is temporary.</p>')+'</div>';
+ overlay.innerHTML=content+saveStatusMarkup()+'</div>';
  overlay.scrollTop=0;
  if(tab==="shop")catalog.forEach((_,i)=>{const icon=document.getElementById("look"+i);if(icon)drawAvatar(icon.getContext("2d"),50,44,i,2.35)});
  if(tab==="trails")trailCatalog.forEach((item,i)=>{const icon=document.getElementById("trailLook"+i);if(icon)drawTrailPreview(icon.getContext("2d"),item)});
@@ -1762,6 +1906,7 @@ overlay.addEventListener("click",e=>{
  }
  if(action==="clear-challenge"){clearFriendTarget();return}
  if(action==="share-score"){void shareScore();return}
+ if(action==="share-card"){void shareScoreCard();return}
  if(action==="back"||action==="home"){showHome();return}
  if(["shop","trails","tasks","powers","levels","profile","achievements","rewards","guide"].includes(action)){if(action==="shop")selection=profile.skin;if(action==="trails")trailSelection=profile.trail;showPanel(action);return}
  if(action.startsWith("level-")&&page==="levels"){startLevel(Number(action.slice(6)));return}
@@ -1770,8 +1915,8 @@ overlay.addEventListener("click",e=>{
   const i=Number(action.slice(4));if(catalog[i]){selection=i;showPanel("shop")}
  }
  if(action.startsWith("trail-")&&page==="trails"){const i=Number(action.slice(6));if(trailCatalog[i]){trailSelection=i;showPanel("trails")}}
- if(action==="buy-trail"&&page==="trails"){equipTrail(trailSelection);showPanel("trails")}
- if(action==="buy"&&page==="shop"){equip(selection);showPanel("shop")}
+ if(action==="buy-trail"&&page==="trails"){equipTrail(trailSelection,shopQuoteDay);showPanel("trails")}
+ if(action==="buy"&&page==="shop"){equip(selection,shopQuoteDay);showPanel("shop")}
  if(action.startsWith("power-")&&page==="powers"){const scroll=overlay.scrollTop;buyPower(action.slice(6));showPanel("powers");overlay.scrollTop=scroll;}
  if(page==="powers"){
   const match=/^upgrade-(boost|magnet|shield|doubleCoins|doubleScore)-(\d+)$/.exec(action);
@@ -1794,7 +1939,7 @@ let observedProgressDay=currentChallengeDay();
 function refreshChallengeClock(){
  const nowDay=currentChallengeDay(),newDay=nowDay!==observedProgressDay;observedProgressDay=nowDay;
  const changed=syncDaily()||newDay;
- if(changed&&["tasks","rewards"].includes(page)&&state!=="playing"){const scroll=overlay.scrollTop;showPanel(page);overlay.scrollTop=scroll;}
+ if(changed&&["tasks","rewards","shop","trails"].includes(page)&&state!=="playing"){const scroll=overlay.scrollTop;showPanel(page);overlay.scrollTop=scroll;}
  else if(changed&&state==="menu"&&!page){const nav=document.getElementById("homeNav");if(nav)nav.innerHTML=navMarkup();}
  const timer=document.getElementById("dailyCountdown");if(timer)timer.textContent=resetCountdown();
 }
@@ -2488,8 +2633,9 @@ function update(dt) {
   if (state !== "playing") return;
   // Small simulation steps prevent fast movement from skipping narrow hazards.
   const steps = Math.max(1, Math.ceil(dt * 120));
-  for (let i = 0; i < steps && state === "playing"; i++) updateStep(dt / steps);
-  updateLiveRecord(dt);
+  profileBatchDepth++;
+  try{for (let i = 0; i < steps && state === "playing"; i++) updateStep(dt / steps);updateLiveRecord(dt);}
+  finally{profileBatchDepth--;if(!profileBatchDepth&&profileDirty)persistProfile(state!=="playing");}
 }
 
 function tickFeedback(dt){
@@ -2543,17 +2689,16 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
     const beforeY = o.y;
     advanceObstacle(o, speed, dt);
 
-    const x = o.type === "wall" ? playerX() : obstacleX(o);
     if (hitsObstacle(o, playerX(), player.y, player.radius)) {
       if(shield>0){weave=lastSide=0;addParticles(playerX(),o.y,"#72d6ff",10);pulse(playerX(),player.y,"#72d6ff",32);obstacles.splice(i,1);continue;}
-      addParticles(x, o.y, "#ff405e", 18);
+      addParticles(o.type === "wall" ? playerX() : obstacleX(o), o.y, "#ff405e", 18);
       gameOver(true);
       return;
     }
 
     // Sample the dodge side at the crossing, pay only after safe clearance.
     if (beforeY <= player.y && o.y >= player.y && o.crossingOffset === undefined){
-      o.crossingOffset=playerX()-x;o.crossingProtected=shield>0;
+      o.crossingOffset=playerX()-(o.type==="wall"?playerX():obstacleX(o));o.crossingProtected=shield>0;
     }
   }
   for (let i = obstacles.length-1; i>=0; i--) {
@@ -3009,7 +3154,7 @@ function draw() {
   if (runVisible) {drawAura();if(jet)drawWarp();drawNeonTrail();drawPowerEffects()}
 
   if(runVisible){drawLoot();drawFinishGate();}
-  for (const o of obstacles) drawObstacle(o);
+  for (const o of obstacles) if(o.y>-90&&o.y<H+hazardRearExtent(o)+40)drawObstacle(o);
   for (const s of sparks) drawSpark(s);
 
   for (const p of particles) {
@@ -3053,6 +3198,11 @@ function loop(timestamp) {
 }
 
 requestAnimationFrame(loop);
+// Web playtest: cache packaged assets after the first successful online visit.
+// Native iOS will bundle the same files; no service worker is required there.
+if(window.location?.protocol==="https:"&&window.navigator?.serviceWorker){
+ window.navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
 </script>
 </body>
 </html>

@@ -1,0 +1,16 @@
+{
+  "name": "Nova Streak",
+  "short_name": "Nova Streak",
+  "description": "A futuristic arcade survival game. Weave through hazards and beat your best score.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#03060c",
+  "theme_color": "#03060c",
+  "icons": [
+    {"src":"app-icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"app-icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"app-icon.png","sizes":"1024x1024","type":"image/png"}
+  ]
+}
