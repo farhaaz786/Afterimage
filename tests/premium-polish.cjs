@@ -404,6 +404,7 @@ for(const [width,height] of [[320,568],[390,844],[430,932]]){
    ck(s('(()=>{const o='+spec+';for(let phase=0;phase<6;phase+=1.7){o.phase=phase;for(let y=-35;y<H+110;y+=3){o.y=y;const x=specialSafeX(o);if(x<PLAY_LEFT*W||x>PLAY_RIGHT*W||hitsObstacle(o,x,player.y,player.radius))return false;}}return true})()'),variant+" safe exit "+width+" side "+side);
    ck(s('(()=>{const o={...'+spec+',y:player.y,phase:1};const shapes=specialGeometry(o);return shapes.length>0&&shapes.every(a=>hitsObstacle(o,a.kind==="rect"?a.x+a.w/2:a.x,a.kind==="rect"?a.y+a.h/2:a.y,player.radius))})()'),variant+" actual collision "+width);
    ck(s('(()=>{const previous=ctx.fillText,labels=[];ctx.fillText=(...args)=>labels.push(args[0]);try{drawObstacle({...'+spec+',y:H*.30,phase:1});drawObstacle({...'+spec+',y:player.y,phase:1});return labels.length===0}finally{ctx.fillText=previous}})()'),variant+" no hazard text");
+   ck(s('(()=>{const previous=ctx.stroke,colors=[];ctx.stroke=()=>colors.push(ctx.strokeStyle);try{drawObstacle({...'+spec+',y:H*.30,phase:1});drawObstacle({...'+spec+',y:player.y,phase:1});return !colors.includes("#75dfe7")}finally{ctx.stroke=previous}})()'),variant+" no blue escape-route chevrons");
    ck(s('(()=>{const o={...'+spec+',y:player.y,phase:1},limit=SPECIAL_HAZARDS[o.variant];return specialGeometry(o).every(shape=>shape.kind!=="polygon"||shape.points.every(([x,y])=>y<=o.y+limit.front+1e-8&&y>=o.y-limit.rear-1e-8))})()'),variant+" silhouette inside collision envelope");
   }
  }
