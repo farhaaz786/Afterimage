@@ -200,6 +200,14 @@ r('startLevel(0);score=80;metres=50;magnet=8;shield=4;doubleScore=12');eq(hud(),
 eq(r('calls.find(c=>c[1]===W/2&&c[2]===42)[0]'),"80");ck(!r('calls.some(c=>c[0]==="50 m")'));ck(r('calls.some(c=>c[0]==="M 8s"&&c[2]===119)'));ck(r('calls.some(c=>c[0]==="SHIELD 4s"&&c[2]===135)'));ck(r('calls.some(c=>c[0]==="2× SCORE 12s"&&c[2]===151)'));
 eq(r('coinPath({x:12,y:300},1)'),{x:r('W/2'),y:77});
 ck(html.includes('#runWallet{position:fixed;left:50%;top:64px;'));
+// Results show the true collected amount, actual coin art and "collected".
+b=boot("2026-12-27T03:02:00Z");r=b.run;
+r('let glyphCalls=[];drawCoinGlyph=(c,x,y)=>glyphCalls.push([x,y]);startGame();runCoins=1644;score=5158;gameOver()');
+ck(r('overlay.innerHTML.includes(resultCoinsMarkup())'));ck(r('overlay.innerHTML').includes('<span>1,644</span><canvas id="resultCoinIcon"'));
+ck(r('overlay.innerHTML').includes('aria-label="coins">coins</canvas><span>collected</span>'));ck(!r('overlay.innerHTML').includes("+1644 coins"));eq(r('glyphCalls'),[[12,12]]);
+r('retryRun();gameOver()');ck(r('overlay.innerHTML').includes('<span>0</span><canvas id="resultCoinIcon"'));eq(r('glyphCalls.length'),2);
+r('showHome();startLevel(0);runCoins=12;gameOver()');ck(r('overlay.innerHTML').includes('<span>12</span><canvas id="resultCoinIcon"'));eq(r('glyphCalls.length'),3);
+r('showHome();startLevel(0);runCoins=27;levelRun.cleared=levels[0].route.length;levelRun.finishCrossed=true;completeLevel();showLevelResult()');ck(r('overlay.innerHTML').includes('<span>27</span><canvas id="resultCoinIcon"'));eq(r('glyphCalls.length'),4);
 // Hyperdrive feeds the same live points counter and BEST, not only hidden distance.
 b=boot("2026-12-26T23:46:00Z",{stock:{boost:3,doubleScore:3}},new Map([["afterimageWeaveBest","100"],["afterimage.progress.v1",JSON.stringify({stock:{boost:3,doubleScore:3}})]]));r=b.run;
 r('let calls=[];ctx.fillText=(v,x,y)=>calls.push([String(v),x,y]);startGame();score=80;metres=60;usePower("boost")');
