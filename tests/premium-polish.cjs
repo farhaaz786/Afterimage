@@ -390,6 +390,63 @@ r('startGame();score=50;gameOver()');ck(r('overlay.innerHTML.includes("1 more po
 r('retryRun();score=51;gameOver()');ck(r('overlay.innerHTML.includes("Friend challenge beaten!")'));eq(r('profile.coins'),0);
 r('showHome();clearFriendTarget()');eq(r('friendTarget'),0);ck(b.ids.friendChallenge.classes.has("hidden"));
 r('startLevel(0);score=200;gameOver()');ck(!r('overlay.innerHTML.includes("CHALLENGE A FRIEND")'));
+// Endless: shared collision geometry, stable escape routes, and full-width
+// wave-to-wave recovery at the original high-speed cap.
+for(const [width,height] of [[320,568],[390,844],[430,932]]){
+ const test=boot("2026-12-27T03:00:00Z"),s=test.run;
+ s('window.innerWidth='+width+';window.innerHeight='+height+';resize();startGame();');
+ eq(s('SPECIAL_PATTERNS.length'),7);
+ ck(s('SPECIAL_PATTERNS.every(p=>PATTERNS.includes(p)&&HARD_PATTERNS.has(p))'));
+ ck(s('levels.every(l=>l.route.every(p=>!isSpecialPattern(p)))'));
+ for(const variant of s('SPECIAL_PATTERNS')){
+  for(const side of [-1,1]){
+   const spec=JSON.stringify({variant,side,type:"special",passed:false});
+   ck(s('(()=>{const o='+spec+';for(let phase=0;phase<6;phase+=1.7){o.phase=phase;for(let y=-35;y<H+110;y+=3){o.y=y;const x=specialSafeX(o);if(x<PLAY_LEFT*W||x>PLAY_RIGHT*W||hitsObstacle(o,x,player.y,player.radius))return false;}}return true})()'),variant+" safe exit "+width+" side "+side);
+   ck(s('(()=>{const o={...'+spec+',y:player.y,phase:1};const shapes=specialGeometry(o);return shapes.length>0&&shapes.every(a=>hitsObstacle(o,a.kind==="rect"?a.x+a.w/2:a.x,a.kind==="rect"?a.y+a.h/2:a.y,player.radius))})()'),variant+" actual collision "+width);
+   s('drawObstacle({...'+spec+',y:player.y,phase:1})');
+  }
+ }
+ ck(s('!specialHits({type:"special",variant:"laserSweep",y:0,side:-1},20,0,11)'),"laser warning itself harmless");
+ s('startGame();Math.random=()=>.5;chooseHazardPattern=()=>"laserSweep";obstacles=[{type:"wall",gapPosition:0,height:24,y:-25,passed:false}]');
+ eq(s('spawnObstacle()'),null);eq(s('pendingEndlessPattern'),"laserSweep");eq(s('spawnedWaves'),0);eq(s('obstacles.length'),1);
+ s('obstacles[0].y=600;obstacles[0].passed=true');ck(s('spawnObstacle()!==null'));eq(s('spawnedWaves'),1);eq(s('pendingEndlessPattern'),null);
+ s('rewindUnfinishedWaves();');eq(s('pendingEndlessPattern'),null);
+ // Real update loop: alternate old and new formations, without immunity.
+ s(`startGame();spawnedWaves=120;fallSpeed=difficultyProfile().speed;nextTrail=nextSingle=rareAt=sparkTimer=10000;
+ let route=["trigate","laserSweep","pair","orbitalBlades","sweepgate","pulseMine","cascade","crossfire","bladebank","closingGate","mixed","splittingShards","wall","phantomTrail"];
+ chooseHazardPattern=()=>route[(spawnedWaves-120)%route.length];`);
+ const sim=s(`(()=>{
+  let frames=0,seen=new Set();
+  while(state==="playing"&&frames<60*180&&spawnedWaves<148){
+   frames++;
+   const next=obstacles.filter(o=>!o.passed).sort((a,b)=>b.y-a.y)[0];
+   if(next){
+    if(next.type==="special"){player.targetXRatio=specialSafeX(next)/W;seen.add(next.variant);}
+    else if(next.type==="wall"){
+     const forecast={...next};advanceObstacle(forecast,fallSpeed,Math.max(0,(player.y-next.y)/fallSpeed));player.targetXRatio=wallGeometry(forecast).center/W;
+    }else if(next.y<player.y){
+     const row=obstacles.filter(o=>!o.passed&&Math.abs(o.y-next.y)<.01);
+     if(row.some(o=>o.pairSide))player.targetXRatio=.5;
+     else{
+      const eta=Math.max(0,(player.y-next.y)/fallSpeed);
+      const predicted=row.map(o=>{const p={...o};const n=Math.max(1,Math.ceil(eta*60));for(let i=0;i<n;i++)advanceObstacle(p,fallSpeed,eta/n);return p});
+      let bestVal=-Infinity,choice=player.targetXRatio;
+      for(let i=0;i<=40;i++){
+       const ratio=corridorX(i/40),margin=Math.min(...predicted.map(o=>Math.abs(W*ratio-obstacleX(o))-o.size*HAZARD_RADIUS[o.type]-player.radius));
+       const val=(margin>8?1000:0)+margin-.35*Math.abs(W*ratio-playerX())-.10*Math.abs(W*ratio-player.targetXRatio*W);
+       if(val>bestVal){bestVal=val;choice=ratio;}
+      }
+      player.targetXRatio=choice;
+     }
+    }
+   }
+   update(1/60);
+  }
+  return {state,waves:spawnedWaves,seen:[...seen],frames,last:obstacles.filter(o=>!o.passed).sort((a,b)=>b.y-a.y).slice(0,4).map(o=>({type:o.type,variant:o.variant,y:o.y,x:obstacleX(o)})),x:playerX(),py:player.y}
+ })()`);
+ eq(sim.state,"playing",JSON.stringify(sim));eq(sim.waves,148,JSON.stringify(sim));eq(sim.seen.length,7);
+}
+
 (async()=>{
  b=boot("2026-12-26T09:00:00Z",null,null,false,"https://farhaaz786.github.io/Afterimage/");r=b.run;
  r('startGame();score=123;gameOver();let shared=null;window.navigator={share:async value=>{shared=value}}');
