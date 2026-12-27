@@ -23,7 +23,7 @@ const steering=`function steerTest(){
  player.targetXRatio=choice;
 }`;
 
-test("every authored route is physically traversable on four iPhone viewports using actual movement and collisions",()=>{
+test("original 25 routes are physically traversable on four iPhone viewports using actual movement and collisions",()=>{
  for(const [width,height] of [[320,568],[375,667],[390,844],[430,932]]){
   const g=boot();g.win.innerWidth=width;g.win.innerHeight=height;g.fire("window","resize");g.run(steering);
   for(let i=0;i<25;i++){
@@ -32,7 +32,7 @@ test("every authored route is physically traversable on four iPhone viewports us
    assert.equal(g.run("state"),"complete","level "+(i+1)+" on "+width+"x"+height);
    assert.equal(g.run("profile.clearedLevels"),i+1);
   }
-  assert.equal(g.run("profile.coins"),g.run("levels.reduce((sum,l)=>sum+l.reward,0)"));
+  assert.equal(g.run("profile.coins"),g.run("levels.slice(0,25).reduce((sum,l)=>sum+l.reward,0)"));
   assert.equal(g.run("best"),0); // campaign never replaces the Endless record
   assert.equal(boot(g.storage).run("profile.clearedLevels"),25);
  }
@@ -42,8 +42,8 @@ test("legacy wallet, claimed challenges and owned/equipped designs survive highe
  assert.equal(g.run("profile.coins"),120);assert.equal(g.run("profile.skin"),8);
  assert.equal(g.run("profile.owned.includes(8)"),true);
  assert.equal(g.run("equip(1)"),true);assert.equal(g.run("profile.coins"),120);
- assert.equal(g.run("catalog[8][1]"),2800);assert.equal(g.run("catalog.length"),16);
- assert.equal(g.run("claim(0)"),false);
+ assert.equal(g.run("catalog[8][1]"),2800);assert.equal(g.run("catalog.length"),25);
+ assert.equal(g.run("claimNormal(0,0)"),false);
 });
 test("power-up purchases use earned coins, survive reload, and cap at nine each",()=>{
  const g=boot();assert.equal(g.run("buyPower('boost')"),false);
@@ -83,17 +83,17 @@ test("level first-clear reward is one-time and best score is independent of Endl
  assert.equal(r.run("profile.levelBest[0]"),123);assert.equal(r.run("levelUnlocked(1)"),true);
  assert.equal(r.run("levelUnlocked(2)"),false);
 });
-test("a boost cannot skip the campaign, and unfinished waves respawn with the same layout",()=>{
+test("Hyperdrive is prohibited in campaign; Coin Rush rewinds unfinished waves deterministically",()=>{
  const g=boot();g.run("startLevel(0);spawnObstacle();spawnObstacle();spawnObstacle()");
  const layout=g.run("JSON.stringify(obstacles.filter(o=>o.levelWave===0))");
- g.run("collectDrop({kind:'boost'});tickJet(2.35)");
+ assert.equal(g.run("collectDrop({kind:'boost'})"),false);g.run("collectDrop({kind:'rush'});tickCoinRush(15,fallSpeed)");
  assert.equal(g.run("levelRun.next"),0);assert.equal(g.run("levelRun.cleared"),0);
  g.run("spawnObstacle()");assert.equal(g.run("JSON.stringify(obstacles)"),layout);
  assert.equal(g.run("profile.clearedLevels"),0);assert.equal(g.run("state"),"playing");
 });
 test("level routes use stable geometry and only authorised hazards",()=>{
  const g=boot();g.run("profile.clearedLevels=12;startLevel(11)");
- assert.ok(g.run("levels.length===25&&levels.every(l=>l.route.every(p=>PATTERNS.includes(p)))"));
+ assert.ok(g.run("levels.length===75&&levels.every(l=>l.route.every(p=>PATTERNS.includes(p)&&!isSpecialPattern(p)))"));
  const first=g.run("spawnObstacle();JSON.stringify(obstacles)");
  g.run("gameOver();retryRun();Math.random=()=>.01");
  assert.equal(g.run("spawnObstacle();JSON.stringify(obstacles)"),first);

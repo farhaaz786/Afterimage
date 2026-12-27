@@ -20,9 +20,9 @@ test("shop guards prices, unlocks, ownership and repeat equips",()=>{
  assert.equal(fresh.run("equip(-1)"),false);
 });
 test("challenges pay once even after reload",()=>{
- const g=boot();assert.equal(g.run("claim(0)"),false);
- assert.equal(g.run("profile.total=30;claim(0)"),true);
- const fresh=boot(g.storage);assert.equal(fresh.run("claim(0)"),false);
+ const g=boot();assert.equal(g.run("claimNormal(0,0)"),false);
+ assert.equal(g.run("profile.total=30;claimNormal(0,0)"),true);
+ const fresh=boot(g.storage);assert.equal(fresh.run("claimNormal(0,0)"),false);
  assert.equal(fresh.run("profile.coins"),25);
 });
 test("boost clears threats, flies exactly 350 m, resumes normal spawning and resets",()=>{
@@ -69,11 +69,11 @@ test("temporary ad callbacks award nothing",()=>{
 });
 
 
-test("Starship Rocket is the last and most expensive cosmetic; purchase and equip persist",()=>{
+test("Starship Rocket is the most expensive purchasable character; purchase and equip persist",()=>{
  const g=boot();
- assert.equal(g.run("catalog.at(-1)[0]"),"Starship Rocket");
- assert.equal(g.run("catalog.at(-1)[1]"),7500);
- assert.ok(g.run("catalog.slice(0,-1).every(c=>c[1]<catalog.at(-1)[1])"));
+ assert.equal(g.run("catalog[15][0]"),"Starship Rocket");
+ assert.equal(g.run("catalog[15][1]"),7500);
+ assert.ok(g.run("catalog.every((c,i)=>i===15||!Number.isFinite(c[1])||c[1]<catalog[15][1])"));
  g.run("profile.coins=7499");assert.equal(g.run("equip(15)"),false);
  assert.equal(g.run("profile.coins"),7499);
  g.run("profile.coins=7500");assert.equal(g.run("equip(15)"),true);

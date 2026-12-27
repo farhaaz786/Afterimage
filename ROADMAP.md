@@ -330,3 +330,14 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Locally rendered shareable score card (run score, personal best, equipped character/trail), native file sharing when supported and PNG download fallback. Existing friend challenge links remain available.
 - [x] 1,356 polish, 240 progression, 491 daily, 186 toolbar and 456 campaign-traversal assertions plus offline-cache simulation passed; card/icon rendered with real canvas. iPhone physical offline, sharing and performance test pending. Founder opted out of a new-player tutorial.
 - [ ] Founder approval before main release; iOS packaging is the next milestone.
+
+## Security hardening — development branch, founder review pending
+- [x] Repaired shared browser test fixture and updated outdated assertions to the already-released 75-level campaign, seven additional Endless hazards, current cosmetic inventory, pickup-only Coin Rush, and campaign Hyperdrive restriction. No hazard, scoring, pricing or campaign balance changes were made.
+- [x] Menu reward claims, purchases and stock activation now commit the local wallet before announcing success; on failed primary writes the transaction rolls back. Gameplay with pending unsaved progress pauses, advertises the failure and allows retry; campaign completion waits for a successful save before showing results. Primary success with backup failure is reported separately.
+- [x] A detected stale session pauses and blocks continuing, new runs and purchases. LocalStorage is not an atomic cross-tab database: simultaneous writes and browser/device storage loss cannot be guaranteed against. Reopen the latest session if a conflict is reported.
+- [x] Consistent offline bundles, cache-first navigation and a content-derived cache version check. A new worker waits until existing controlled tabs close; every packaged asset is fetched fresh at installation. Run `node scripts/cache-version.cjs --write` after asset changes.
+- [x] Local automated validation: 92 repaired legacy cases and 7 new security cases passed; 1,354 polish, 240 progression, 491 daily, 456 extended campaign assertions and offline cache suite passed. 100 original and 150 extended simulated stage completions. No real iPhone performance or offline certification.
+- [x] GitHub Actions regression workflow added for development pushes and main PRs; hosted run status and any required branch-protection configuration must be verified separately.
+- [ ] Enable main branch protection/required green checks after verifying the hosted workflow; founder approval before merge.
+- [ ] Founder physical iPhone playtesting: normal controls, saving/reloading, airplane mode, app backgrounding, extended play, performance/battery and sharing.
+- [ ] Future trusted purchase, advertised reward and leaderboard verification; device-clock daily rewards remain offline-only.

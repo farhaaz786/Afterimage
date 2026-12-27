@@ -106,7 +106,7 @@ test("a minute without pickups never ends a run and aura stays constant",()=>{
 test("alternating close passes build to five and wide passes reset",()=>{
  const g=boot();g.setup();
  g.run("for(const crossingOffset of [40,-40,40,-40,40,-40])awardPass({crossingOffset})");
- assert.equal(g.run("score"),500);assert.equal(g.run("weave"),5);
+ assert.equal(g.run("score"),600);assert.equal(g.run("weave"),5);
  g.run("awardPass({crossingOffset:-40})");assert.equal(g.run("weave"),1);
  g.run("awardPass({crossingOffset:90})");assert.equal(g.run("weave"),0);
 });

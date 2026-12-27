@@ -116,10 +116,10 @@ test("mixed waves and walls spawn and draw without throwing",()=>{
 
 test("restart resets wave rhythm and offscreen hazards are removed",()=>{
   const g=boot();g.setup();
-  g.run("Math.random=()=>.99;spawnObstacle();spawnObstacle();spawnObstacle();spawnObstacle()");
+  g.run("Math.random=()=>.99;for(let i=0;i<4;i++){obstacles=[];spawnObstacle()}");
   assert.equal(g.run("spawnedWaves"),4);
   assert.equal(g.run("recentPatterns.length"),3);
-  g.run("for(const o of obstacles)o.y=H+60;update(1/60)");
+  g.run("for(const o of obstacles)o.y=H+200;update(1/60)");
   assert.equal(g.run("obstacles.length"),0);
   g.run("resetGame()");
   assert.equal(g.run("spawnedWaves"),0);
@@ -144,9 +144,9 @@ test("difficulty ramps gradually from the opening and is bounded and spacing sta
 test("hard waves force a recovery wave instead of an endless difficulty spike",()=>{
   const g=boot();g.setup();
   g.run("Math.random=()=>.99;recordWave('mixed');recordWave('wall');recordWave('switchback');recordWave('wall')");
-  assert.equal(g.run("recoveryWaves"),1);
+  assert.equal(g.run("recoveryWaves"),2);
   assert.ok(g.run("PATTERNS.every((p,i)=>!HARD_PATTERNS.has(p)||patternWeights()[i]===0)"));
-  const spacing=g.run("spawnObstacle()");
+  const spacing=g.run("spawnObstacle()");g.run("obstacles=[];spawnObstacle()");
   assert.ok(spacing>=28);
   assert.equal(g.run("recoveryWaves"),0);
   assert.equal(g.run("pressureStreak"),0);
@@ -157,13 +157,13 @@ test("seeded varied runs include every obstacle early and preserve later easy wa
   const sequence=g.run("(()=>{let seed=2048;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};let seq=[];for(let i=0;i<100;i++){spawnObstacle();seq.push(recentPatterns[recentPatterns.length-1]);obstacles=[];}return seq.join(',');})()").split(",");
   const hard=new Set(JSON.parse(g.run("JSON.stringify([...HARD_PATTERNS])")));
   assert.ok(new Set(sequence.slice(0,40)).size>=11);
-  assert.equal(new Set(sequence).size,14);
+  assert.equal(new Set(sequence).size,g.run("PATTERNS.length"));
   assert.ok(sequence.slice(60).some(p=>!hard.has(p)));
   assert.ok(sequence.slice(60).some(p=>hard.has(p)));
   let streak=0;
   for(let i=0;i<sequence.length;i++){
     streak=hard.has(sequence[i])?streak+1:0;
-    const limit=3+Math.floor((1-Math.exp(-(i+1)/55))*2);
+    const limit=2+Math.floor((1-Math.exp(-(i+1)/55))*3);
     assert.ok(streak<=limit,"hard wave streak "+streak);
     if(streak===limit && i+1<sequence.length) assert.equal(hard.has(sequence[i+1]),false);
   }

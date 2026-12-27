@@ -240,11 +240,13 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .friendGoal button{padding:4px 8px;background:transparent;border:0;color:#a5d4e5;box-shadow:none;font-size:11px;text-decoration:underline}
 #shareFeedback{font-size:12px;color:#bfeadd;margin:6px 0}
 #shareLink{width:100%;padding:9px;border:1px solid #416278;border-radius:8px;background:#0d2233;color:#e2f7ff;font-size:12px}
+#saveAlert{position:fixed;z-index:30;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,440px);padding:12px;border:1px solid #d5a75c;border-radius:12px;background:#201c18;color:#ffdfa0;font-size:13px;line-height:1.4;text-align:center} #saveRetry{margin:7px auto 0;padding:6px 14px;font-size:12px}
 </style>
 </head>
 <body>
 
 <canvas id="game"></canvas>
+<div id="saveAlert" class="hidden"><div id="saveAlertText" role="alert"></div><button id="saveRetry" type="button">Retry save</button></div>
 
 <div id="overlay">
   <div class="panel">
@@ -929,11 +931,11 @@ function loginStatus(now=Date.now()){
  return {day,available:true,step:((nextStreak-1)%7)+1,streak:nextStreak};
 }
 function claimLogin(day){
- if(!profileWriteAllowed()&&saveConflict)return false;
+ if(!ensureProfileReady())return false;
  const status=loginStatus();
  if(!status.available||day!==status.day||!Number.isSafeInteger(profile.coins+loginRewards[status.step-1]))return false;
- profile.coins+=loginRewards[status.step-1];profile.login.lastDay=day;profile.login.streak=status.streak;
- profile.login.claims=Math.min(Number.MAX_SAFE_INTEGER,profile.login.claims+1);saveProfile();queueReward(loginRewards[status.step-1]);playCue("reward");return true;
+ if(!commitProfileTransaction(()=>{profile.coins+=loginRewards[status.step-1];profile.login.lastDay=day;profile.login.streak=status.streak;profile.login.claims=Math.min(Number.MAX_SAFE_INTEGER,profile.login.claims+1);}))return false;
+ queueReward(loginRewards[status.step-1]);playCue("reward");return true;
 }
 function addStat(key,amount=1){
  if(!statsKeys.includes(key)||!Number.isFinite(amount)||amount<=0)return;
@@ -1148,10 +1150,18 @@ function profileWriteAllowed(){
  if(saveConflict)return false;
  try{
   const current=localStorage.getItem(walletKey)??null;
-  if(current!==lastProfileRaw){saveConflict=true;savedOK=false;return false;}
+  if(current!==lastProfileRaw){saveConflict=true;savedOK=false;renderSaveAlert();return false;}
   return true;
- }catch{savedOK=false;return false;}
+ }catch{savedOK=false;renderSaveAlert();return false;}
 }
+function renderSaveAlert(){
+ const box=document.getElementById("saveAlert"),text=document.getElementById("saveAlertText"),retry=document.getElementById("saveRetry");
+ if(!box||!text||!retry)return;
+ const message=saveConflict?"Progress changed in another tab. Close this tab and reopen the latest game.":!savedOK?"Progress could not be saved. Retry before continuing; closing may lose unsaved progress.":!backupOK?"Progress saved, but the backup is unavailable.":"";
+ if(text.textContent!==message)text.textContent=message;
+ box.classList.toggle("hidden",!message);retry.classList.toggle("hidden",saveConflict);
+}
+function haltOnSaveFailure(){renderSaveAlert();if((saveConflict||!savedOK)&&state==="playing")pauseGame();}
 function saveStatusMarkup(){
  return saveConflict?'<p role="status">Progress changed in another tab. Close this tab and reopen the latest game to protect your save.</p>':!savedOK?'<p role="status">Storage unavailable. Progress may be temporary.</p>':!backupOK?'<p role="status">Progress saved, but the backup could not be written.</p>':saveRecovered?'<p role="status">Your local backup was recovered.</p>':"";
 }
@@ -1182,65 +1192,94 @@ function persistProfile(forceBackup=false){
  try{
   if(raw!==lastProfileRaw){localStorage.setItem(walletKey,raw);lastProfileRaw=raw;}
   savedOK=true;profileDirty=false;
- }catch{savedOK=false;return false;}
+ }catch{savedOK=false;renderSaveAlert();return false;}
  // A second validated snapshot is refreshed periodically during gameplay
  // and immediately after important transactions/interruption. It never
  // replaces a successful primary write with an earlier balance.
  if(forceBackup||Date.now()-lastBackupAt>=1000){
   try{localStorage.setItem(walletBackupKey,raw);lastBackupAt=Date.now();backupOK=true;}catch{backupOK=false;}
  }
- return true;
+ renderSaveAlert();return true;
 }
 function saveProfile(){
  const unlocked=unlockAchievements(profile);
  if(state==="playing")runUnlocks.push(...unlocked);for(const i of unlocked)queueUnlock("skin",i,"ACHIEVEMENT UNLOCKED");
  profileDirty=true;
- if(!profileBatchDepth)persistProfile(true);
+ if(!profileBatchDepth){const ok=persistProfile(true);if(!ok)haltOnSaveFailure();return ok;}
+ return true;
+}
+// Commit menu purchases/rewards before confirming them or applying an inventory power-up.
+// The entire wallet, claimed flags and owned items are stored in the same primary record.
+function ensureProfileReady(){
+ if(!profileWriteAllowed()){haltOnSaveFailure();return false;}
+ if((profileDirty||!savedOK)&&!persistProfile(true)){haltOnSaveFailure();return false;}
+ return true;
+}
+function commitProfileTransaction(mutate){
+ if(!ensureProfileReady())return false;
+ const before=JSON.parse(JSON.stringify(profile)),noticeCount=noticeQueue.length,unlockCount=runUnlocks.length;
+ mutate();
+ const unlocked=unlockAchievements(profile);
+ profileDirty=true;
+ if(!persistProfile(true)){
+  Object.assign(profile,before);profileDirty=false;
+  noticeQueue.length=noticeCount;runUnlocks.length=unlockCount;
+  haltOnSaveFailure();return false;
+ }
+ if(state==="playing")runUnlocks.push(...unlocked);
+ for(const i of unlocked)queueUnlock("skin",i,"ACHIEVEMENT UNLOCKED");
+ return true;
 }
 if(saveRecovered)persistProfile(true);
-window.addEventListener?.("storage",e=>{
- if(e.key===walletKey&&e.newValue!==lastProfileRaw){saveConflict=true;savedOK=false;}
+renderSaveAlert();
+document.getElementById("saveRetry")?.addEventListener("click",()=>{
+ if(!saveConflict&&persistProfile(true)){if(state==="paused"&&page==="pause")showPausePanel();}
 });
-window.addEventListener?.("pagehide",()=>{if(profileDirty||lastProfileRaw!==null)persistProfile(true);});
-document.addEventListener?.("visibilitychange",()=>{if(document.hidden&&(profileDirty||lastProfileRaw!==null))persistProfile(true);});
+window.addEventListener?.("storage",e=>{
+ if((e.key===walletKey||e.key===null)&&!profileWriteAllowed())haltOnSaveFailure();
+});
+window.addEventListener?.("pagehide",()=>{if((profileDirty||lastProfileRaw!==null)&&!persistProfile(true))haltOnSaveFailure();});
+document.addEventListener?.("visibilitychange",()=>{if(document.hidden&&(profileDirty||lastProfileRaw!==null)&&!persistProfile(true))haltOnSaveFailure();});
 function equip(i,quotedDay=currentChallengeDay()){
- if(!profileWriteAllowed()&&saveConflict)return false;
+ if(!ensureProfileReady())return false;
  if(!Number.isInteger(i)||!catalog[i])return false;
- if(!profile.owned.includes(i)){
+ const buying=!profile.owned.includes(i);let cost=0;
+ if(buying){
   if(quotedDay!==currentChallengeDay())return false;
-  const cost=cosmeticPrice("skin",i,quotedDay);
+  cost=cosmeticPrice("skin",i,quotedDay);
   // Achievement characters are never purchasable, even with a large balance.
   if(!Number.isSafeInteger(cost)||cost<0||profile.coins<cost)return false;
-  profile.coins-=cost;profile.owned.push(i);queueUnlock("skin",i,"PURCHASE COMPLETE");
  }
- profile.skin=i;saveProfile();return true;
+ if(!commitProfileTransaction(()=>{if(buying){profile.coins-=cost;profile.owned.push(i);}profile.skin=i;}))return false;
+ if(buying)queueUnlock("skin",i,"PURCHASE COMPLETE");return true;
 }
 function equipTrail(i,quotedDay=currentChallengeDay()){
- if(!profileWriteAllowed()&&saveConflict)return false;
+ if(!ensureProfileReady())return false;
  if(!Number.isInteger(i)||!trailCatalog[i])return false;
- if(!profile.ownedTrails.includes(i)){
+ const buying=!profile.ownedTrails.includes(i);let cost=0;
+ if(buying){
   if(quotedDay!==currentChallengeDay())return false;
-  const cost=cosmeticPrice("trail",i,quotedDay);
+  cost=cosmeticPrice("trail",i,quotedDay);
   if(profile.coins<cost)return false;
-  profile.coins-=cost;profile.ownedTrails.push(i);queueUnlock("trail",i,"PURCHASE COMPLETE");
  }
- profile.trail=i;saveProfile();return true;
+ if(!commitProfileTransaction(()=>{if(buying){profile.coins-=cost;profile.ownedTrails.push(i);}profile.trail=i;}))return false;
+ if(buying)queueUnlock("trail",i,"PURCHASE COMPLETE");return true;
 }
 function buyPower(kind){
- if(!profileWriteAllowed()&&saveConflict)return false;
+ if(!ensureProfileReady())return false;
  if(!Object.hasOwn(powerCatalog,kind))return false;
  const cost=powerCatalog[kind].price;
  // Coin Rush is pickup-only. Reject attempts through the UI or function.
  if(!Number.isSafeInteger(cost)||cost<=0)return false;
  if(profile.coins<cost||profile.stock[kind]>=MAX_STOCK)return false;
- profile.coins-=cost;profile.stock[kind]++;saveProfile();return true;
+ return commitProfileTransaction(()=>{profile.coins-=cost;profile.stock[kind]++;});
 }
 function buyUpgrade(kind,expectedLevel){
- if(!profileWriteAllowed()&&saveConflict)return false;
+ if(!ensureProfileReady())return false;
  if(!Object.hasOwn(upgradeCatalog,kind)||state==="playing"||state==="paused"||state==="celebrating")return false;
  const level=profile.upgrades[kind],cost=upgradeCatalog[kind].costs[level];
  if(level!==expectedLevel||!Number.isSafeInteger(cost)||profile.coins<cost)return false;
- profile.coins-=cost;profile.upgrades[kind]++;saveProfile();return true;
+ return commitProfileTransaction(()=>{profile.coins-=cost;profile.upgrades[kind]++;});
 }
 const atFinish=()=>!!levelRun&&levelRun.cleared===levels[levelRun.index].route.length;
 // Random pickups cannot stack Rush and Magnet; stored magnets are a paid-coin perk.
@@ -1278,9 +1317,10 @@ function renderPowerTimers(){
  }
 }
 function usePower(kind){
- if(!profileWriteAllowed()&&saveConflict)return false;
+ if(!ensureProfileReady())return false;
  if(!canActivate(kind,"stock")||profile.stock[kind]<=0)return false;
- profile.stock[kind]--;saveProfile();collectDrop({kind},"stock");updateRunTools();return true;
+ if(!commitProfileTransaction(()=>{profile.stock[kind]--;}))return false;
+ collectDrop({kind},"stock");updateRunTools();return true;
 }
 for(const [kind,btn] of Object.entries(runPowerButtons))if(btn)btn.addEventListener("click",()=>usePower(kind));
 function pauseGame(){
@@ -1295,7 +1335,7 @@ function showPausePanel(){
  overlay.classList.remove("hidden");overlay.scrollTop=0;
 }
 function resumeGame(){
- if(state!=="paused")return false;
+ if(state!=="paused"||!ensureProfileReady())return false;
  state="playing";page="";lastTime=0;overlay.classList.add("hidden");updateRunTools();audioUnlock();syncGameAudio();return true;
 }
 if(pauseButton)pauseButton.addEventListener("click",pauseGame);
@@ -1304,7 +1344,7 @@ function syncDaily(now=Date.now()){
  const day=currentChallengeDay(now);
  // Refuse backwards date rotation: turning the clock back cannot re-open
  // previous daily rewards. Production purchases will need server time.
- if(day<=profile.daily.day)return false;
+ if(saveConflict||day<=profile.daily.day)return false;
  profile.daily=freshDaily(day);saveProfile();return true;
 }
 function normalProgress(i){
@@ -1329,22 +1369,21 @@ function challengeEvent(metric,amount=1,save=true){
  if(changed&&save)saveProfile();
 }
 function claimNormal(i,tier){
- if(!profileWriteAllowed()&&saveConflict)return false;
+ if(!ensureProfileReady())return false;
  if(!Number.isInteger(i)||!profile.normal[i]||profile.normal[i].tier!==tier)return false;
  const def=normalDefinition(i,tier);
  if(normalProgress(i)<def.goal||!Number.isSafeInteger(profile.coins+def.reward))return false;
- if(tier===0&&!profile.claimed.includes(i))profile.claimed.push(i);
- profile.coins+=def.reward;
- profile.normal[i]={tier:tier+1,progress:0};
- addStat("normalClaims");grantXP(20);saveProfile();queueReward(def.reward);playCue("reward");return true;
+ if(!commitProfileTransaction(()=>{if(tier===0&&!profile.claimed.includes(i))profile.claimed.push(i);profile.coins+=def.reward;profile.normal[i]={tier:tier+1,progress:0};addStat("normalClaims");grantXP(20,true);}))return false;
+ queueReward(def.reward);playCue("reward");return true;
 }
 function claimDaily(i,day){
- if(!profileWriteAllowed()&&saveConflict)return false;
+ if(!ensureProfileReady())return false;
  syncDaily();
  if(day!==profile.daily.day||!Number.isInteger(i)||i<0||i>=3||profile.daily.claimed[i])return false;
  const def=dailyDefinitions(day)[i];
  if(profile.daily.progress[i]<def.goal||!Number.isSafeInteger(profile.coins+def.reward))return false;
- profile.daily.claimed[i]=true;profile.coins+=def.reward;addStat("dailyClaims");grantXP(15);saveProfile();queueReward(def.reward);playCue("reward");return true;
+ if(!commitProfileTransaction(()=>{profile.daily.claimed[i]=true;profile.coins+=def.reward;addStat("dailyClaims");grantXP(15,true);}))return false;
+ queueReward(def.reward);playCue("reward");return true;
 }
 function challengeRunEnded(completedLevel=false){
  if(metres>=100)challengeEvent("runs",1,false);
@@ -1901,7 +1940,7 @@ overlay.addEventListener("click",e=>{
  // Menu navigation is silent. Reward and gameplay cues remain independent.
  if(state==="paused"){
   if(action==="resume")resumeGame();
-  if(action==="end-run"){state="playing";gameOver();showHome()}
+  if(action==="end-run"&&ensureProfileReady()){state="playing";gameOver();showHome()}
   return;
  }
  if(action==="clear-challenge"){clearFriendTarget();return}
@@ -1947,7 +1986,7 @@ if(typeof setInterval==="function")setInterval(refreshChallengeClock,1000);
 document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)refreshChallengeClock()});
 
 function resetGame(levelIndex=null) {
-  if(levelIndex!==null&&!levelUnlocked(levelIndex))return false;
+  if(!ensureProfileReady()||(levelIndex!==null&&!levelUnlocked(levelIndex)))return false;
   flushPersonalBest();
   levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0,finishY:null,finishCrossed:false};
   celebration=null;deathFx=null;pulseRings=[];powerFlashes=[];clearCoinFeedback();powerVisualTime=0;rewardPending=null;rewardOrigin=null;finishRewardVisual();hideNotice();musicOffset=0;overlay.classList.remove("impactReveal");
@@ -2626,16 +2665,18 @@ function gameOver(collision=false) {
 function update(dt) {
   if(dt<=0)return;
   if(state==="celebrating"){
+    if(saveConflict||!savedOK)return;
     celebration.time=Math.min(FINISH_ANIMATION_SECONDS,celebration.time+dt);
     if(celebration.time>=FINISH_ANIMATION_SECONDS)showLevelResult();
     return;
   }
   if (state !== "playing") return;
+  if(saveConflict||!savedOK){haltOnSaveFailure();return;}
   // Small simulation steps prevent fast movement from skipping narrow hazards.
   const steps = Math.max(1, Math.ceil(dt * 120));
   profileBatchDepth++;
   try{for (let i = 0; i < steps && state === "playing"; i++) updateStep(dt / steps);updateLiveRecord(dt);}
-  finally{profileBatchDepth--;if(!profileBatchDepth&&profileDirty)persistProfile(state!=="playing");}
+  finally{profileBatchDepth--;if(!profileBatchDepth&&profileDirty&&!persistProfile(state!=="playing"))haltOnSaveFailure();}
 }
 
 function tickFeedback(dt){

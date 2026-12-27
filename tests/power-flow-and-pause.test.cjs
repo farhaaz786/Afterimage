@@ -79,10 +79,10 @@ test("Coin Rush is free-pickup only, with no purchase or wallet deduction",()=>{
  assert.equal(r.run("collectDrop({kind:'rush'})"),true);
  assert.equal(r.run("coinRush"),15);
 });
-test("any existing private-test Coin Rush inventory remains usable, but cannot be replenished",()=>{
+test("private-test Coin Rush inventory cannot be activated or replenished in production",()=>{
  const g=boot({"afterimage.progress.v1":JSON.stringify({coins:1000,stock:{rush:1}})});
- g.setup();assert.equal(g.run("usePower('rush')"),true);
- assert.equal(g.run("profile.stock.rush"),0);
+ g.setup();assert.equal(g.run("usePower('rush')"),false);
+ assert.equal(g.run("profile.stock.rush"),1);
  assert.equal(g.run("buyPower('rush')"),false);
  assert.equal(g.run("profile.coins"),1000);
 });

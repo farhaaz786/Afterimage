@@ -15,7 +15,7 @@ test("the gentler opening has no time gates and starts spawning in the first hal
 test("gentle waves dominate the opening but demanding waves remain eligible", () => {
   const g=boot();g.setup();
   const base=g.run("PATTERNS.reduce((sum,p,i)=>sum+(HARD_PATTERNS.has(p)?patternWeights()[i]:0),0)");
-  assert.ok(base>=20 && base<=25);
+  assert.ok(base>=8 && base<=12);
   g.run("gentleStreak=3");
   assert.ok(g.run("PATTERNS.reduce((sum,p,i)=>sum+(HARD_PATTERNS.has(p)?patternWeights()[i]:0),0)")>base*1.1);
   assert.ok(g.run("patternWeights().slice(0,3).every(w=>w>0)"));
@@ -75,5 +75,5 @@ test("the opening consistently delivers high obstacle density with measured vert
     assert.ok(g.run("minSeparation>=200"),"seed "+seed);
   }
   assert.ok(hazards/20>=10,"opening hazard count "+hazards/20);
-  assert.ok(hard/20>=4,"opening hard wave count "+hard/20);
+  assert.ok(hard/20>=3,"opening hard wave count "+hard/20);
 });

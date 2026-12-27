@@ -24,7 +24,7 @@ test("longer Endless runs increasingly favour demanding combinations, with bound
  }
  assert.ok(last>.83);
  g.run("Math.random=()=>.99;for(let i=0;i<5;i++)recordWave('wall')");
- assert.equal(g.run("recoveryWaves"),1);
+ assert.equal(g.run("recoveryWaves"),2);
  assert.ok(g.run("PATTERNS.every((p,i)=>!HARD_PATTERNS.has(p)||patternWeights()[i]===0)"));
 });
 test("authored level difficulty ramps and Endless resets on restart",()=>{
@@ -46,5 +46,5 @@ test("slightly gentler Endless has more opening breathing room and retains long-
  assert.ok(g.run("difficultyProfile(1000).speed")>470);
  assert.ok(g.run("difficultyProfile(1000).interval")<.56);
  const hardShare=g.run("(()=>{const w=patternWeights();return w.reduce((s,v,i)=>s+(HARD_PATTERNS.has(PATTERNS[i])?v:0),0)/w.reduce((a,b)=>a+b,0)})()");
- assert.ok(hardShare>.15&&hardShare<.25);
+ assert.ok(hardShare>.05&&hardShare<.15);
 });

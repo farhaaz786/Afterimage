@@ -180,11 +180,12 @@ oldTab.run('let heard=[];playCue=k=>heard.push(k);startGame();score=601;updateLi
 newTab.run('startGame();score=1000;updateLiveRecord(.04);gameOver()');
 eq(shared.get("afterimageWeaveBest"),"1000");
 oldTab.run('score=700;updateLiveRecord(.7);gameOver()');eq(shared.get("afterimageWeaveBest"),"1000");eq(oldTab.run('best'),1000);ck(!oldTab.run('overlay.innerHTML.includes("NEW PERSONAL BEST")'));
-oldTab.run('retryRun();score=950;updateLiveRecord(.6)');eq(oldTab.run('runRecordBase'),1000);eq(oldTab.run('best'),1000);
-newTab.run('startGame();score=1200;updateLiveRecord(.5)');oldTab.fireWindow('storage',{key:"afterimageWeaveBest"});eq(oldTab.run('best'),1200);eq(oldTab.ids.runBestValue.textContent,"1200");eq(oldTab.run('runRecordBase'),1200);
-oldTab.run('score=1100;updateLiveRecord(.1)');eq(oldTab.run('heard.filter(k=>k==="record").length'),1);
-oldTab.run('score=1201;updateLiveRecord(.1)');eq(oldTab.run('heard.filter(k=>k==="record").length'),2);
-oldTab.run('gameOver();startLevel(0);score=100000');oldTab.fireWindow('pagehide');eq(shared.get("afterimageWeaveBest"),"1201");
+ck(!oldTab.run("retryRun()"));ck(oldTab.run("saveConflict"));
+const reopened=boot("2026-12-26T23:29:00Z",null,shared);
+newTab.run('startGame();score=1200;updateLiveRecord(.5)');reopened.fireWindow('storage',{key:"afterimageWeaveBest"});eq(reopened.run('best'),1200);
+reopened.run('let heard=[];playCue=k=>heard.push(k);startGame();score=1100;updateLiveRecord(.1)');eq(reopened.run('heard.filter(k=>k==="record").length'),0);
+reopened.run('score=1201;updateLiveRecord(.1)');eq(reopened.run('heard.filter(k=>k==="record").length'),1);
+reopened.run('gameOver();startLevel(0);score=100000');reopened.fireWindow('pagehide');eq(shared.get("afterimageWeaveBest"),"1201");
 // One visible live score in the middle, never metres: reproduce the founder's 470m/630 points.
 b=boot("2026-12-26T23:40:00Z",null,new Map([["afterimageWeaveBest","600"]]));r=b.run;
 r('let calls=[];ctx.fillText=(value,x,y,max)=>calls.push([String(value),x,y,max??null,ctx.font]);startGame();metres=470;score=630;updateLiveRecord(.04)');
