@@ -640,6 +640,7 @@ function drawPolish(){
 let player;
 let obstacles = [];
 let spawnedWaves = 0;
+let pendingEndlessPattern = null;
 let recentPatterns = [];
 let pressureStreak = 0;
 let gentleStreak = 0;
@@ -724,7 +725,7 @@ function rewardPerfectWeave(){
  launchCoinVisual({x:player.xRatio,y:player.y},amount);renderRunWallet();return amount;
 }
 function awardPass(o) {
-  if (o.type === "wall") return;
+  if (o.type === "wall" || (o.type==="special" && ["laserSweep","closingGate"].includes(o.variant))) return;
   const offset = o.crossingOffset;
   if (!(Math.abs(offset) > 25 && Math.abs(offset) < 65)) {
     weave = lastSide = 0;
@@ -1264,7 +1265,7 @@ function addSingleCoin(){
  nextSingle=levelRun?3.3+Math.random()*2.2:.85+Math.random()*.65;
 }
 function rewindUnfinishedWaves(){
- weave=lastSide=0;
+ weave=lastSide=0;pendingEndlessPattern=null;
  if(levelRun){levelRun.next=levelRun.cleared;spawnedWaves=levelRun.cleared;levelRun.finishY=null;}
  obstacles=[];sparks=[];loot=[];popups=[];particles=[];
 }
@@ -1817,6 +1818,7 @@ function resetGame(levelIndex=null) {
   clearMovementInput();
   obstacles = [];
   spawnedWaves = 0;
+  pendingEndlessPattern = null;
   recentPatterns = [];
   pressureStreak = 0;
   gentleStreak = 0;
@@ -2049,16 +2051,122 @@ function spawnTrigate(){
  for(let i=0;i<3;i++)spawnShardWall(-35-i*gap,(i%2===0)===left?.10+.12*hazardRandom():.78+.12*hazardRandom());
  return gap*2+55;
 }
-const PATTERNS = ["triangle","spinner","twister","wall","pair","mixed","switchback","sweepgate","minefield","zigzag","bladebank","cascade","gauntlet","trigate"];
-const HARD_PATTERNS = new Set(["wall","pair","mixed","switchback","sweepgate","minefield","bladebank","cascade","gauntlet","trigate"]);
+// Endless-only hazards. One geometry definition drives both drawing and collision.
+// Every formation reserves a stable escape route throughout its collision window.
+const SPECIAL_HAZARDS = {
+ laserSweep:{name:"Laser Sweep",front:10,rear:10},
+ closingGate:{name:"Closing Gates",front:14,rear:14},
+ orbitalBlades:{name:"Orbital Blades",front:45,rear:45},
+ pulseMine:{name:"Pulse Mines",front:32,rear:32},
+ crossfire:{name:"Crossfire",front:19,rear:19},
+ splittingShards:{name:"Splitting Shards",front:20,rear:20},
+ phantomTrail:{name:"Phantom Trail",front:17,rear:105}
+};
+const SPECIAL_PATTERNS = Object.keys(SPECIAL_HAZARDS);
+const isSpecialPattern = p => Object.hasOwn(SPECIAL_HAZARDS,p);
+const unit = n => Math.max(0,Math.min(1,n));
+function specialSafeX(o){
+ const left=o.side<0;
+ if(o.variant==="closingGate")return W*(left?.36:.64);
+ if(o.variant==="splittingShards")return W/2;
+ if(o.variant==="crossfire")return W*corridorX(left?.02:.98);
+ return W*corridorX(left?.92:.08);
+}
+function specialGeometry(o){
+ const y=o.y,py=H*.77,left=o.side<0,phase=o.phase||0;
+ const p=unit((y+35)/Math.max(1,py-145+35));
+ const shapes=[];
+ const rect=(x,y,w,h)=>{if(w>0)shapes.push({kind:"rect",x,y,w,h});};
+ const circle=(x,y,r,style)=>shapes.push({kind:"circle",x,y,r,style});
+ const blade=(x,y,r,angle,style)=>shapes.push({kind:"polygon",x,y,style,points:Array.from({length:8},(_,i)=>{
+  const a=angle+i*Math.PI/4,rr=i%2?r*.39:r;return [x+Math.cos(a)*rr,y+Math.sin(a)*rr];
+ })});
+ switch(o.variant){
+  case "laserSweep":{
+   // A dashed target line telegraphs the final beam, which extends from one flank.
+   if(p<.48)break;
+   const w=W*(.22+.47*unit((p-.48)/.52));
+   rect(left?0:W-w,y-10,w,20);break;
+  }
+  case "closingGate":{
+   const center=specialSafeX(o),gap=Math.min(W*.61,Math.max(76,150-74*p));
+   rect(0,y-14,center-gap/2,28);
+   rect(center+gap/2,y-14,W-center-gap/2,28);break;
+  }
+  case "orbitalBlades":{
+   const cx=W*(left?.27:.73)+Math.sin(y/105+phase)*Math.min(7,W*.02);
+   const orbit=Math.min(27,W*.08),a=y/55+phase;
+   for(let i=0;i<3;i++){const angle=a+i*Math.PI*2/3;blade(cx+Math.cos(angle)*orbit,y+Math.sin(angle)*orbit,18,angle*2,"orbit");}
+   break;
+  }
+  case "pulseMine":{
+   const r=22+10*Math.sin(y/35+phase);
+   circle(W*(left?.29:.71),y,r,"pulse");break;
+  }
+  case "crossfire":{
+   // Cross near the middle at the encounter, so both outside edges remain open.
+   const t=unit(.5+(y-py)/(2*Math.max(120,py+35)));
+   blade(W*corridorX(.04+.92*t),y,19,y/45+phase,"crossfire");
+   blade(W*corridorX(.96-.92*t),y,19,-y/45+phase,"crossfire");break;
+  }
+  case "splittingShards":{
+   if(p<.18){blade(W/2,y,20,.4,"shard");break;}
+   const offset=W*.27*unit((p-.18)/.82);
+   blade(W/2-offset,y,20,-y/60,"shard");blade(W/2+offset,y,20,y/60,"shard");break;
+  }
+  case "phantomTrail":{
+   const xAt=yy=>W*(left?.29:.71)+Math.sin(yy/70+phase)*W*.075;
+   // Solid, visible trail segments, with overlapping circles to form a continuous tail.
+   for(let i=6;i>=1;i--){const yy=y-i*14;circle(xAt(yy),yy,15-i*.75,"tail");}
+   blade(xAt(y),y,17,y/50,"phantom");break;
+  }
+ }
+ return shapes;
+}
+function spawnSpecial(variant){
+ obstacles.push({y:-35,type:"special",variant,side:hazardRandom()<.5?-1:1,phase:hazardRandom()*Math.PI*2,passed:false});
+ return Math.max(0,SPECIAL_HAZARDS[variant].rear-25);
+}
+function specialDodgeX(o,px){
+ const shapes=specialGeometry(o).filter(s=>s.kind!=="rect");
+ return shapes.length?shapes.reduce((a,b)=>Math.hypot(a.x-px,a.y-player.y)<=Math.hypot(b.x-px,b.y-player.y)?a:b).x:W/2;
+}
+function specialHits(o,px,py,radius){
+ const bounds=SPECIAL_HAZARDS[o.variant];
+ if(py>o.y+bounds.front+radius||py<o.y-bounds.rear-radius)return false;
+ return specialGeometry(o).some(s=>{
+  if(s.kind==="polygon")return circleHitsPolygon(px,py,radius,s.points);
+  if(s.kind==="circle")return (px-s.x)**2+(py-s.y)**2<=(s.r+radius)**2;
+  const dx=px-Math.max(s.x,Math.min(s.x+s.w,px)),dy=py-Math.max(s.y,Math.min(s.y+s.h,py));
+  return dx*dx+dy*dy<=radius*radius;
+ });
+}
+function hazardRearExtent(o){
+ return o.type==="special"?SPECIAL_HAZARDS[o.variant].rear:o.type==="wall"?o.height/2:o.size*HAZARD_RADIUS[o.type];
+}
+// Check actual trailing rows, not just a wave timer. Preserve the original
+// internal layouts; allow full-width recovery before the next difficult wave.
+function endlessSpawnClear(pattern){
+ const active=obstacles.filter(o=>!o.passed);
+ if(!active.length)return true;
+ const special=isSpecialPattern(pattern);
+ const demanding=special||HARD_PATTERNS.has(pattern)||active.some(o=>o.type==="special"||o.type==="wall"||o.groupDodge||o.pairSide);
+ const front=-35+(special?SPECIAL_HAZARDS[pattern].front:35)+player.radius;
+ const rear=Math.min(...active.map(o=>o.y-hazardRearExtent(o)-player.radius));
+ const transfer=demanding?(W*(PLAY_RIGHT-PLAY_LEFT)/MAX_MOVE_SPEED+.30):.27;
+ return rear-front>=MAX_FALL_SPEED*transfer;
+}
+
+const PATTERNS = ["triangle","spinner","twister","wall","pair","mixed","switchback","sweepgate","minefield","zigzag","bladebank","cascade","gauntlet","trigate",...SPECIAL_PATTERNS];
+const HARD_PATTERNS = new Set(["wall","pair","mixed","switchback","sweepgate","minefield","bladebank","cascade","gauntlet","trigate",...SPECIAL_PATTERNS]);
 // A gentle opening gives new players room to learn. Every family remains
 // eligible, with pressure rising smoothly by waves survived, not by a timer.
 function patternWeights() {
   const progress = 1 - Math.exp(-spawnedWaves / 42);
   const openingProgress=1-Math.exp(-spawnedWaves/7);
-  const opening=[28,24,22,3,3,2,2,2,3,20,3,2,2,1];
-  const early = [8,10,8,12,12,8,7,9,10,10,15,8,7,4];
-  const late  = [2,4,4,12,13,11,13,12,14,7,24,21,17,15];
+  const opening=[28,24,22,3,3,2,2,2,3,20,3,2,2,1,.4,.5,.5,.6,.3,.6,.4];
+  const early = [8,10,8,12,12,8,7,9,10,10,15,8,7,4,5,5,5,5,4,5,4];
+  const late  = [2,4,4,12,13,11,13,12,14,7,24,21,17,15,12,13,12,10,10,12,11];
   return PATTERNS.map((type,i) => {
     if (recoveryWaves > 0 && HARD_PATTERNS.has(type)) return 0;
     const openingWeight=opening[i]+(early[i]-opening[i])*openingProgress;
@@ -2121,6 +2229,7 @@ function difficultyProfile(waves = spawnedWaves) {
 }
 
 function spawnPattern(pattern) {
+  if (isSpecialPattern(pattern)) return spawnSpecial(pattern);
   // Extra pixels account for all rear rows so the next wave cannot overlap.
   if (pattern === "bladebank") {spawnBladebank();return 22;}
   if (pattern === "cascade") return spawnCascade();
@@ -2163,7 +2272,9 @@ function spawnObstacle() {
     return spacing;
   }
   const recovering = recoveryWaves > 0;
-  const pattern = chooseHazardPattern();
+  const pattern = pendingEndlessPattern ?? chooseHazardPattern();
+  if(!endlessSpawnClear(pattern)){pendingEndlessPattern=pattern;return null;}
+  pendingEndlessPattern=null;
   recordWave(pattern);
   return spawnPattern(pattern) + (recovering ? 72 : 0);
 }
@@ -2179,6 +2290,7 @@ function spinnerBounds(o) {
 }
 
 function obstacleX(o) {
+  if (o.type === "special") return specialDodgeX(o,playerX());
   if (o.type === "spinner") return o.x ?? laneX(o.lane);
   if (o.xRatio !== undefined) return W * o.xRatio;
   return laneX(o.lane);
@@ -2248,6 +2360,7 @@ function circleHitsPolygon(px, py, radius, vertices) {
 }
 
 function hitsObstacle(o, px, py, radius) {
+  if (o.type === "special") return specialHits(o,px,py,radius);
   if (o.type === "wall") {
     if (Math.abs(py-o.y) > o.height/2+radius) return false;
     return wallGeometry(o).polygons.some(poly => circleHitsPolygon(px,py,radius,poly));
@@ -2263,6 +2376,7 @@ function hitsObstacle(o, px, py, radius) {
 }
 
 function obstacleClearanceY(o) {
+  if(o.type==="special")return SPECIAL_HAZARDS[o.variant].rear+player.radius;
   return o.type === "wall" ? o.height/2 + player.radius
     : (o.type === "triangle" ? o.size : o.size*HAZARD_RADIUS[o.type]) + player.radius;
 }
@@ -2403,7 +2517,7 @@ function updateStep(dt) {
     // Extra-wide desktop windows need more transfer time; iPhone cadence
     // remains unchanged. Spacing uses the actual available wall-centre travel.
     const wideScreenTransfer = (W*(PLAY_RIGHT-PLAY_LEFT)-wallGapWidth()) / MAX_MOVE_SPEED + .20;
-    spawnTimer = Math.max(difficultyProfile().interval,wideScreenTransfer) + (levelRun ? .12 : .06+Math.random()*.16) + extraSpacing / speed;
+    spawnTimer = extraSpacing===null?.035:Math.max(difficultyProfile().interval,wideScreenTransfer) + (levelRun ? .12 : .06+Math.random()*.16) + extraSpacing / speed;
   }
 
   sparkTimer -= dt;
@@ -2443,7 +2557,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
         awardPass(closest);
       } else awardPass(o);
     }
-    if (o.y > H + 50) obstacles.splice(i, 1);
+    if (o.y > H + Math.max(50,o.type==="special"?SPECIAL_HAZARDS[o.variant].rear:0)) obstacles.splice(i, 1);
   }
 
   if(shield>0){
@@ -2546,9 +2660,38 @@ function drawPolygon(vertices, scale = 1) {
   ctx.fill();
 }
 
+function drawSpecialObstacle(o){
+ const palette=hazardPalette(),shapes=specialGeometry(o),safe=specialSafeX(o),meta=SPECIAL_HAZARDS[o.variant];
+ // A subtle cyan opening marker is informational, never a collider.
+ ctx.shadowBlur=0;ctx.strokeStyle="#75dfe7";ctx.lineWidth=1.5;ctx.globalAlpha=.68;
+ ctx.beginPath();ctx.moveTo(safe-19,o.y-8);ctx.lineTo(safe-13,o.y);ctx.lineTo(safe-19,o.y+8);
+ ctx.moveTo(safe+19,o.y-8);ctx.lineTo(safe+13,o.y);ctx.lineTo(safe+19,o.y+8);ctx.stroke();ctx.globalAlpha=1;
+ if(o.variant==="laserSweep"&&(!shapes.length||o.y<H*.77-145)){
+  const w=W*.69,x=o.side<0?0:W-w;
+  ctx.strokeStyle="#ff936e";ctx.globalAlpha=.65;ctx.setLineDash([7,5]);ctx.lineWidth=2;
+  ctx.strokeRect(x,o.y-10,w,20);ctx.setLineDash([]);ctx.globalAlpha=1;
+ }
+ for(const s of shapes){
+  const color=s.style==="tail"?"#b474ed":s.style==="phantom"?"#e5a2ff":s.style==="pulse"||s.style==="shard"?palette.twist:palette.main;
+  ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=settings.reducedMotion?4:10;
+  if(s.kind==="rect"){
+   ctx.fillRect(s.x,s.y,s.w,s.h);ctx.shadowBlur=0;ctx.fillStyle=palette.edge;ctx.fillRect(s.x,s.y+s.h*.42,s.w,Math.max(2,s.h*.16));
+  }else if(s.kind==="polygon"){drawPolygon(s.points);ctx.shadowBlur=0;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s.x,s.y,2.5,0,Math.PI*2);ctx.fill();}
+  else{
+   ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   ctx.strokeStyle="#ffdfd8";ctx.lineWidth=1;ctx.stroke();
+   if(s.style==="pulse"){ctx.strokeStyle="#ffb087";ctx.globalAlpha=.55;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(s.x,s.y,34,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s.x,s.y,3,0,Math.PI*2);ctx.fill();}
+  }
+ }
+ if(o.y>20&&o.y<H*.77-130){
+  ctx.shadowBlur=0;ctx.globalAlpha=.72;ctx.fillStyle="#ffd3da";ctx.font="600 10px Arial";ctx.textAlign="center";
+  ctx.fillText(meta.name.toUpperCase(),W/2,o.y-50);ctx.globalAlpha=1;
+ }
+}
 function drawObstacle(o) {
   const palette = hazardPalette();
   ctx.save();
+  if (o.type === "special") {drawSpecialObstacle(o);ctx.restore();return;}
   if (o.type === "wall") {
     const wall = wallGeometry(o);
     ctx.shadowColor = palette.main;
