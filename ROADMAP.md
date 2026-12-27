@@ -272,3 +272,8 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Added Tennis Ball (1,500 coins), Baseball (1,900), Fire Trail (15,000), Snow Trail (18,000). New catalog IDs append only; no existing purchase or equipped selection changes.
 - [x] Automated checks: 736 premium polish, 240 progression, 491 daily, 186 toolbar and 231 campaign traversal assertions. Founder explicitly approved release without a separate private test; new cosmetics still need physical-device observation during ordinary play.
 - [x] Pre-release main backup branch retained.
+
+## Dense Coin Rush — private candidate
+- [x] Immediately fill the entire screen with closely packed coins; preserve 15 seconds, hazard-free play, rare pickup-only availability, real pickup accounting, magnet and 2× coins. Coin rows advance by pixel distance, with cached glyphs and bounded density for large screens.
+- [x] Automated checks: 849 premium polish, 240 progression, 491 daily, 186 toolbar, 231 campaign traversal, nine isolated immediate-rush demo checks. Mobile rendering quality and increased coin earnings need physical iPhone review.
+- [ ] Founder approval before updating main.
