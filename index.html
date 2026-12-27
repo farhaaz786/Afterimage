@@ -789,7 +789,7 @@ const powerCatalog={
  boost:{name:"Hyperdrive",short:"Boost",tag:"+350 pts",symbol:"↑",color:"#91ffa4",price:350,desc:"Endless only: earn 350 points as you boost along a flowing coin trail."},
  magnet:{name:"Coin Magnet",short:"Magnet",tag:"MAGNET",symbol:"M",color:"#ff9dea",price:200,desc:"Pull nearby coins toward you for 8 seconds."},
  shield:{name:"Shield",short:"Shield",tag:"10s SHIELD",symbol:"S",color:"#72d6ff",price:450,desc:"Become immune to every hazard for 10 seconds."},
- rush:{name:"Coin Rush",short:"Rush",tag:"15s RUSH",symbol:"C",color:"#ffd34e",price:null,desc:"Rare free pickup: 15 hazard-free seconds in a full-screen carpet of coins."},
+ rush:{name:"Coin Rush",short:"Rush",tag:"15s RUSH",symbol:"C",color:"#ffd34e",price:null,desc:"Rare free pickup: 15 hazard-free seconds in a full-screen carpet of coins. Cannot combine with Coin Magnet."},
  doubleCoins:{name:"2× Coin Booster",short:"Coins",tag:"2× COINS",symbol:"2×",color:"#ffcf6b",price:200,desc:"Double every collected coin for 30 seconds."},
  doubleScore:{name:"2× Score Booster",short:"Score",tag:"2× SCORE",symbol:"2×",color:"#91c4ff",price:200,desc:"Double survival, spark, near-miss and Hyperdrive points for 30 seconds."}
 };
@@ -806,7 +806,7 @@ function powerValue(kind,p=profile){return upgradeCatalog[kind].values[p.upgrade
 function abilityText(kind,value){return value+" "+upgradeCatalog[kind].unit;}
 function upgradedDescription(kind){
  const v=powerValue(kind);
- return {boost:"Endless only: earn "+v+" points as you boost along a flowing coin trail.",magnet:"Pull nearby coins toward you for "+v+" seconds.",shield:"Become immune to every hazard for "+v+" seconds.",doubleCoins:"Double every collected coin for "+v+" seconds.",doubleScore:"Double survival, spark, near-miss and Hyperdrive points for "+v+" seconds."}[kind];
+ return {boost:"Endless only: earn "+v+" points as you boost along a flowing coin trail.",magnet:"Pull nearby coins toward you for "+v+" seconds. Unavailable during Coin Rush.",shield:"Become immune to every hazard for "+v+" seconds.",doubleCoins:"Double every collected coin for "+v+" seconds.",doubleScore:"Double survival, spark, near-miss and Hyperdrive points for "+v+" seconds."}[kind];
 }
 const MAX_PLAYER_LEVEL=50;
 const rankNames=[[1,"Cadet"],[5,"Runner"],[10,"Vanguard"],[20,"Elite"],[35,"Legend"],[50,"Ascendant"]];
@@ -1085,13 +1085,14 @@ function buyUpgrade(kind,expectedLevel){
  profile.coins-=cost;profile.upgrades[kind]++;saveProfile();return true;
 }
 const atFinish=()=>!!levelRun&&levelRun.cleared===levels[levelRun.index].route.length;
-// One major effect at a time; magnet may overlap any active coin flow.
+// Coin Rush and Coin Magnet are mutually exclusive; other multipliers remain available.
 function canActivate(kind){
  if(state!=="playing"||!Object.hasOwn(powerCatalog,kind)||atFinish()||(levelRun&&kind==="boost"))return false;
  if(kind==="doubleCoins")return doubleCoins<=0;
  if(kind==="doubleScore")return doubleScore<=0;
  if(jet)return false;
- if(kind==="magnet")return magnet<=0;
+ if(kind==="magnet")return magnet<=0&&coinRush<=0;
+ if(kind==="rush"&&magnet>0)return false;
  return shield<=0&&coinRush<=0;
 }
 function updateRunTools(){
@@ -1356,6 +1357,11 @@ function tickCoinRush(dt,speed){
   popups.push({text:"RUSH COMPLETE",x:W/2,y:player.y-50,life:.8});updateRunTools();
  }
 }
+// Coin Rush is deliberately rarer: 10% of Endless rare rolls and 15% in
+// campaign, down from 15% and 23%. Other power-up timing stays unchanged.
+function rarePowerKind(roll,campaign=!!levelRun){
+ return campaign?(roll<.32?"shield":roll<.47?"rush":"magnet"):(roll<.35?"boost":roll<.55?"shield":roll<.65?"rush":"magnet");
+}
 function tickLoot(dt,speed){
  metres+=speed*dt/20;
  tickMagnet(dt);burst=Math.max(0,burst-dt);
@@ -1363,7 +1369,7 @@ function tickLoot(dt,speed){
  if(nextTrail<=0)addTrail();
  if(nextSingle<=0)addSingleCoin();
  if(rareAt<=0){
-  const roll=Math.random(),kind=levelRun?(roll<.32?"shield":roll<.55?"rush":"magnet"):(roll<.35?"boost":roll<.55?"shield":roll<.70?"rush":"magnet");
+  const kind=rarePowerKind(Math.random());
   const candidates=Array.from({length:5},()=>.28+.44*Math.random());
   const x=candidates.find(v=>!obstacles.some(o=>Math.abs(o.y+22)<55&&hitsObstacle(o,v*W,-22,22)));
   if(x!==undefined&&canActivate(kind)){loot.push({kind,x,y:-22});rareAt=20+Math.random()*18}
@@ -1648,7 +1654,7 @@ function settingsMarkup(){
  return items.map(([key,label,hint])=>'<div class="settingRow"><div><strong>'+label+'</strong><p>'+hint+'</p></div><button data-go="setting-'+key+'" aria-label="'+label+'" aria-pressed="'+settings[key]+'">'+(settings[key]?"ON":"OFF")+'</button></div>'+(key==="music"?volumeMarkup("musicVolume","Music volume"):key==="sound"?volumeMarkup("soundVolume","Sound effect volume"):"")).join("");
 }
 function guideMarkup(){
- return '<div class="guideItem"><strong>1. Move</strong><p>Drag anywhere across the play field to move left or right. You can travel from edge to edge. On a keyboard, use A/D or the arrow keys.</p></div><div class="guideItem"><strong>2. Weave</strong><p>Avoid hazards. Alternate close calls to build your weave streak. Five unshielded close calls in a row earn 100 bonus points and 5 extra coins.</p></div><div class="guideItem"><strong>3. Collect</strong><p>Follow gold coin trails and collect sparks for points. Rare power-ups appear during runs.</p></div><div class="guideItem"><strong>4. Use power-ups</strong><p>Tap a labelled power-up at the bottom to use a stored item. Buy more in the shop. Hyperdrive earns points and is only available in Endless. Pause at any time.</p></div><div class="guideItem"><strong>5. Choose your mode</strong><p>Endless gradually gets harder. Levels have a finish line; clear all waves to unlock the next stage.</p></div>';
+ return '<div class="guideItem"><strong>1. Move</strong><p>Drag anywhere across the play field to move left or right. You can travel from edge to edge. On a keyboard, use A/D or the arrow keys.</p></div><div class="guideItem"><strong>2. Weave</strong><p>Avoid hazards. Alternate close calls to build your weave streak. Five unshielded close calls in a row earn 100 bonus points and 5 extra coins.</p></div><div class="guideItem"><strong>3. Collect</strong><p>Follow gold coin trails and collect sparks for points. Rare power-ups appear during runs.</p></div><div class="guideItem"><strong>4. Use power-ups</strong><p>Tap a labelled power-up at the bottom to use a stored item. Buy more in the shop. Hyperdrive earns points and is only available in Endless. Coin Magnet and Coin Rush cannot run together. Pause at any time.</p></div><div class="guideItem"><strong>5. Choose your mode</strong><p>Endless gradually gets harder. Levels have a finish line; clear all waves to unlock the next stage.</p></div>';
 }
 function showPanel(tab){
  if(rewardVisual)finishRewardVisual();page=tab;overlay.classList.remove("impactReveal");
