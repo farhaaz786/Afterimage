@@ -51,13 +51,14 @@ for(const [width,height] of [[320,568],[390,844],[430,932]]){
  const b=boot("2026-12-26T09:00:00Z",{clearedLevels:25}),r=b.run;
  r('window.innerWidth='+width+';window.innerHeight='+height+';resize()');r(steering);
  let completed=0;
- for(let i=25;i<50;i++){
+ for(let i=25;i<75;i++){
   if(!r('startLevel('+i+')'))throw Error('Locked '+(i+1));
   r('nextTrail=nextSingle=rareAt=sparkTimer=10000;Math.random=()=>.5;for(let n=0;n<60*240&&state==="playing";n++){steerTest();update(1/60)};update(1.5)');
-  let result=r('({state,cleared:levelRun.cleared,total:levels[levelRun.index].route.length,metres})');
+  let result=r('({state,cleared:levelRun.cleared,total:levels[levelRun.index].route.length,metres,elapsed})');
+  if(i===49||i===50||i===74)console.log("Level",i+1,width,result.elapsed.toFixed(1)+"s",result.state);
   eq(result.state,"complete","Level "+(i+1)+" at "+width+"×"+height);eq(result.cleared,result.total);eq(r("profile.clearedLevels"),i+1);completed++;
  }
- eq(completed,25);ck(r('overlay.innerHTML.includes("ALL 50 LEVELS CLEARED")'));console.log(width,completed+"/25");
+ eq(completed,50);ck(r('overlay.innerHTML.includes("ALL 75 LEVELS CLEARED")'));console.log(width,completed+"/50");
 }
 
 console.log(count+" extended campaign traversal assertions passed.");
