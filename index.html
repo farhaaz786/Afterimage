@@ -2076,27 +2076,34 @@ function specialGeometry(o){
  const y=o.y,py=H*.77,left=o.side<0,phase=o.phase||0;
  const p=unit((y+35)/Math.max(1,py-145+35));
  const shapes=[];
- const rect=(x,y,w,h)=>{if(w>0)shapes.push({kind:"rect",x,y,w,h});};
+ const rect=(x,y,w,h,style)=>{if(w>0)shapes.push({kind:"rect",x,y,w,h,style});};
  const circle=(x,y,r,style)=>shapes.push({kind:"circle",x,y,r,style});
- const blade=(x,y,r,angle,style)=>shapes.push({kind:"polygon",x,y,style,points:Array.from({length:8},(_,i)=>{
-  const a=angle+i*Math.PI/4,rr=i%2?r*.39:r;return [x+Math.cos(a)*rr,y+Math.sin(a)*rr];
- })});
+ // Each silhouette fits inside its previous collision radius. The visible
+ // polygon is also its exact hitbox, rather than a hidden circular collider.
+ const polygon=(x,y,r,angle,style,outline)=>{
+  const c=Math.cos(angle),sn=Math.sin(angle);
+  shapes.push({kind:"polygon",x,y,style,angle,points:outline.map(([a,b])=>[x+r*(a*c-b*sn),y+r*(a*sn+b*c)])});
+ };
+ const arrow=[[1,0],[-.62,.72],[-.38,0],[-.62,-.72]];
+ const crescent=[[1,0],[.16,.74],[-.78,.50],[-.38,0],[-.78,-.50],[.16,-.74]];
+ const diamond=[[1,0],[0,.58],[-1,0],[0,-.58]];
+ const ghost=[[1,0],[.20,.72],[-.57,.59],[-.92,.10],[-.92,-.10],[-.57,-.59],[.20,-.72]];
  switch(o.variant){
   case "laserSweep":{
    // A dashed target line telegraphs the final beam, which extends from one flank.
    if(p<.48)break;
    const w=W*(.22+.47*unit((p-.48)/.52));
-   rect(left?0:W-w,y-10,w,20);break;
+   rect(left?0:W-w,y-10,w,20,"laser");break;
   }
   case "closingGate":{
    const center=specialSafeX(o),gap=Math.min(W*.61,Math.max(76,150-74*p));
-   rect(0,y-14,center-gap/2,28);
-   rect(center+gap/2,y-14,W-center-gap/2,28);break;
+   rect(0,y-14,center-gap/2,28,"gate");
+   rect(center+gap/2,y-14,W-center-gap/2,28,"gate");break;
   }
   case "orbitalBlades":{
    const cx=W*(left?.27:.73)+Math.sin(y/105+phase)*Math.min(7,W*.02);
    const orbit=Math.min(27,W*.08),a=y/55+phase;
-   for(let i=0;i<3;i++){const angle=a+i*Math.PI*2/3;blade(cx+Math.cos(angle)*orbit,y+Math.sin(angle)*orbit,18,angle*2,"orbit");}
+   for(let i=0;i<3;i++){const angle=a+i*Math.PI*2/3;polygon(cx+Math.cos(angle)*orbit,y+Math.sin(angle)*orbit,18,angle+Math.PI/2,"orbit",crescent);}
    break;
   }
   case "pulseMine":{
@@ -2106,19 +2113,23 @@ function specialGeometry(o){
   case "crossfire":{
    // Cross near the middle at the encounter, so both outside edges remain open.
    const t=unit(.5+(y-py)/(2*Math.max(120,py+35)));
-   blade(W*corridorX(.04+.92*t),y,19,y/45+phase,"crossfire");
-   blade(W*corridorX(.96-.92*t),y,19,-y/45+phase,"crossfire");break;
+   const slope=W*(PLAY_RIGHT-PLAY_LEFT)*.92/(2*Math.max(120,py+35));
+   const heading=Math.atan2(1,t>0&&t<1?slope:0);
+   polygon(W*corridorX(.04+.92*t),y,19,heading,"crossfire",arrow);
+   polygon(W*corridorX(.96-.92*t),y,19,Math.PI-heading,"crossfire",arrow);break;
   }
   case "splittingShards":{
-   if(p<.18){blade(W/2,y,20,.4,"shard");break;}
+   if(p<.18){polygon(W/2,y,20,Math.PI/2,"shard",diamond);break;}
    const offset=W*.27*unit((p-.18)/.82);
-   blade(W/2-offset,y,20,-y/60,"shard");blade(W/2+offset,y,20,y/60,"shard");break;
+   const tilt=.36*(1-p);
+   polygon(W/2-offset,y,20,Math.PI/2+tilt,"shard",diamond);
+   polygon(W/2+offset,y,20,Math.PI/2-tilt,"shard",diamond);break;
   }
   case "phantomTrail":{
    const xAt=yy=>W*(left?.29:.71)+Math.sin(yy/70+phase)*W*.075;
    // Solid, visible trail segments, with overlapping circles to form a continuous tail.
    for(let i=6;i>=1;i--){const yy=y-i*14;circle(xAt(yy),yy,15-i*.75,"tail");}
-   blade(xAt(y),y,17,y/50,"phantom");break;
+   polygon(xAt(y),y,17,Math.atan2(1,(xAt(y+1)-xAt(y-1))/2),"phantom",ghost);break;
   }
  }
  return shapes;
@@ -2660,33 +2671,91 @@ function drawPolygon(vertices, scale = 1) {
   ctx.fill();
 }
 
+// Visual cues are intentionally restrained and never add an invisible hitbox.
+// Solid shapes match specialGeometry; dashed guides and faint motion streaks
+// simply show what the hazard is about to do.
+const SPECIAL_VISUALS={
+ laserSweep:{color:"#ef5265",edge:"#ffd1dc"},
+ closingGate:{color:"#d9774d",edge:"#ffd5af"},
+ orbitalBlades:{color:"#9289ed",edge:"#dedaff"},
+ pulseMine:{color:"#ed784e",edge:"#ffd7a5"},
+ crossfire:{color:"#e85caa",edge:"#ffc7e9"},
+ splittingShards:{color:"#a395ed",edge:"#e5deff"},
+ phantomTrail:{color:"#aa6cd6",edge:"#edc7ff"}
+};
+function specialStroke(points,color,width=1,alpha=1,dash=[]){
+ ctx.save();ctx.shadowBlur=0;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.globalAlpha=alpha;ctx.setLineDash(dash);
+ ctx.beginPath();ctx.moveTo(...points[0]);for(let i=1;i<points.length;i++)ctx.lineTo(...points[i]);ctx.stroke();ctx.restore();
+}
 function drawSpecialObstacle(o){
- const palette=hazardPalette(),shapes=specialGeometry(o),safe=specialSafeX(o),meta=SPECIAL_HAZARDS[o.variant];
+ const shapes=specialGeometry(o),safe=specialSafeX(o),look=SPECIAL_VISUALS[o.variant];
  // A subtle cyan opening marker is informational, never a collider.
  ctx.shadowBlur=0;ctx.strokeStyle="#75dfe7";ctx.lineWidth=1.5;ctx.globalAlpha=.68;
  ctx.beginPath();ctx.moveTo(safe-19,o.y-8);ctx.lineTo(safe-13,o.y);ctx.lineTo(safe-19,o.y+8);
  ctx.moveTo(safe+19,o.y-8);ctx.lineTo(safe+13,o.y);ctx.lineTo(safe+19,o.y+8);ctx.stroke();ctx.globalAlpha=1;
  if(o.variant==="laserSweep"&&(!shapes.length||o.y<H*.77-145)){
   const w=W*.69,x=o.side<0?0:W-w;
-  ctx.strokeStyle="#ff936e";ctx.globalAlpha=.65;ctx.setLineDash([7,5]);ctx.lineWidth=2;
+  ctx.strokeStyle=look.edge;ctx.globalAlpha=.58;ctx.setLineDash([7,6]);ctx.lineWidth=2;
   ctx.strokeRect(x,o.y-10,w,20);ctx.setLineDash([]);ctx.globalAlpha=1;
+  // A small emitter at the originating edge makes the laser direction obvious.
+  ctx.fillStyle=look.color;ctx.fillRect(o.side<0?0:W-7,o.y-10,7,20);
+ }
+ if(o.variant==="orbitalBlades"){
+  const cx=shapes.reduce((sum,s)=>sum+s.x,0)/shapes.length;
+  ctx.strokeStyle=look.edge;ctx.lineWidth=1.1;ctx.globalAlpha=.28;ctx.setLineDash([4,6]);
+  ctx.beginPath();ctx.arc(cx,o.y,Math.min(27,W*.08),0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);ctx.globalAlpha=1;
  }
  for(const s of shapes){
-  const color=s.style==="tail"?"#b474ed":s.style==="phantom"?"#e5a2ff":s.style==="pulse"||s.style==="shard"?palette.twist:palette.main;
-  ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=settings.reducedMotion?4:10;
+  // Crossfire has a directional, faint two-segment trail, not a solid hazard.
+  if(s.style==="crossfire"){
+   const fx=Math.cos(s.angle),fy=Math.sin(s.angle);
+   specialStroke([[s.x-fx*22,s.y-fy*22],[s.x-fx*45,s.y-fy*45]],look.color,2,.36,[6,4]);
+  }
+  const color=s.style==="tail"?"#a46dc3":look.color;
+  ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=settings.reducedMotion?3:8;
   if(s.kind==="rect"){
-   ctx.fillRect(s.x,s.y,s.w,s.h);ctx.shadowBlur=0;ctx.fillStyle=palette.edge;ctx.fillRect(s.x,s.y+s.h*.42,s.w,Math.max(2,s.h*.16));
-  }else if(s.kind==="polygon"){drawPolygon(s.points);ctx.shadowBlur=0;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s.x,s.y,2.5,0,Math.PI*2);ctx.fill();}
-  else{
+   ctx.fillRect(s.x,s.y,s.w,s.h);ctx.shadowBlur=0;
+   ctx.fillStyle=look.edge;
+   if(s.style==="laser"){
+    ctx.fillRect(s.x,s.y+s.h*.42,s.w,Math.max(2,s.h*.16));
+    // White hot tip stays inside the actual lethal beam.
+    ctx.fillRect(o.side<0?s.x+s.w-4:s.x,s.y+2,4,s.h-4);
+   }else{
+    // Ribbed panels and two inward-facing chevrons distinguish closing gates from lasers.
+    for(let x=s.x+12;x<s.x+s.w-8;x+=22){
+     specialStroke([[x,s.y+5],[x-6,s.y+s.h-5]],look.edge,1.5,.45);
+    }
+    const direction=s.x===0?1:-1,edge=s.x===0?s.x+s.w:s.x;
+    for(let i=0;i<2;i++){
+     const cx=edge-direction*(6+i*9);
+     if(cx-4>=s.x&&cx+4<=s.x+s.w)specialStroke([[cx-direction*3,o.y-6],[cx+direction*3,o.y],[cx-direction*3,o.y+6]],look.edge,1.8,.9);
+    }
+   }
+  }else if(s.kind==="polygon"){
+   drawPolygon(s.points);ctx.shadowBlur=0;
+   // Distinct silhouettes use the same polygons for drawing and collisions.
+   if(s.style==="crossfire"||s.style==="orbit"||s.style==="shard"){
+    specialStroke([[s.x,s.y],s.points[0]],look.edge,1.7,.92);
+   }else{
+    ctx.fillStyle=look.edge;ctx.beginPath();ctx.arc(s.x,s.y,2.5,0,Math.PI*2);ctx.fill();
+   }
+  }else{
    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-   ctx.strokeStyle="#ffdfd8";ctx.lineWidth=1;ctx.stroke();
-   if(s.style==="pulse"){ctx.strokeStyle="#ffb087";ctx.globalAlpha=.55;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(s.x,s.y,34,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s.x,s.y,3,0,Math.PI*2);ctx.fill();}
+   ctx.strokeStyle=look.edge;ctx.lineWidth=1;ctx.stroke();
+   if(s.style==="pulse"){
+    // Concentric rings and four short spokes make this clearly a pulsing mine, not a coin.
+    ctx.globalAlpha=.52;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(s.x,s.y,34,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    ctx.strokeStyle="#412029";ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,s.r*.58,0,Math.PI*2);ctx.stroke();
+    for(let i=0;i<4;i++){
+     const a=i*Math.PI/2,dx=Math.cos(a),dy=Math.sin(a);
+     specialStroke([[s.x+dx*s.r*.60,s.y+dy*s.r*.60],[s.x+dx*s.r*.88,s.y+dy*s.r*.88]],"#412029",2,.9);
+    }
+    ctx.fillStyle=look.edge;ctx.beginPath();ctx.arc(s.x,s.y,3,0,Math.PI*2);ctx.fill();
+   }
   }
  }
- if(o.y>20&&o.y<H*.77-130){
-  ctx.shadowBlur=0;ctx.globalAlpha=.72;ctx.fillStyle="#ffd3da";ctx.font="600 10px Arial";ctx.textAlign="center";
-  ctx.fillText(meta.name.toUpperCase(),W/2,o.y-50);ctx.globalAlpha=1;
- }
+ // No on-screen hazard names; recognition comes from silhouette and motion.
 }
 function drawObstacle(o) {
   const palette = hazardPalette();
