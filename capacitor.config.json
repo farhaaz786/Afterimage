@@ -1,0 +1,9 @@
+{
+  "appId": "com.farhaaz.novastreak",
+  "appName": "Nova Streak",
+  "webDir": "www",
+  "ios": {
+    "backgroundColor": "#03060c",
+    "contentInset": "automatic"
+  }
+}
