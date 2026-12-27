@@ -275,21 +275,28 @@ for(const [width,height] of [[320,568],[390,844],[430,932],[1440,900]]){
 }
 b=boot("2026-12-27T00:02:00Z");r=b.run;
 r('let draws=0,created=0;document.createElement=()=>{created++;return {getContext:()=>ctx}};ctx.drawImage=()=>draws++;startGame();collectDrop({kind:"rush"});drawLoot();drawLoot()');eq(r('created'),1);ck(r('draws>500'));
-// Rush is rarer in both modes and never stacks with the magnet, by button,
- // random pickup, spawn check or pickup collision. Other multipliers remain valid.
+// Rush remains rarer, but purchased/stored magnets can be used during it.
+ // A magnet picked up on the track blocks other free power-up stacking.
 b=boot("2026-12-27T00:05:00Z",{stock:{magnet:3,doubleCoins:2,doubleScore:2}});r=b.run;
 eq(r('Array.from({length:1000},(_,i)=>rarePowerKind((i+.5)/1000,false)).filter(k=>k==="rush").length'),100);
 eq(r('Array.from({length:1000},(_,i)=>rarePowerKind((i+.5)/1000,true)).filter(k=>k==="rush").length'),150);
 eq(r('Array.from({length:1000},(_,i)=>rarePowerKind((i+.5)/1000,false)).filter(k=>k==="boost").length'),350);
 ck(r('Array.from({length:1000},(_,i)=>rarePowerKind((i+.5)/1000,true)).every(k=>k!=="boost")'));
-r('startGame();usePower("magnet")');eq(r('magnet'),8);eq(r('profile.stock.magnet'),2);ck(!r('canActivate("rush")'));ck(!r('collectDrop({kind:"rush"})'));eq(r('coinRush'),0);
+r('startGame();loot.push({kind:"rush",x:.5,y:100},{kind:"coin",x:.5,y:120});collectDrop({kind:"magnet"})');eq(r('magnet'),8);eq(r('profile.stock.magnet'),3);ck(!r('loot.some(d=>d.kind==="rush")'));ck(r('loot.some(d=>d.kind==="coin")'));ck(!r('canActivate("rush")'));ck(!r('collectDrop({kind:"rush"})'));eq(r('coinRush'),0);
 r('rareAt=0;nextTrail=nextSingle=999;Math.random=()=>.60;tickLoot(.01,275)');ck(!r('loot.some(d=>d.kind==="rush")'));
 r('tickMagnet(10)');ck(r('canActivate("rush")'));ck(r('collectDrop({kind:"rush"})'));eq(r('coinRush'),15);eq(r('magnet'),0);
-ck(!r('canActivate("magnet")'));ck(b.ids.useMagnet.disabled);ck(!r('usePower("magnet")'));ck(!r('collectDrop({kind:"magnet"})'));eq(r('profile.stock.magnet'),2);eq(r('magnet'),0);
+ck(!r('canActivate("magnet")'));ck(r('canActivate("magnet","stock")'));ck(!b.ids.useMagnet.disabled);
+ck(!r('collectDrop({kind:"magnet"})'));eq(r('profile.stock.magnet'),3);eq(r('magnet'),0);
+ck(r('usePower("magnet")'));eq(r('magnet'),8);eq(r('profile.stock.magnet'),2);eq(r('coinRush'),15);ck(b.ids.useMagnet.disabled);
+ck(!r('usePower("magnet")'));eq(r('profile.stock.magnet'),2);ck(!r('collectDrop({kind:"rush"})'));
 ck(r('usePower("doubleCoins")'));ck(r('usePower("doubleScore")'));eq(r('doubleCoins'),30);eq(r('doubleScore'),30);
 r('pauseGame();resumeGame()');ck(!r('usePower("magnet")'));ck(b.ids.useMagnet.disabled);
-r('while(coinRush>0)tickCoinRush(Math.min(1/60,coinRush),275)');eq(r('coinRush'),0);ck(r('canActivate("magnet")'));ck(!b.ids.useMagnet.disabled);ck(r('usePower("magnet")'));eq(r('profile.stock.magnet'),1);
-r('gameOver();showHome();startLevel(0);collectDrop({kind:"rush"})');eq(r('coinRush'),15);ck(!r('usePower("magnet")'));ck(!r('collectDrop({kind:"magnet"})'));eq(r('magnet'),0);
+r('for(let i=0;i<9*60;i++)tickCoinRush(1/60,275)');eq(r('magnet'),0);ck(r('coinRush>0'));ck(!b.ids.useMagnet.disabled);ck(r('usePower("magnet")'));eq(r('profile.stock.magnet'),1);
+r('while(coinRush>0)tickCoinRush(Math.min(1/60,coinRush),275)');eq(r('coinRush'),0);ck(r('magnet>0'));ck(!r('canActivate("rush")'));r('tickMagnet(10)');ck(r('canActivate("rush")'));
+r('gameOver();showHome();startLevel(0);collectDrop({kind:"rush"})');eq(r('coinRush'),15);ck(!r('collectDrop({kind:"magnet"})'));ck(r('usePower("magnet")'));eq(r('magnet'),8);eq(r('profile.stock.magnet'),0);
+r('gameOver();showHome();startGame();profile.stock.rush=1');ck(!r('usePower("rush")'));eq(r('profile.stock.rush'),1);
+// A stocked magnet started before a Rush blocks new free Rush pickups too.
+r('profile.stock.magnet=1;usePower("magnet");rareAt=0;nextTrail=nextSingle=999;Math.random=()=>.60;tickLoot(.01,275)');ck(!r('loot.some(d=>d.kind==="rush")'));ck(!r('collectDrop({kind:"rush"})'));eq(r('coinRush'),0);
 // Newly released sports characters and premium effects use append-only cosmetic IDs.
 b=boot("2026-12-26T23:52:00Z",{coins:100000,owned:[0,15,22],skin:22,ownedTrails:[0,1,12],trail:12});r=b.run;
 eq(r('catalog.length'),25);eq(r('trailCatalog.length'),15);eq(r('profile.skin'),22);eq(r('profile.trail'),12);
