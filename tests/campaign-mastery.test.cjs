@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),{boot}=requ
 test('all 75 stages have calibrated fixed minimum and +400 mastery target, and high regular-coin goals',()=>{
  const g=boot();assert.equal(g.run('CAMPAIGN_BASE_SCORES.length'),75);
  assert.ok(g.run('levels.every(l=>l.baseline>=250&&l.coinGoal>=60)'));
- g.run('showPanel("levels")');assert.match(g.els.overlay.innerHTML,/669 score/);assert.match(g.els.overlay.innerHTML,/1063 score/);
+ g.run('showPanel("levels")');assert.ok(g.els.overlay.innerHTML.includes((g.run("levels[44].baseline")+400)+" score"));assert.ok(g.els.overlay.innerHTML.includes((g.run("levels[74].baseline")+400)+" score"));
  for(let i=0;i<75;i++){g.run('state="menu";profile.clearedLevels=74;startLevel('+i+');levelRun.next=levelRun.cleared=levels['+i+'].route.length;levelRun.finishCrossed=true;completeLevel()');assert.equal(g.run('Math.floor(score)'),g.run('levels['+i+'].baseline'));}
 });
 test('skill points are genuine and unmultiplied, cannot farm a duplicate wave or shielded close call',()=>{

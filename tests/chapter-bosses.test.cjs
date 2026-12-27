@@ -39,10 +39,32 @@ test('stars require regular coins plus 400 unmultiplied skill points; replay pre
 });
 test('gravity is chapter-only, bounded, and preserves the edge; pursuer stops tracking before impact',()=>{
  const g=boot();g.run('startGame();elapsed=2');assert.equal(g.run('campaignGravity()'),0);
- g.run('gameOver();profile.clearedLevels=74;startLevel(15);elapsed=2;player.targetXRatio=PLAY_LEFT;for(let i=0;i<120;i++)updatePlayerMovement(1/120)');assert.ok(g.run('Math.abs(player.xRatio-PLAY_LEFT)<.001'));assert.ok(g.run('campaignGravity()>25&&campaignGravity()<=82'));
- g.run('gameOver();startLevel(45);levelRun.next=levels[45].route.indexOf("triangle");spawnObstacle();player.xRatio=.9;let o=obstacles.find(o=>o.pursuer);const x=o.xRatio;advanceObstacle(o,350,.1)');assert.ok(g.run('o.xRatio>x'));g.run('o.y=player.y*o.lockAt;advanceObstacle(o,350,.01);const lock=o.xRatio;player.xRatio=.1;advanceObstacle(o,350,.3)');assert.equal(g.run('o.locked&&o.xRatio===lock'),true);
+ g.run('gameOver();profile.clearedLevels=74;startLevel(45);elapsed=1.2;player.targetXRatio=PLAY_LEFT;for(let i=0;i<120;i++)updatePlayerMovement(1/120)');assert.ok(g.run('Math.abs(player.xRatio-PLAY_LEFT)<.001'));assert.ok(g.run('campaignGravity()>25&&campaignGravity()<=49'));
+ g.run('gameOver();startLevel(30);levelRun.next=levels[30].route.indexOf("triangle");spawnObstacle();player.xRatio=.9;let o=obstacles.find(o=>o.pursuer);const x=o.xRatio;advanceObstacle(o,350,.1)');assert.ok(g.run('o.xRatio>x'));g.run('o.y=player.y*o.lockAt;advanceObstacle(o,350,.01);const lock=o.xRatio;player.xRatio=.1;advanceObstacle(o,350,.3)');assert.equal(g.run('o.locked&&o.xRatio===lock'),true);
 });
 test('boss waits for prior waves, announces approach, spawns real attacks, and draws',()=>{
  const g=boot();g.run('profile.clearedLevels=14;startLevel(14);let l=levels[14];levelRun.next=l.bossStart;levelRun.cleared=l.bossStart-1');assert.equal(g.run('spawnObstacle()'),null);
  g.run('levelRun.cleared=l.bossStart');assert.equal(g.run('spawnObstacle()'),null);assert.equal(g.run('levelRun.bossIntro'),0);g.run('draw();elapsed=1.6');assert.notEqual(g.run('spawnObstacle()'),null);assert.ok(g.run('obstacles.length>0'));g.run('draw()');
+});
+test('reordered chapters retain original IDs, stronger lockdown and 18 dedicated Hunter boss locks',()=>{
+ const g=boot();
+ assert.deepEqual(plain(g.run('chapters.map(c=>c.id)')),["awakening","lockdown","pursuit","gravity","final"]);
+ assert.equal(g.run('levels.slice(15,30).every(l=>l.lockdown&&!l.pursuit&&l.acts.every(a=>a.filter(p=>p==="closingGate").length>=3))'),true);
+ assert.equal(g.run('levels.slice(30,45).every(l=>l.pursuit&&!l.lockdown&&l.acts.every(a=>a.filter(p=>p==="triangle").length>=3))'),true);
+ assert.equal(g.run('levels[44].route.slice(levels[44].bossStart).filter(p=>p==="triangle").length'),18);
+ g.run('profile.clearedLevels=74;startLevel(44);levelRun.next=levels[44].bossStart;levelRun.cleared=levelRun.next;levelRun.bossIntro=-2;spawnObstacle()');
+ assert.ok(g.run('obstacles.some(o=>o.pursuer&&o.lockAt===.63)'));
+ for(let i=0;i<75;i++){
+  g.run('state="menu";startLevel('+i+');elapsed=1.2');
+  const strength=g.run('campaignGravity()');assert.equal(strength>0,i>=45);assert.ok(strength<=55);
+ }
+});
+test('old preview boss rewards survive reordered chapters without falsely clearing new bosses',()=>{
+ const g=boot({'afterimage.progress.v1':JSON.stringify({coins:1000,clearedLevels:30,bossCleared:[true,true,false,false,false],owned:[0,85],ownedTrails:[0,1,54],trail:54})});
+ assert.equal(g.run('profile.ownedTrails.includes(54)&&profile.trail===54'),true);
+ assert.deepEqual(plain(g.run('profile.bossCleared')),[true,false,false,false,false]);
+ g.run('saveProfile()');
+ const r=boot({}, {storage:g.storage});
+ assert.equal(r.run('profile.ownedTrails.includes(54)&&profile.trail===54'),true);
+ assert.deepEqual(plain(r.run('profile.bossCleared')),[true,false,false,false,false]);
 });
