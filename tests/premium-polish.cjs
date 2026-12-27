@@ -255,7 +255,7 @@ r('showLevelResult()');ck(r('overlay.innerHTML.includes("NEXT LEVEL")'));ck(r('l
 r('showHome();startGame()');ck(!b.ids.useBoost.classes.has("hidden"));ck(!b.ids.runTools.classes.has("levelTools"));ck(r('usePower("boost")'));eq(r('profile.stock.boost'),2);ck(r('jet!==null'));r('tickJet(10);gameOver();showHome()');
 r('profile.coins=200000;saveProfile()');for(const [i,name,cost] of [[20,"Basketball",5350],[21,"Football",7350],[22,"UFO",20650]]){eq(r('catalog['+i+'].slice(0,2)'),[name,cost]);r('let cBefore'+i+'=profile.coins');ck(r('equip('+i+')'));eq(r('profile.coins'),r('cBefore'+i+'-cosmeticPrice("skin",'+i+')'));r('drawAvatar(ctx,50,50,'+i+');startGame()');eq(r('player.radius'),11);r('drawPlayer();gameOver();showHome()')}
 r('showPanel("shop")');for(const label of ["Basketball","Football","UFO"])ck(r('overlay.innerHTML.includes("'+label+'")'));ck(r('overlay.innerHTML.indexOf("id=\\"look22\\"")<overlay.innerHTML.indexOf("id=\\"look15\\"")'));eq(r('catalog[15][0]'),"Starship Rocket");
-eq(r('trailCatalog.length'),54);
+eq(r('trailCatalog.length'),56);
 for(const [i,cost] of [[9,1800],[10,3200],[11,6500],[12,12000]]){r('let trailBefore'+i+'=profile.coins');ck(r('equipTrail('+i+')'));eq(r('profile.coins'),r('trailBefore'+i+'-cosmeticPrice("trail",'+i+')'));r('drawTrailPreview(ctx,trailCatalog['+i+']);startGame();tickTrail(.04);tickTrail(.04);drawNeonTrail();gameOver();showHome()')}
 let switched=boot("2026-12-26T09:00:00Z",null,b.storage);eq(switched.run('profile.skin'),22);eq(switched.run('profile.trail'),12);eq(switched.run('profile.clearedLevels'),26);eq(switched.run('profile.levelBest[0]'),100);eq(switched.run('profile.stock.boost'),2);
 
@@ -308,7 +308,7 @@ r('gameOver();showHome();startGame();profile.stock.rush=1');ck(!r('usePower("rus
 r('profile.stock.magnet=1;usePower("magnet");rareAt=0;nextTrail=nextSingle=999;Math.random=()=>.60;tickLoot(.01,275)');ck(!r('loot.some(d=>d.kind==="rush")'));ck(!r('collectDrop({kind:"rush"})'));eq(r('coinRush'),0);
 // Newly released sports characters and premium effects use append-only cosmetic IDs.
 b=boot("2026-12-26T23:52:00Z",{coins:100000,owned:[0,15,22],skin:22,ownedTrails:[0,1,12],trail:12});r=b.run;
-eq(r('catalog.length'),85);eq(r('trailCatalog.length'),54);eq(r('profile.skin'),22);eq(r('profile.trail'),12);
+eq(r('catalog.length'),88);eq(r('trailCatalog.length'),56);eq(r('profile.skin'),22);eq(r('profile.trail'),12);
 for(const [i,name,cost] of [[23,"Tennis Ball",5000],[24,"Baseball",6350]]){
  eq(r('catalog['+i+'].slice(0,2)'),[name,cost]);const before=r('profile.coins'),actual=r('cosmeticPrice("skin",'+i+')');
  ck(r('equip('+i+')'));eq(r('profile.coins'),before-actual);ck(r('equip('+i+')'));eq(r('profile.coins'),before-actual);

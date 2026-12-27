@@ -361,3 +361,9 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - Repriced paid characters (Rocket 25,000 coins) and trails (Snow 36,000, Fire 30,000); existing ownership, free cosmetics, stock prices and original save IDs preserved.
 - Replaced duration-led campaign with 75 individually authored three-act routes in 15 themed worlds, distinct stage rhythms, all 21 hazard patterns including the seven Endless special hazards, escalating speed, tighter gaps and additional within-stage pressure. Shared safe-wave spacing and collision geometry retained.
 - All 112 automated test cases, 1,354 polish, 491 daily, 240 progression and offline-cache checks passed; 300 complete simulation runs across four phone sizes with no power-ups or invulnerability. Physical iPhone playtesting and founder approval pending; no claim about human difficulty or frame rate. Full-history secret scan unavailable in this source-only checkout.
+
+## Chapter bosses and star mastery — private development candidate
+- Five chapters of 15 levels: precision, bounded gravity fields, gate attacks, tracking projectiles with early lock, and combined mechanics. Existing level IDs, Endless, wallet, and shop prices preserved.
+- Boss phases at 15/30/45/60/75 with a telegraphed entrance, attack sequences, progress meter, destruction celebration, and existing audio cues. Five unpurchasable rewards (three characters and two trails) and final profile title. Legacy clears receive one star but must replay boss levels to earn new rewards.
+- Up to three stars per stage: finish, no stored power-up, and the physical coin target. Replay retains the highest earned rating. 225 stars total.
+- 118 automated tests, 300 collision-based full traversals across four screen sizes, 1,354 polish, 491 daily, 240 progression, offline cache and content policy checks passed. Physical iPhone difficulty and visual QA pending. Founder approval required before main release.

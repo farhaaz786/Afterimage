@@ -4,9 +4,9 @@ test('paid catalogue quadrupled without removing free or achievement cosmetics',
  const g=boot();
  assert.equal(g.run('catalog.filter(c=>c[1]>0).length'),80);
  assert.equal(g.run('trailCatalog.filter(c=>c[1]>0).length'),52);
- assert.equal(g.run('catalog.filter(c=>c[1]===null).length'),4);
- assert.equal(g.run('new Set(catalog.map(c=>c[0])).size'),85);
- assert.equal(g.run('new Set(trailCatalog.map(c=>c[0])).size'),54);
+ assert.equal(g.run('catalog.filter(c=>c[1]===null).length'),7);
+ assert.equal(g.run('new Set(catalog.map(c=>c[0])).size'),88);
+ assert.equal(g.run('new Set(trailCatalog.map(c=>c[0])).size'),56);
  assert.deepEqual(data(g.run('profile.ownedTrails')),[0,1]);assert.equal(g.run('profile.trail'),1);
 });
 test('purchase, re-equip, save and reload every new cosmetic; same hitbox',()=>{
@@ -15,7 +15,7 @@ test('purchase, re-equip, save and reload every new cosmetic; same hitbox',()=>{
   const count=g.run(collection+'.length');
   const equip=kind==='skin'?'equip':'equipTrail';
   for(let i=first;i<count;i++){
-   const before=g.run('profile.coins'),price=g.run('cosmeticPrice("'+kind+'",'+i+')');
+   const before=g.run('profile.coins'),price=g.run('cosmeticPrice("'+kind+'",'+i+')');if(price===null){assert.equal(g.run(equip+'('+i+')'),false);continue;}
    assert.equal(g.run(equip+'('+i+')'),true);
    assert.equal(g.run('profile.coins'),before-price);
    assert.equal(g.run(equip+'('+i+')'),true);

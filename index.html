@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TEa33FfEJWi3scz89KG94eEyFmIvGi/DeUiCcBETr5g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jVSgv5VhHQYJFgnPht66smiC6KMCiNnGLgsdmW+7GwM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
 <meta name="theme-color" content="#03060c">
@@ -92,6 +92,7 @@ button{cursor:pointer;border-radius:12px;letter-spacing:1px;font-size:14px}
 .nav,.top,.task{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .nav button,.top button,.task button,.tile{padding:13px 10px;background:#0c1a2c;color:#dbf6ff;box-shadow:none;border:1px solid #244059;letter-spacing:0}
 .nav button{flex:1}.top button{padding:12px 20px}
+.chapterHeader{margin:16px 0 4px;padding:12px;border-left:3px solid var(--chapter);background:#101d2b;text-align:left}.chapterHeader strong,.chapterHeader small{display:block}.chapterHeader strong{color:var(--chapter);font-size:16px}.chapterHeader small{margin-top:5px;color:#b4c7d7;font-size:12px}.campaignStars{color:#ffd477;letter-spacing:2px}.campaignTitle{color:#ffd477;font-weight:bold;letter-spacing:2px}.resultHero .campaignStars{font-size:26px}
 h2{font-size:28px;letter-spacing:1px;margin:18px auto}
 .cosmeticFilters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.cosmeticFilters button{padding:7px 10px;font-size:13px;background:#0c1a2c;border:1px solid #29465b;color:#b4d6e5;box-shadow:none}.cosmeticFilters .current{border-color:#70eaff;color:#70eaff}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -872,7 +873,8 @@ const catalog = [
  ["Void Eye",21650,"#c9a4ff","collection:eye","Energy",2],
  ["Fusion Core",8650,"#f8a36d","collection:core","Energy",0],
  ["Cryo Core",14650,"#a5eaff","collection:core","Energy",1],
- ["Singularity Core",24500,"#c49aff","collection:core","Energy",2]
+ ["Singularity Core",24500,"#c49aff","collection:core","Energy",2],
+ ["Sentinel Crest",null,"#8ceaff","chapter:sentinel","Campaign"],["Executioner Prism",null,"#ff958a","chapter:executioner","Campaign"],["Celestial Sovereign",null,"#f5d891","chapter:celestial","Campaign"]
 ];
 // Cosmetic-only trails, selected independently of the character.
 const trailCatalog=[
@@ -927,7 +929,8 @@ const trailCatalog=[
  ["Supernova Orbit",28400,["#ffc779","#b9a5ff"],"orbit"],
  ["Gold Glitter",5400,["#f4cf7a","#fff3ba"],"glitter"],
  ["Fae Glitter",9900,["#c2b0f5","#f7cee8"],"glitter"],
- ["Cosmic Glitter",26400,["#97ebee","#f9c6ff"],"glitter"]
+ ["Cosmic Glitter",26400,["#97ebee","#f9c6ff"],"glitter"],
+ ["Singularity Wake",null,["#bb9cff","#9bcdff","#efdefe"],"orbit"],["Hunter’s Echo",null,["#ffd49c","#ff8d8e","#f2e6ff"],"lightning"]
 ];
 const rarityColors={Common:"#afc5d0",Rare:"#78bae8",Epic:"#bb9cee",Legendary:"#ffd280"};
 function cosmeticRarity(kind,i){
@@ -1022,7 +1025,7 @@ function restoreProgression(p,v){
  const old=v?.login;
  p.login={lastDay:validDay(old?.lastDay)?old.lastDay:"",streak:boundedInt(old?.streak,Number.MAX_SAFE_INTEGER-1),claims:boundedInt(old?.claims,Number.MAX_SAFE_INTEGER)};
  if(!p.login.lastDay)p.login.streak=0;
- unlockAchievements(p);
+ unlockAchievements(p);restoreCampaign(p,v);
 }
 function dayNumber(day){return Math.floor(Date.parse(day+"T00:00:00Z")/86400000);}
 function loginStatus(now=Date.now()){
@@ -1172,9 +1175,35 @@ const campaignRules=[
  {name:"Pressure",rhythm:[.85,.88,1.22],layout:"edges",gap:.94,motion:1.16},
  {name:"Finale",rhythm:[.92,.82,1.08],layout:"alternate",gap:.91,motion:1.18}
 ];
+const chapters=[
+ {name:"The Awakening",mechanic:"Precision dodging",boss:"The Sentinel",color:"#72dfff",rewardKind:"skin",rewardId:85,attacks:["PSR","VPB","SPV"]},
+ {name:"Gravity Shift",mechanic:"Alternating gravity fields",boss:"The Singularity",color:"#b7a0ef",rewardKind:"trail",rewardId:54,attacks:["OUG","OPH","UOG"]},
+ {name:"The Lockdown",mechanic:"Consecutive closing gates and lasers",boss:"The Executioner",color:"#ff9f93",rewardKind:"skin",rewardId:86,attacks:["AHG","HVA","GAH"]},
+ {name:"The Pursuit",mechanic:"Tracking projectiles lock before impact",boss:"The Hunter",color:"#ffc17c",rewardKind:"trail",rewardId:55,attacks:["TKV","TJT","KVT"]},
+ {name:"Final Ascension",mechanic:"Gravity, gates and tracking combined",boss:"The Overlord",color:"#f6d78b",rewardKind:"skin",rewardId:87,attacks:["OHT","VAK","XUHT"]}
+];
+const chapterReward=(kind,id)=>chapters.find((c)=>c.rewardKind===kind&&c.rewardId===id);
+function chapterRewardHint(kind,id){const i=chapters.indexOf(chapterReward(kind,id));return i<0?"": "Defeat "+chapters[i].boss+" · Level "+(i+1)*15;}
+function starMarkup(n){return '<span class="campaignStars" aria-label="'+n+' of 3 stars">'+ "★".repeat(n)+"☆".repeat(3-n)+'</span>';}
+function campaignStarTotal(){return profile.levelStars.reduce((sum,n)=>sum+n,0);}
+function restoreCampaign(p,v){
+ p.levelStars=Array.from({length:75},(_,i)=>i<p.clearedLevels?Math.max(1,boundedInt(v?.levelStars?.[i],3)):0);
+ p.bossCleared=Array.from({length:5},(_,i)=>p.clearedLevels>=(i+1)*15&&v?.bossCleared?.[i]===true);
+ for(let i=0;i<chapters.length;i++){
+  const c=chapters[i],list=c.rewardKind==="skin"?p.owned:p.ownedTrails;
+  if(p.bossCleared[i]){if(!list.includes(c.rewardId))list.push(c.rewardId);}
+  else {const ix=list.indexOf(c.rewardId);if(ix>=0)list.splice(ix,1);}
+ }
+ if(!p.owned.includes(p.skin))p.skin=0;if(!p.ownedTrails.includes(p.trail))p.trail=1;
+}
 const levels=campaign.map(([name,reward,route,world,stage],i)=>{
- const rule=campaignRules[stage],acts=route.split("|").map(a=>[...a].map(c=>routeCodes[c]));
- return {name,reward,world,stage,rule,acts,route:acts.flat(),
+ const rule=campaignRules[stage],chapter=Math.floor(i/15),boss=(i+1)%15===0,acts=route.split("|").map(a=>[...a].map(c=>routeCodes[c]));
+ // Chapter-specific encounters augment, rather than replace, the authored routes.
+ if(chapter===2||chapter===4)for(let j=0;j<3;j++)acts[j].splice(Math.floor(acts[j].length/2),j%2?"laserSweep":"closingGate");
+ if(chapter>=3)for(let j=0;j<3;j++)acts[j].unshift("triangle");
+ const bossStart=acts.flat().length;
+ if(boss)acts[2].push(...chapters[chapter].attacks.flatMap(a=>[...a].map(c=>routeCodes[c])));
+ return {name,reward,world,stage,rule,acts,route:acts.flat(),chapter,boss,bossStart,coinGoal:4+chapter*2+(stage===4?2:0),
   speed:326+i*1.75,interval:.82-i*.0042,
   gapScale:Math.max(.74,1-i*.0032)*rule.gap,motion:rule.motion+i*.0017};
 });
@@ -1441,7 +1470,7 @@ function equipTrail(i,quotedDay=currentChallengeDay()){
  if(buying){
   if(quotedDay!==currentChallengeDay())return false;
   cost=cosmeticPrice("trail",i,quotedDay);
-  if(profile.coins<cost)return false;
+  if(!Number.isSafeInteger(cost)||cost<0||profile.coins<cost)return false;
  }
  if(!commitProfileTransaction(()=>{if(buying){profile.coins-=cost;profile.ownedTrails.push(i);}profile.trail=i;}))return false;
  if(buying)queueUnlock("trail",i,"PURCHASE COMPLETE");return true;
@@ -1626,7 +1655,7 @@ function rewindUnfinishedWaves(){
  obstacles=[];sparks=[];loot=[];popups=[];particles=[];
 }
 function bankCoin(d,save=true){
- const amount=doubleCoins>0?2:1;runCoins+=amount;profile.total+=amount;profile.coins+=amount;grantXP(amount);challengeEvent("coins",amount,false);if(save)saveProfile();
+ const amount=doubleCoins>0?2:1;if(levelRun)levelRun.physicalCoins++;runCoins+=amount;profile.total+=amount;profile.coins+=amount;grantXP(amount);challengeEvent("coins",amount,false);if(save)saveProfile();
  addParticles(d.x*W,d.y,"#ffda52",4);launchCoinVisual(d,amount);if(save)renderRunWallet();playCue("coin");
 }
 function tickMagnet(dt){
@@ -1664,6 +1693,7 @@ function fillCoinRush(){
 function collectDrop(d,source="pickup"){
  if(d.kind==="coin"){bankCoin(d);return true}
  if(!canActivate(d.kind,source))return false;
+ if(levelRun&&source==="stock")levelRun.usedStock=true;
  if(d.kind==="doubleCoins"){
   doubleCoins=powerValue("doubleCoins");popups.push({text:"2× COINS "+doubleCoins+"s",x:W/2,y:player.y-55,life:1});
  }else if(d.kind==="doubleScore"){
@@ -1880,6 +1910,12 @@ function drawCollectionAvatar(c,shape,color,variant){
 function drawAvatar(c,x,y,i,scale=1){
  const [, ,color,shape]=catalog[i];
  c.save();c.translate(x,y);c.scale(scale,scale);
+ if(shape.startsWith("chapter:")){
+  const n=shape==="chapter:sentinel"?6:shape==="chapter:executioner"?4:8,t=settings.reducedMotion?0:(state==="playing"?elapsed:previewTime);
+  c.shadowColor=color;c.shadowBlur=16;c.strokeStyle=color;c.fillStyle="#17293e";c.lineWidth=1.6;
+  c.beginPath();for(let j=0;j<n;j++){const a=j*2*Math.PI/n+t*.7,r=j%2===0?11:7;c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fill();c.stroke();
+  c.rotate(-t*.9);c.strokeStyle="#fff3d7";c.beginPath();c.ellipse(0,0,7,3,.5,0,Math.PI*2);c.stroke();c.fillStyle=color;c.beginPath();c.arc(0,0,3,0,Math.PI*2);c.fill();c.restore();return;
+ }
  if(shape.startsWith("collection:")){drawCollectionAvatar(c,shape.slice(11),color,catalog[i][5]);c.restore();return;}
   if(["ghostblade","prism","vanguard","ascendant"].includes(shape)){
   const poly=(pts,fill)=>{c.fillStyle=fill;c.beginPath();c.moveTo(...pts[0]);for(const pt of pts.slice(1))c.lineTo(...pt);c.closePath();c.fill()};
@@ -2107,17 +2143,17 @@ function showPanel(tab){
   shopQuoteDay=currentChallengeDay();
   const [name]=catalog[selection],cost=cosmeticPrice("skin",selection,shopQuoteDay),owned=profile.owned.includes(selection),exclusive=cost===null;
   const disabled=profile.skin===selection||(!owned&&(exclusive||profile.coins<cost));
-  const verb=owned?(profile.skin===selection?"Equipped":"Equip "+name):exclusive?"Achievement locked":disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins";
+  const verb=owned?(profile.skin===selection?"Equipped":"Equip "+name):exclusive?"Reward locked":disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins";
   content+=shopTabs(tab)+cosmeticFilterMarkup("skin")+shopOfferMarkup("skin",shopQuoteDay,profile.owned)+lockerPreviewMarkup(name,owned,profile.skin===selection)+dealMarkup("skin",selection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy" '+(disabled?'disabled':'')+'>'+verb+'</button>';
-  if(exclusive&&!owned){const a=achievements.find(a=>a.skin===selection);content+='<p class="lockedHint">'+a.description+' · '+Math.min(a.goal,a.progress(profile))+' / '+a.goal+'</p>';}
-  const tiles=catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected ':'')+(price===null&&!profile.owned.includes(i)?'locked':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+rarityMarkup("skin",i)+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':price===null?'Achievement':'◉ '+numberLabel(cosmeticPrice("skin",i,shopQuoteDay))+(cosmeticDeal("skin",shopQuoteDay).index===i?' · −15%':''))+'</small></button>');
-  content+='<div class="tiles">'+catalog.map((item,i)=>({price:item[1],tile:tiles[i],i})).filter(item=>item.price!==null&&cosmeticVisible("skin",item.i)).sort((a,b)=>a.price-b.price).map(item=>item.tile).join("")+'</div>';const exclusives=tiles.filter((_,i)=>catalog[i][1]===null&&cosmeticVisible("skin",i));if(exclusives.length)content+='<h3 class="sectionTitle">Achievement exclusives</h3><div class="tiles">'+exclusives.join("")+'</div><button class="wide" data-go="achievements">VIEW ACHIEVEMENTS</button>';
+  if(exclusive&&!owned){const a=achievements.find(a=>a.skin===selection);content+='<p class="lockedHint">'+(a?a.description+' · '+Math.min(a.goal,a.progress(profile))+' / '+a.goal:chapterRewardHint("skin",selection))+'</p>';}
+  const tiles=catalog.map(([label,price,color],i)=>'<button class="tile '+(selection===i?'selected ':'')+(price===null&&!profile.owned.includes(i)?'locked':'')+'" data-go="pick'+i+'" style="--ink:'+color+'"><canvas width="100" height="84" id="look'+i+'"></canvas>'+label+rarityMarkup("skin",i)+'<small>'+(profile.skin===i?'Equipped':profile.owned.includes(i)?'Owned':price===null?(chapterReward("skin",i)?'Campaign reward':'Achievement'):'◉ '+numberLabel(cosmeticPrice("skin",i,shopQuoteDay))+(cosmeticDeal("skin",shopQuoteDay).index===i?' · −15%':''))+'</small></button>');
+  content+='<div class="tiles">'+catalog.map((item,i)=>({price:item[1],tile:tiles[i],i})).filter(item=>item.price!==null&&cosmeticVisible("skin",item.i)).sort((a,b)=>a.price-b.price).map(item=>item.tile).join("")+'</div>';const exclusives=tiles.filter((_,i)=>catalog[i][1]===null&&cosmeticVisible("skin",i));if(exclusives.length)content+='<h3 class="sectionTitle">Exclusive rewards</h3><div class="tiles">'+exclusives.join("")+'</div><button class="wide" data-go="achievements">VIEW ACHIEVEMENTS</button>';
  }else if(tab==="trails"){
   shopQuoteDay=currentChallengeDay();
   const [name]=trailCatalog[trailSelection],cost=cosmeticPrice("trail",trailSelection,shopQuoteDay),owned=profile.ownedTrails.includes(trailSelection);
-  const disabled=profile.trail===trailSelection||(!owned&&profile.coins<cost);
-  content+=shopTabs(tab)+cosmeticFilterMarkup("trail")+shopOfferMarkup("trail",shopQuoteDay,profile.ownedTrails)+lockerPreviewMarkup(name,owned,profile.trail===trailSelection)+dealMarkup("trail",trailSelection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';
-  content+='<div class="tiles">'+trailCatalog.map((item,i)=>({item,i})).filter(({i})=>cosmeticVisible("trail",i)).sort((a,b)=>a.item[1]-b.item[1]).map(({item:[label,price,colors],i})=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+rarityMarkup("trail",i)+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':'◉ '+numberLabel(cosmeticPrice("trail",i,shopQuoteDay))+(cosmeticDeal("trail",shopQuoteDay).index===i?' · −15%':''))+'</small></button>').join("")+'</div>';
+  const disabled=profile.trail===trailSelection||(!owned&&(cost===null||profile.coins<cost));
+  content+=shopTabs(tab)+cosmeticFilterMarkup("trail")+shopOfferMarkup("trail",shopQuoteDay,profile.ownedTrails)+lockerPreviewMarkup(name,owned,profile.trail===trailSelection)+dealMarkup("trail",trailSelection,shopQuoteDay,owned)+'<button class="wide shopAction" data-go="buy-trail" '+(disabled?'disabled':'')+'>'+(owned?(profile.trail===trailSelection?"Equipped":"Equip "+name):cost===null?"Campaign locked":disabled?"Need "+numberLabel(cost-profile.coins)+" more coins":"Buy & equip · "+numberLabel(cost)+" coins")+'</button>';if(cost===null&&!owned)content+='<p class="lockedHint">'+chapterRewardHint("trail",trailSelection)+'</p>';
+  content+='<div class="tiles">'+trailCatalog.map((item,i)=>({item,i})).filter(({i})=>cosmeticVisible("trail",i)).sort((a,b)=>(a.item[1]??Infinity)-(b.item[1]??Infinity)).map(({item:[label,price,colors],i})=>'<button class="tile '+(trailSelection===i?'selected':'')+'" data-go="trail-'+i+'" style="--ink:'+(colors[0]||"#aab8c8")+'"><canvas width="100" height="84" id="trailLook'+i+'"></canvas>'+label+rarityMarkup("trail",i)+'<small>'+(profile.trail===i?'Equipped':profile.ownedTrails.includes(i)?'Owned':price===null?'Campaign reward':'◉ '+numberLabel(cosmeticPrice("trail",i,shopQuoteDay))+(cosmeticDeal("trail",shopQuoteDay).index===i?' · −15%':''))+'</small></button>').join("")+'</div>';
  }else if(tab==="powers"){
   content+=shopTabs(tab)+'<p class="mini">Buy with earned coins and tap stored items while playing. Hyperdrive is Endless only. Other random pickups are free; Coin Rush is pickup-only.</p>';
   for(const [kind,item] of Object.entries(powerCatalog)){
@@ -2126,13 +2162,14 @@ function showPanel(tab){
    content+='<div class="powerCard" style="--ink:'+item.color+'"><div class="symbol">'+item.symbol+'</div><div><h3>'+item.name+'</h3><p>'+upgradedDescription(kind)+'</p><div class="stock">'+stock+' / '+MAX_STOCK+' stored</div></div><button data-go="power-'+kind+'" '+(full||poor?'disabled':'')+'>'+(full?'Inventory full':poor?'Need '+numberLabel(item.price-profile.coins)+' more coins':'Buy · '+item.price+' coins')+'</button>'+upgradeMarkup(kind)+'</div>';
   }
  }else if(tab==="levels"){
-  content+='<p class="mini">'+profile.clearedLevels+' / '+levels.length+' completed · Clear every wave to unlock the next level. A first clear earns the listed coins.</p><div class="levelList">';
+  content+='<p class="mini">'+profile.clearedLevels+' / '+levels.length+' completed · '+campaignStarTotal()+' / 225 stars. ★ Clear · ★★ no stored powers · ★★★ also collect the coin goal.</p><div class="levelList">';
   content+=levels.map((l,i)=>{
    const done=i<profile.clearedLevels,open=levelUnlocked(i);
-   return '<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+l.name+'</strong><small>'+campaignWorlds[l.world][0]+' · '+l.rule.name+' · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
+   const c=chapters[l.chapter],header=i%15===0?'<div class="chapterHeader" style="--chapter:'+c.color+'"><strong>Chapter '+(l.chapter+1)+' · '+c.name+'</strong><small>'+c.mechanic+'</small><small>Boss: '+c.boss+' · Reward: '+(c.rewardKind==="skin"?catalog:trailCatalog)[c.rewardId][0]+'</small></div>':'';
+   return header+'<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+(l.boss?'BOSS · '+c.boss:l.name)+'</strong><small>'+starMarkup(profile.levelStars[i])+' · '+l.coinGoal+' coins · '+campaignWorlds[l.world][0]+' · '+l.rule.name+' · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
   }).join("")+'</div><p class="mini">Hyperdrive is unavailable in levels: clear every wave yourself and cross the finish line.</p>';
  }else if(tab==="profile"){
-  content+=profileTabs(tab)+statsMarkup();
+  content+=profileTabs(tab)+(profile.bossCleared[4]?'<p class="campaignTitle">CELESTIAL SOVEREIGN</p>':'')+statsMarkup();
  }else if(tab==="achievements"){
   content+=profileTabs(tab)+achievementsMarkup();
  }else if(tab==="rewards"){
@@ -2217,7 +2254,7 @@ document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)refreshC
 function resetGame(levelIndex=null) {
   if(!ensureProfileReady()||(levelIndex!==null&&!levelUnlocked(levelIndex)))return false;
   flushPersonalBest();
-  levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0,finishY:null,finishCrossed:false};
+  levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0,finishY:null,finishCrossed:false,physicalCoins:0,usedStock:false,bossIntro:null,bossReward:"",stars:0};
   celebration=null;deathFx=null;pulseRings=[];powerFlashes=[];clearCoinFeedback();powerVisualTime=0;rewardPending=null;rewardOrigin=null;finishRewardVisual();hideNotice();musicOffset=0;overlay.classList.remove("impactReveal");
   levelRng=null;
   resetLoot();page="";runStartXP=profile.xp;runStartRank=playerRank(profile.xp).level;runFinalised=false;runUnlocks=[];runStreaks=0;runStarterReward=0;
@@ -2341,6 +2378,12 @@ window.addEventListener("keyup", e => {
   pressedKeys.delete(e.code);
 });
 
+function campaignGravity(){
+ if(!levelRun)return 0;
+ const l=levels[levelRun.index];if(l.chapter!==1&&l.chapter!==4)return 0;
+ // Smooth, bounded physical drift; the player always retains full control.
+ return Math.sin(elapsed*Math.PI/4)*Math.min(13,7+l.chapter*1.5);
+}
 function updatePlayerMovement(dt) {
   if (activePointerId === null) {
     let left = false;
@@ -2354,12 +2397,13 @@ function updatePlayerMovement(dt) {
     );
   }
 
-  const delta = (player.targetXRatio - player.xRatio) * (1 - Math.exp(-20 * dt));
+  const gravity=campaignGravity()*Math.min(1,Math.max(0,(Math.min(player.targetXRatio-PLAY_LEFT,PLAY_RIGHT-player.targetXRatio)*W)/40));
+  const delta = (clampPlayerX(player.targetXRatio+gravity/Math.max(W,1)) - player.xRatio) * (1 - Math.exp(-20 * dt));
   const maxStep = MAX_MOVE_SPEED * dt / Math.max(W, 1);
   player.xRatio = clampPlayerX(
     player.xRatio + Math.max(-maxStep, Math.min(maxStep, delta))
   );
-  if(Math.abs(player.targetXRatio-player.xRatio)*W<.05)player.xRatio=player.targetXRatio;
+  if(!gravity&&Math.abs(player.targetXRatio-player.xRatio)*W<.05)player.xRatio=player.targetXRatio;
   player.y = H * 0.77;
 }
 
@@ -2686,6 +2730,11 @@ function spawnObstacle() {
     const l=levels[levelRun.index];
     if(levelRun.next>=l.route.length)return 0;
     const wave=levelRun.next;
+    if(l.boss&&wave===l.bossStart){
+     if(levelRun.cleared<l.bossStart)return null;
+     if(levelRun.bossIntro===null){levelRun.bossIntro=elapsed;playCue("finish");return null;}
+     if(elapsed-levelRun.bossIntro<1.5)return null;
+    }
     if(!endlessSpawnClear(l.route[wave]))return null;
     levelRun.next++;
     // Stable wave-specific layout; loot randomness cannot alter the route.
@@ -2711,6 +2760,7 @@ function spawnObstacle() {
       if(["triangle","twister"].includes(o.type)&&!o.groupDodge&&pattern!=="mixed"){
        const range=l.rule.layout==="edges"?.20:l.rule.layout==="mirror"?.30:.38;
        o.xRatio=corridorX(.5+side*range);o.size*=1+Math.min(.10,levelRun.index*.0014);
+       if(l.chapter>=3&&pattern==="triangle"){o.pursuer=true;o.xRatio=corridorX(player.xRatio);o.locked=false;}
       }
     }
     if(levelRun.next===l.route.length)levelRun.finishY=Math.min(...obstacles.slice(before).map(o=>o.y))-compoundSpacing();
@@ -2744,6 +2794,11 @@ function obstacleX(o) {
 
 function advanceObstacle(o, speed, dt) {
   o.y += speed * dt;
+  if(o.pursuer&&!o.locked){
+   // Follow the player only while far away; a visibly locked projectile is dodgeable.
+   if(o.y>=player.y*.32)o.locked=true;
+   else o.xRatio=corridorX(o.xRatio+Math.max(-dt*.72,Math.min(dt*.72,player.xRatio-o.xRatio)));
+  }
   if (o.type === "spinner") {
     if (o.x === undefined) o.x = laneX(o.lane);
     if (o.vx === undefined) o.vx = Math.random() < 0.5 ? SPINNER_SPEED : -SPINNER_SPEED;
@@ -2858,6 +2913,15 @@ function completeLevel(){
  if(state!=="playing"||!levelRun||!levelRun.finishCrossed||levelRun.cleared!==levels[levelRun.index].route.length)return false;
  const i=levelRun.index,l=levels[i],first=i===profile.clearedLevels;
  if(first){profile.clearedLevels++;profile.coins+=l.reward;queueReward(l.reward);}
+ const stars=1+(!levelRun.usedStock?1:0)+(!levelRun.usedStock&&levelRun.physicalCoins>=l.coinGoal?1:0);
+ levelRun.stars=stars;profile.levelStars[i]=Math.max(profile.levelStars[i],stars);
+ if(l.boss&&!profile.bossCleared[l.chapter]){
+  const c=chapters[l.chapter];profile.bossCleared[l.chapter]=true;
+  const collection=c.rewardKind==="skin"?profile.owned:profile.ownedTrails;
+  if(!collection.includes(c.rewardId))collection.push(c.rewardId);
+  levelRun.bossReward=(c.rewardKind==="skin"?catalog:trailCatalog)[c.rewardId][0];
+  queueUnlock(c.rewardKind,c.rewardId,"CHAPTER REWARD");
+ }
  profile.levelBest[i]=Math.max(profile.levelBest[i],Math.floor(score));challengeRunEnded(true);progressionRunEnded(true,first);recordRun();
  finishRunMilestones();state="celebrating";page="result";clearMovementInput();updateRunTools();syncGameAudio();playCue("finish");tactile("finish");
  celebration={time:0,index:i,first};
@@ -2876,7 +2940,7 @@ function showLevelResult(){
  if(state!=="celebrating"||!celebration)return false;
  const {index:i,first}=celebration,l=levels[i];
  state="complete";celebration=null;
- overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+resultCoinsMarkup()+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+nextRunGoalMarkup()+navMarkup()+'</div>';
+ overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+(l.boss?'<strong>'+chapters[l.chapter].boss+' defeated</strong><br>':'')+starMarkup(levelRun.stars)+'<br><small>'+levelRun.physicalCoins+' / '+l.coinGoal+' coins · '+(levelRun.usedStock?'Stored power used':'No stored powers')+'</small>'+(levelRun.bossReward?'<br><strong>Unlocked '+levelRun.bossReward+'</strong>':'')+(l.chapter===4&&l.boss?'<br>Title: Celestial Sovereign':'')+'<br>'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+resultCoinsMarkup()+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+nextRunGoalMarkup()+navMarkup()+'</div>';
  overlay.classList.remove("hidden");overlay.scrollTop=0;
  document.getElementById("restartButton").addEventListener("click",retryRun);renderResultCoin();presentReward();renderNotice();return true;
 }
@@ -3247,6 +3311,11 @@ function drawObstacle(o) {
     return;
   }
 
+  if(o.pursuer){
+   ctx.strokeStyle=o.locked?"#ffc074":"#f19da2";ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.arc(obstacleX(o),o.y,o.size+8,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle=ctx.strokeStyle;ctx.font="bold 9px Arial";ctx.textAlign="center";if(o.y<player.y*.6)ctx.fillText(o.locked?"LOCKED":"TRACKING",obstacleX(o),o.y-24);
+  }
   ctx.translate(obstacleX(o), o.y);
   if (o.type !== "triangle") ctx.rotate(o.rotation || 0);
   const twister = o.type === "twister"||o.type==="mine"||o.type==="zigzag";
@@ -3389,6 +3458,23 @@ function drawAura() {
   ctx.restore();
 }
 
+function drawChapterFX(){
+ if(!levelRun)return;
+ const l=levels[levelRun.index],c=chapters[l.chapter],gravity=campaignGravity();
+ if(gravity){
+  ctx.save();ctx.globalAlpha=.17+Math.abs(gravity)/100;ctx.fillStyle=c.color;
+  const x=gravity<0?0:W-5;ctx.fillRect(x,145,5,H*.65);ctx.restore();
+ }
+ if(!l.boss||levelRun.bossIntro===null||levelRun.finishCrossed)return;
+ const t=elapsed-levelRun.bossIntro,progress=Math.max(0,Math.min(1,(levelRun.cleared-l.bossStart)/(l.route.length-l.bossStart)));
+ const x=W/2,y=Math.max(172,H*.23),r=32*(settings.reducedMotion?1:Math.min(1,t*2));
+ ctx.save();ctx.globalAlpha=.9*(progress>=1?.3:1);ctx.translate(x,y);ctx.strokeStyle=c.color;ctx.fillStyle="#111d2c";ctx.lineWidth=2;ctx.shadowColor=c.color;ctx.shadowBlur=12;
+ ctx.rotate(settings.reducedMotion?0:t*.36);ctx.beginPath();const n=6+l.chapter;for(let i=0;i<n*2;i++){const a=i*Math.PI/n,rr=i%2?r*.68:r;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.rotate(settings.reducedMotion?0:-t*.72);ctx.beginPath();ctx.arc(0,0,r*.47,0,Math.PI*2);ctx.stroke();ctx.fillStyle=c.color;ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.save();ctx.textAlign="center";ctx.font="bold 13px Arial";ctx.fillStyle=c.color;ctx.strokeStyle="#070d18";ctx.lineWidth=3;
+ const text=t<1.5?c.boss.toUpperCase()+" INCOMING":c.boss.toUpperCase()+" · PHASE "+Math.min(3,1+Math.floor(progress*3));
+ ctx.strokeText(text,x,y-45);ctx.fillText(text,x,y-45);ctx.fillStyle="#26384c";ctx.fillRect(x-65,y+40,130,5);ctx.fillStyle=c.color;ctx.fillRect(x-65,y+40,130*(1-progress),5);ctx.restore();
+}
 function drawHUD() {
   ctx.save();
 
@@ -3437,7 +3523,7 @@ function drawHUD() {
     ctx.strokeText("BEST SCORE",W-22,57);ctx.fillText("BEST SCORE",W-22,57);
   }else{
     ctx.fillText("LEVEL "+(levelRun.index+1), W - 22, 42);
-    ctx.textAlign="left";ctx.fillStyle="#b6cbd8";ctx.fillText(levels[levelRun.index].name,18,114,W*.70);ctx.textAlign="right";
+    ctx.textAlign="left";ctx.fillStyle="#b6cbd8";ctx.fillText(levels[levelRun.index].name,18,114,W*.70);ctx.font="10px Arial";ctx.fillText(levelRun.physicalCoins+"/"+levels[levelRun.index].coinGoal+" COINS · "+(levelRun.usedStock?"★ MAX":levelRun.physicalCoins>=levels[levelRun.index].coinGoal?"★★★ READY":"★★ READY"),18,129,W*.73);ctx.textAlign="right";
     const n=levels[levelRun.index].route.length;
     ctx.fillText(levelRun.cleared+"/"+n+" WAVES",W-22,59);
     ctx.fillStyle="#213747";ctx.fillRect(W*.20,98,W*.60,4);
@@ -3486,7 +3572,13 @@ function drawCelebration(){
   ctx.fillRect(x+Math.cos(angle)*r,y+Math.sin(angle)*r+40*t*t,3,7);
  }
  ctx.globalAlpha=Math.min(1,t*5);ctx.fillStyle="#d8f7ff";ctx.font="bold 30px Arial";ctx.textAlign="center";
- ctx.fillText("LEVEL CLEAR",W/2,H*.34);
+ ctx.fillText(levels[celebration.index].boss?"BOSS DEFEATED":"LEVEL CLEAR",W/2,H*.34);
+ if(levels[celebration.index].boss&&!settings.reducedMotion){
+  const color=chapters[levels[celebration.index].chapter].color,by=Math.max(172,H*.23);
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.globalAlpha=(1-t)*.8;ctx.beginPath();ctx.arc(W/2,by,24+100*p,0,Math.PI*2);ctx.stroke();
+  for(let j=0;j<18;j++){const a=j*2.39996,r=28+(55+j%4*13)*p;ctx.save();ctx.translate(W/2+Math.cos(a)*r,by+Math.sin(a)*r);ctx.rotate(a+t*4);ctx.fillStyle=color;ctx.fillRect(-3,-7,6,14);ctx.restore();}
+  ctx.globalAlpha=Math.min(1,t*5);
+ }
  ctx.font="bold 16px Arial";ctx.fillStyle="#ffd96b";
  ctx.fillText(celebration.first?"+"+levels[celebration.index].reward+" coins":"FINISH CROSSED",W/2,H*.40);
  ctx.restore();drawPlayer();
@@ -3498,7 +3590,7 @@ function draw() {
   const runVisible=state==="playing"||state==="paused";
   if (runVisible) {drawAura();if(jet)drawWarp();drawNeonTrail();drawPowerEffects()}
 
-  if(runVisible){drawLoot();drawFinishGate();}
+  if(runVisible){drawChapterFX();drawLoot();drawFinishGate();}
   for (const o of obstacles) if(o.y>-90&&o.y<H+hazardRearExtent(o)+40)drawObstacle(o);
   for (const s of sparks) drawSpark(s);
 
