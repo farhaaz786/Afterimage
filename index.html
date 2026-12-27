@@ -152,6 +152,8 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .resultHero{margin:8px 0 16px;border:1px solid #24465b;border-radius:16px;padding:19px 10px;background:linear-gradient(150deg,#132b40,#091523)}
 .resultHero .scoreLabel{color:#b5cdd8;font-size:12px;letter-spacing:1.7px}
 .resultHero .bigScore{font-size:46px;line-height:1.2;color:#8ae6f6;font-weight:bold;font-variant-numeric:tabular-nums}
+.resultCoins{display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.resultCoins canvas{display:block;width:24px;height:24px;flex:none}
 .recordTag{display:inline-block;border:1px solid #8a7135;border-radius:20px;padding:5px 10px;font-size:12px;color:#ffd96b;margin:8px 0 0}
 .resultMeta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .resultMeta>div{border:1px solid #2a4053;border-radius:10px;padding:10px 4px;color:#e0f5fc;font-weight:bold;font-variant-numeric:tabular-nums}
@@ -2279,13 +2281,22 @@ function completeLevel(){
  celebration={time:0,index:i,first};
  return true;
 }
+// Use the same coin glyph as the in-game collectible, rather than an emoji.
+function resultCoinsMarkup(){
+ return '<span class="resultCoins"><span>'+numberLabel(runCoins)+'</span><canvas id="resultCoinIcon" width="48" height="48" role="img" aria-label="coins">coins</canvas><span>collected</span></span>';
+}
+function renderResultCoin(){
+ const icon=document.getElementById("resultCoinIcon");if(!icon)return;
+ const c=icon.getContext("2d");if(!c)return;
+ c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,24,24);drawCoinGlyph(c,12,12);
+}
 function showLevelResult(){
  if(state!=="celebrating"||!celebration)return false;
  const {index:i,first}=celebration,l=levels[i];
  state="complete";celebration=null;
- overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+runCoins+' collected coins'+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+nextRunGoalMarkup()+navMarkup()+'</div>';
+ overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+resultCoinsMarkup()+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+nextRunGoalMarkup()+navMarkup()+'</div>';
  overlay.classList.remove("hidden");overlay.scrollTop=0;
- document.getElementById("restartButton").addEventListener("click",retryRun);presentReward();renderNotice();return true;
+ document.getElementById("restartButton").addEventListener("click",retryRun);renderResultCoin();presentReward();renderNotice();return true;
 }
 function gameOver(collision=false) {
   if(state!=="playing")return;
@@ -2307,7 +2318,7 @@ function gameOver(collision=false) {
         <span class="bigScore">${Math.floor(score)}</span>
         <br>
         ${newBest?'<div class="recordTag">NEW PERSONAL BEST</div>':""}<br>
-        ${l?levelRun.cleared+" / "+l.route.length+" waves cleared":"BEST: "+best}<br>+${runCoins} coins
+        ${l?levelRun.cleared+" / "+l.route.length+" waves cleared":"BEST: "+best}<br>${resultCoinsMarkup()}
       </div>
       <div class="resultActions retryAction"><button id="restartButton">TRY AGAIN</button></div>
       ${runProgressSummary()}${friendResultMarkup()}${nextRunGoalMarkup()}
@@ -2317,7 +2328,7 @@ function gameOver(collision=false) {
   `;
 
   overlay.classList.remove("hidden");overlay.scrollTop=0;
-  document.getElementById("restartButton").addEventListener("click", retryRun);presentReward();renderNotice();
+  document.getElementById("restartButton").addEventListener("click", retryRun);renderResultCoin();presentReward();renderNotice();
 }
 
 function update(dt) {
