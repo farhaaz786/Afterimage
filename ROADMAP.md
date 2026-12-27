@@ -307,3 +307,9 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Shared visual and collision geometry, reserved safe routes, warning markers, conservative inter-wave clearance based on actual rear rows and full-width movement time, pressure/recovery weighting. Boost and Coin Rush clear deferred waves.
 - [x] Automated validation: 1,165 premium-polish, 240 progression, 491 daily, 186 toolbar, 456 campaign-traversal assertions. New hazards tested both orientations, multiple phases, three phone sizes and mixed old/new high-speed traversals without shielding. All 150 simulated completions of levels 26–75 succeeded. Physical iPhone visual and difficulty feedback still pending; local browser runtime unavailable.
 - [ ] Founder approval before updating main.
+
+
+## Label-free hazard recognition — private candidate
+- [x] Crossfire now uses magenta arrowheads oriented along mirrored diagonal movement, with faint non-colliding motion streaks. Laser emitter/beam, ribbed inward closing gates, three orbital blades, concentric pulse mine, splitting diamonds, and solid phantom trail have distinct silhouettes and motion cues. In-game hazard-name text removed.
+- [x] Shared hitbox geometry remains within previous bounds; safety timings, speed curve, original hazards and campaign unchanged. 1,258 polish, 240 progression, 491 daily, 186 toolbar and 456 campaign traversal assertions passed. Rendered all seven hazards and the original spinner on a real native canvas for visual inspection. Physical iPhone feedback pending.
+- [ ] Founder approval before updating main.
