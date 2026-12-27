@@ -1,14 +1,14 @@
 const test=require("node:test"),assert=require("node:assert/strict");
 const {boot}=require("./helpers/game-fixture.cjs");
 test("older profiles keep all progress, and trails can be purchased and equipped independently",()=>{
- const g=boot({"afterimage.progress.v1":JSON.stringify({coins:9000,owned:[0,3],skin:3})});
+ const g=boot({"afterimage.progress.v1":JSON.stringify({coins:18000,owned:[0,3],skin:3})});
  assert.equal(g.run("profile.trail"),1);
  assert.equal(g.run("equipTrail(14)"),false);
  assert.equal(g.run("equipTrail(8)"),true);
- assert.equal(g.run("profile.coins"),0);
+ assert.equal(g.run("profile.coins"),18000-g.run("cosmeticPrice('trail',8)"));
  assert.equal(g.run("profile.skin"),3);
  g.run("equipTrail(0);equipTrail(8);showPanel('trails')");
- assert.equal(g.run("profile.coins"),0);
+ assert.equal(g.run("profile.coins"),18000-g.run("cosmeticPrice('trail',8)"));
  assert.ok(g.els.overlay.innerHTML.includes("Prismatic Nova"));
  const r=boot(g.storage);assert.equal(r.run("profile.trail"),8);
  assert.equal(r.run("profile.skin"),3);
@@ -16,7 +16,7 @@ test("older profiles keep all progress, and trails can be purchased and equipped
  assert.equal(r.run("equipTrail(0)"),true);
 });
 test("neon trail follows prior steering positions, fades, stays bounded and freezes on pause",()=>{
- const g=boot();g.setup();g.run("profile.coins=9000;equipTrail(8);player.targetXRatio=.77;update(.4);player.targetXRatio=.12;update(.4);draw()");
+ const g=boot();g.setup();g.run("profile.coins=18000;equipTrail(8);player.targetXRatio=.77;update(.4);player.targetXRatio=.12;update(.4);draw()");
  assert.ok(g.run("trailHistory.length>10&&trailHistory.length<=29&&trailHistory.every(p=>p.age<=TRAIL_LIFE)"));
  assert.ok(g.run("Math.max(...trailHistory.map(p=>p.x))-Math.min(...trailHistory.map(p=>p.x))>.15"));
  assert.ok(g.paths.some(([type,color])=>type==="stroke"&&color==="#a28bff"));

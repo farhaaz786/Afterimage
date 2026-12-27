@@ -10,7 +10,7 @@ test('paid catalogue quadrupled without removing free or achievement cosmetics',
  assert.deepEqual(data(g.run('profile.ownedTrails')),[0,1]);assert.equal(g.run('profile.trail'),1);
 });
 test('purchase, re-equip, save and reload every new cosmetic; same hitbox',()=>{
- const g=boot();g.run('profile.coins=1000000;saveProfile()');
+ const g=boot();g.run('profile.coins=3000000;saveProfile()');
  for(const [kind,collection,first] of [['skin','catalog',25],['trail','trailCatalog',15]]){
   const count=g.run(collection+'.length');
   const equip=kind==='skin'?'equip':'equipTrail';

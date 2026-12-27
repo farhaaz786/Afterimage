@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Cnc7jVD9MNvaQxA0Jm1EtwgbfGfqVwB57Sw9mYA+ob8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TEa33FfEJWi3scz89KG94eEyFmIvGi/DeUiCcBETr5g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
 <meta name="theme-color" content="#03060c">
@@ -802,132 +802,132 @@ menuBest.textContent = "ENDLESS BEST: " + best;
 
 // Local progression. Future paid purchases and online rewards need server validation.
 const catalog = [
- ["Ion",0,"#6cecff","orb"],["Ember",250,"#ff803d","orb"],
- ["Toxic",400,"#adff39","orb"],["Plasma",650,"#427dff","orb"],
- ["Void",900,"#bd7bff","void"],["Eclipse",1300,"#ffca5a","eclipse"],
- ["Nova Fox",1800,"#ff854b","fox"],["Pixel Bot",2200,"#87f9ce","bot"],["Luna Cat",2800,"#ff8ede","cat"],
- ["Crystal",1400,"#b9f7ff","crystal"],["Astro",2000,"#f5faff","astro"],
- ["Phantom",2600,"#b693ff","ghost"],["Solar Drake",3400,"#ffb143","drake"],
- ["Cyber Manta",4200,"#65b9ff","manta"],["Nebula Crown",5000,"#e9a1ff","crown"],
- ["Starship Rocket",7500,"#ffc664","rocket"],
+ ["Ion",0,"#6cecff","orb"],["Ember",850,"#ff803d","orb"],
+ ["Toxic",1350,"#adff39","orb"],["Plasma",2150,"#427dff","orb"],
+ ["Void",3000,"#bd7bff","void"],["Eclipse",4350,"#ffca5a","eclipse"],
+ ["Nova Fox",6000,"#ff854b","fox"],["Pixel Bot",7350,"#87f9ce","bot"],["Luna Cat",9350,"#ff8ede","cat"],
+ ["Crystal",4650,"#b9f7ff","crystal"],["Astro",6650,"#f5faff","astro"],
+ ["Phantom",8650,"#b693ff","ghost"],["Solar Drake",11350,"#ffb143","drake"],
+ ["Cyber Manta",14000,"#65b9ff","manta"],["Nebula Crown",16650,"#e9a1ff","crown"],
+ ["Starship Rocket",25000,"#ffc664","rocket"],
  ["Ghostblade",null,"#a9faff","ghostblade"],["Apex Prism",null,"#fd9cff","prism"],["Vanguard",null,"#84ffd1","vanguard"],["Ascendant",null,"#ffe49a","ascendant"],
- ["Basketball",1600,"#ff963f","basketball"],["Football",2200,"#e8f5ff","football"],["UFO",6200,"#80fbd7","ufo"],
- ["Tennis Ball",1500,"#d7f85a","tennis"],["Baseball",1900,"#fff4e6","baseball"],
- ["Azure Planet",850,"#63c7ff","collection:planet","Space",0],
- ["Crimson Planet",1800,"#ff746c","collection:planet","Space",1],
- ["Sapphire Saturn",4200,"#a2a0ff","collection:planet","Space",2],
- ["Lilac Comet",950,"#c39bff","collection:comet","Space",0],
- ["Sunstreak Comet",2200,"#ffb85f","collection:comet","Space",1],
- ["Glacier Comet",4700,"#a5f9ff","collection:comet","Space",2],
- ["Scout Shuttle",2300,"#86dffc","collection:shuttle","Space",0],
- ["Crimson Shuttle",3800,"#ff737a","collection:shuttle","Space",1],
- ["Aurora Shuttle",6900,"#8decc5","collection:shuttle","Space",2],
- ["Signal Scout",1700,"#f7da82","collection:satellite","Space",0],
- ["Lunar Relay",2900,"#84b4ff","collection:satellite","Space",1],
- ["Deep Space Probe",5600,"#c0e3ff","collection:satellite","Space",2],
- ["Silver Moon",700,"#c6d7e7","collection:moon","Space",0],
- ["Blood Moon",2100,"#ff806d","collection:moon","Space",1],
- ["Obsidian Moon",4500,"#a4a0c2","collection:moon","Space",2],
- ["Stardust",800,"#fff2a1","collection:star","Space",0],
- ["Ruby Star",2400,"#ff789e","collection:star","Space",1],
- ["Diamond Star",5500,"#aefaff","collection:star","Space",2],
- ["Coral Octopus",1200,"#ff8caa","collection:octopus","Creatures",0],
- ["Moon Jelly",2700,"#a4b3ff","collection:octopus","Creatures",1],
- ["Abyss Jelly",5200,"#69e4d8","collection:octopus","Creatures",2],
- ["Dusk Owl",1300,"#e6b088","collection:owl","Creatures",0],
- ["Frost Owl",3000,"#b9e7ff","collection:owl","Creatures",1],
- ["Astral Owl",5700,"#d8a2ff","collection:owl","Creatures",2],
- ["Koi",1100,"#ff9c68","collection:fish","Creatures",0],
- ["Neon Puffer",2550,"#aade6a","collection:fish","Creatures",1],
- ["Ghost Fish",4800,"#a0e8ff","collection:fish","Creatures",2],
- ["Monarch",1450,"#ffbd62","collection:butterfly","Creatures",0],
- ["Silkwing",3100,"#f6b3ef","collection:butterfly","Creatures",1],
- ["Nebula Butterfly",5900,"#9d8dff","collection:butterfly","Creatures",2],
- ["Honey Bee",1050,"#ffda68","collection:bee","Creatures",0],
- ["Jade Bee",2600,"#9ceaa5","collection:bee","Creatures",1],
- ["Cyber Bee",4600,"#8bcaff","collection:bee","Creatures",2],
- ["Snow Bunny",1400,"#e3efff","collection:bunny","Creatures",0],
- ["Peach Bunny",2300,"#ffbbad","collection:bunny","Creatures",1],
- ["Galaxy Bunny",5100,"#b49bff","collection:bunny","Creatures",2],
- ["Ivory Dice",600,"#f7f2e7","collection:dice","Objects",0],
- ["Ruby Dice",1750,"#ff7c8f","collection:dice","Objects",1],
- ["Crystal Dice",3900,"#9de6ff","collection:dice","Objects",2],
- ["Retro Pad",1550,"#bccbdf","collection:controller","Objects",0],
- ["Arcade Pad",2900,"#f6a7ff","collection:controller","Objects",1],
- ["Quantum Pad",5200,"#74dfee","collection:controller","Objects",2],
- ["Silver Tiara",2000,"#c1d4ef","collection:crown","Objects",0],
- ["Ruby Crown",3700,"#f18b9c","collection:crown","Objects",1],
- ["Royal Diadem",7100,"#f4d380","collection:crown","Objects",2],
- ["Emerald",900,"#58d7a7","collection:gem","Objects",0],
- ["Amethyst",2050,"#c39cff","collection:gem","Objects",1],
- ["Black Diamond",6800,"#9dacc8","collection:gem","Objects",2],
- ["8 Ball",750,"#dbe1ef","collection:ball","Objects",0],
- ["Bowling Ball",1700,"#8e8fe0","collection:ball","Objects",1],
- ["Marble",3200,"#7ae4d7","collection:ball","Objects",2],
- ["Pilot Helm",1900,"#b7d5e9","collection:helmet","Objects",0],
- ["Pulse Helmet",3550,"#ffb46d","collection:helmet","Objects",1],
- ["Astral Helmet",7200,"#c0a0ff","collection:helmet","Objects",2],
- ["Watcher",1550,"#70def0","collection:eye","Energy",0],
- ["Solar Eye",2850,"#fccc69","collection:eye","Energy",1],
- ["Void Eye",6500,"#c9a4ff","collection:eye","Energy",2],
- ["Fusion Core",2600,"#f8a36d","collection:core","Energy",0],
- ["Cryo Core",4400,"#a5eaff","collection:core","Energy",1],
- ["Singularity Core",7350,"#c49aff","collection:core","Energy",2]
+ ["Basketball",5350,"#ff963f","basketball"],["Football",7350,"#e8f5ff","football"],["UFO",20650,"#80fbd7","ufo"],
+ ["Tennis Ball",5000,"#d7f85a","tennis"],["Baseball",6350,"#fff4e6","baseball"],
+ ["Azure Planet",2850,"#63c7ff","collection:planet","Space",0],
+ ["Crimson Planet",6000,"#ff746c","collection:planet","Space",1],
+ ["Sapphire Saturn",14000,"#a2a0ff","collection:planet","Space",2],
+ ["Lilac Comet",3150,"#c39bff","collection:comet","Space",0],
+ ["Sunstreak Comet",7350,"#ffb85f","collection:comet","Space",1],
+ ["Glacier Comet",15650,"#a5f9ff","collection:comet","Space",2],
+ ["Scout Shuttle",7650,"#86dffc","collection:shuttle","Space",0],
+ ["Crimson Shuttle",12650,"#ff737a","collection:shuttle","Space",1],
+ ["Aurora Shuttle",23000,"#8decc5","collection:shuttle","Space",2],
+ ["Signal Scout",5650,"#f7da82","collection:satellite","Space",0],
+ ["Lunar Relay",9650,"#84b4ff","collection:satellite","Space",1],
+ ["Deep Space Probe",18650,"#c0e3ff","collection:satellite","Space",2],
+ ["Silver Moon",2350,"#c6d7e7","collection:moon","Space",0],
+ ["Blood Moon",7000,"#ff806d","collection:moon","Space",1],
+ ["Obsidian Moon",15000,"#a4a0c2","collection:moon","Space",2],
+ ["Stardust",2650,"#fff2a1","collection:star","Space",0],
+ ["Ruby Star",8000,"#ff789e","collection:star","Space",1],
+ ["Diamond Star",18350,"#aefaff","collection:star","Space",2],
+ ["Coral Octopus",4000,"#ff8caa","collection:octopus","Creatures",0],
+ ["Moon Jelly",9000,"#a4b3ff","collection:octopus","Creatures",1],
+ ["Abyss Jelly",17350,"#69e4d8","collection:octopus","Creatures",2],
+ ["Dusk Owl",4350,"#e6b088","collection:owl","Creatures",0],
+ ["Frost Owl",10000,"#b9e7ff","collection:owl","Creatures",1],
+ ["Astral Owl",19000,"#d8a2ff","collection:owl","Creatures",2],
+ ["Koi",3650,"#ff9c68","collection:fish","Creatures",0],
+ ["Neon Puffer",8500,"#aade6a","collection:fish","Creatures",1],
+ ["Ghost Fish",16000,"#a0e8ff","collection:fish","Creatures",2],
+ ["Monarch",4850,"#ffbd62","collection:butterfly","Creatures",0],
+ ["Silkwing",10350,"#f6b3ef","collection:butterfly","Creatures",1],
+ ["Nebula Butterfly",19650,"#9d8dff","collection:butterfly","Creatures",2],
+ ["Honey Bee",3500,"#ffda68","collection:bee","Creatures",0],
+ ["Jade Bee",8650,"#9ceaa5","collection:bee","Creatures",1],
+ ["Cyber Bee",15350,"#8bcaff","collection:bee","Creatures",2],
+ ["Snow Bunny",4650,"#e3efff","collection:bunny","Creatures",0],
+ ["Peach Bunny",7650,"#ffbbad","collection:bunny","Creatures",1],
+ ["Galaxy Bunny",17000,"#b49bff","collection:bunny","Creatures",2],
+ ["Ivory Dice",2000,"#f7f2e7","collection:dice","Objects",0],
+ ["Ruby Dice",5850,"#ff7c8f","collection:dice","Objects",1],
+ ["Crystal Dice",13000,"#9de6ff","collection:dice","Objects",2],
+ ["Retro Pad",5150,"#bccbdf","collection:controller","Objects",0],
+ ["Arcade Pad",9650,"#f6a7ff","collection:controller","Objects",1],
+ ["Quantum Pad",17350,"#74dfee","collection:controller","Objects",2],
+ ["Silver Tiara",6650,"#c1d4ef","collection:crown","Objects",0],
+ ["Ruby Crown",12350,"#f18b9c","collection:crown","Objects",1],
+ ["Royal Diadem",23650,"#f4d380","collection:crown","Objects",2],
+ ["Emerald",3000,"#58d7a7","collection:gem","Objects",0],
+ ["Amethyst",6850,"#c39cff","collection:gem","Objects",1],
+ ["Black Diamond",22650,"#9dacc8","collection:gem","Objects",2],
+ ["8 Ball",2500,"#dbe1ef","collection:ball","Objects",0],
+ ["Bowling Ball",5650,"#8e8fe0","collection:ball","Objects",1],
+ ["Marble",10650,"#7ae4d7","collection:ball","Objects",2],
+ ["Pilot Helm",6350,"#b7d5e9","collection:helmet","Objects",0],
+ ["Pulse Helmet",11850,"#ffb46d","collection:helmet","Objects",1],
+ ["Astral Helmet",24000,"#c0a0ff","collection:helmet","Objects",2],
+ ["Watcher",5150,"#70def0","collection:eye","Energy",0],
+ ["Solar Eye",9500,"#fccc69","collection:eye","Energy",1],
+ ["Void Eye",21650,"#c9a4ff","collection:eye","Energy",2],
+ ["Fusion Core",8650,"#f8a36d","collection:core","Energy",0],
+ ["Cryo Core",14650,"#a5eaff","collection:core","Energy",1],
+ ["Singularity Core",24500,"#c49aff","collection:core","Energy",2]
 ];
 // Cosmetic-only trails, selected independently of the character.
 const trailCatalog=[
  ["No Trail",0,[]],
  ["Ion Stream",0,["#70eaff"]],
- ["Ember Stream",600,["#ff7650"]],
- ["Toxic Surge",1000,["#95ff54"]],
- ["Void Trace",1600,["#b87bff"]],
- ["Plasma Arc",2400,["#529bff","#c2e5ff"]],
- ["Solar Flare",3500,["#ffd568","#ff8848","#ff5368"]],
- ["Aurora Veil",5000,["#70f5ba","#61dbff","#a47bff"]],
- ["Prismatic Nova",9000,["#f4e8ff","#ff7cce","#a28bff","#65dfff","#9cffaa","#ffd776"]],
- ["Ice Comet",1800,["#e7fcff","#69cfff"]],["Rose Voltage",3200,["#ffb7df","#ff69aa","#bd91ff"]],
- ["Cosmic Gold",6500,["#fff3c3","#ffd46c","#f59b45"]],["Nova Crown",12000,["#f4fcff","#87edff","#9a9dff","#ffd976","#fff5e0"]],
- ["Fire Trail",15000,["#fff0ab","#ffbe52","#ff792f","#e34c39","#8e2936"],"fire"],
- ["Snow Trail",18000,["#f7ffff","#d9f7ff","#a2dcff","#7aabe9","#5f83b4"],"snow"],
- ["Starlit Dust",1300,["#f5d985","#fff2c5"],"stars"],
- ["Sapphire Stars",3700,["#7aaeff","#b7e8ff"],"stars"],
- ["Galaxy Constellation",11200,["#bda0ff","#ffb5db"],"stars"],
- ["Pearl Bubbles",900,["#b9e9ef","#f4ffff"],"bubbles"],
- ["Coral Bubbles",2200,["#ffb1ca","#ffdaac"],"bubbles"],
- ["Aurora Bubbles",6200,["#71e9cf","#bd9dff"],"bubbles"],
- ["Cyan Ripples",1400,["#70eaff","#8ba9ff"],"rings"],
- ["Ruby Ripples",3200,["#ff8d91","#ffc8a3"],"rings"],
- ["Event Horizon",12600,["#b9a0ef","#6b6ca7"],"rings"],
- ["Static Charge",1700,["#d6e9ff","#70a6ff"],"lightning"],
- ["Amber Lightning",4200,["#ffcd70","#fff4ad"],"lightning"],
- ["Thunderbolt",13800,["#8edcff","#c4a3ff"],"lightning"],
- ["Silk Ribbon",1250,["#f0a8d7","#b892ed"],"ribbon"],
- ["Ocean Ribbon",3100,["#64d8dc","#99c3ff"],"ribbon"],
- ["Celestial Silk",10400,["#d0b4ff","#f9d9a5"],"ribbon"],
- ["Jet Vector",1550,["#90c8ff","#e8f6ff"],"chevrons"],
- ["Solar Vector",3500,["#ffae68","#fbd27e"],"chevrons"],
- ["Hyper Vector",9400,["#ad9dff","#77e6e7"],"chevrons"],
- ["Jade Shards",1800,["#7feab0","#dbffe5"],"diamonds"],
- ["Ruby Shards",3800,["#ff8197","#ffd1d6"],"diamonds"],
- ["Diamond Cascade",14400,["#bde7ff","#f5f8ff"],"diamonds"],
- ["Pixel Dust",700,["#a2c6ee","#d7f1ff"],"dots"],
- ["Candy Pixels",2100,["#fba9de","#a3e9e4"],"dots"],
- ["Digital Matrix",5800,["#8cf3a4","#c7ffbb"],"dots"],
- ["Mint Leaves",1000,["#91d9a3","#c1ec9a"],"leaves"],
- ["Autumn Leaves",2850,["#eab571","#f78c72"],"leaves"],
- ["Spirit Leaves",7400,["#a1e7d7","#c5c6f9"],"leaves"],
- ["Silver Mist",1100,["#a7b7cc","#f0f7ff"],"smoke"],
- ["Orchid Mist",4800,["#b092de","#e5b6ef"],"smoke"],
- ["Dark Nebula",11500,["#7767b0","#c1a1f1"],"smoke"],
- ["Rose Hearts",1500,["#f5a5be","#ffdddc"],"hearts"],
- ["Lavender Hearts",3000,["#c3a5e9","#f1ceff"],"hearts"],
- ["Heart of Nova",8100,["#ff95c7","#ffc5a8"],"hearts"],
- ["Copper Orbit",2400,["#ebac80","#f9ddae"],"orbit"],
- ["Lunar Orbit",5300,["#9cc4f6","#d5eaff"],"orbit"],
- ["Supernova Orbit",14200,["#ffc779","#b9a5ff"],"orbit"],
- ["Gold Glitter",2700,["#f4cf7a","#fff3ba"],"glitter"],
- ["Fae Glitter",4950,["#c2b0f5","#f7cee8"],"glitter"],
- ["Cosmic Glitter",13200,["#97ebee","#f9c6ff"],"glitter"]
+ ["Ember Stream",1200,["#ff7650"]],
+ ["Toxic Surge",2000,["#95ff54"]],
+ ["Void Trace",3200,["#b87bff"]],
+ ["Plasma Arc",4800,["#529bff","#c2e5ff"]],
+ ["Solar Flare",7000,["#ffd568","#ff8848","#ff5368"]],
+ ["Aurora Veil",10000,["#70f5ba","#61dbff","#a47bff"]],
+ ["Prismatic Nova",18000,["#f4e8ff","#ff7cce","#a28bff","#65dfff","#9cffaa","#ffd776"]],
+ ["Ice Comet",3600,["#e7fcff","#69cfff"]],["Rose Voltage",6400,["#ffb7df","#ff69aa","#bd91ff"]],
+ ["Cosmic Gold",13000,["#fff3c3","#ffd46c","#f59b45"]],["Nova Crown",24000,["#f4fcff","#87edff","#9a9dff","#ffd976","#fff5e0"]],
+ ["Fire Trail",30000,["#fff0ab","#ffbe52","#ff792f","#e34c39","#8e2936"],"fire"],
+ ["Snow Trail",36000,["#f7ffff","#d9f7ff","#a2dcff","#7aabe9","#5f83b4"],"snow"],
+ ["Starlit Dust",2600,["#f5d985","#fff2c5"],"stars"],
+ ["Sapphire Stars",7400,["#7aaeff","#b7e8ff"],"stars"],
+ ["Galaxy Constellation",22400,["#bda0ff","#ffb5db"],"stars"],
+ ["Pearl Bubbles",1800,["#b9e9ef","#f4ffff"],"bubbles"],
+ ["Coral Bubbles",4400,["#ffb1ca","#ffdaac"],"bubbles"],
+ ["Aurora Bubbles",12400,["#71e9cf","#bd9dff"],"bubbles"],
+ ["Cyan Ripples",2800,["#70eaff","#8ba9ff"],"rings"],
+ ["Ruby Ripples",6400,["#ff8d91","#ffc8a3"],"rings"],
+ ["Event Horizon",25200,["#b9a0ef","#6b6ca7"],"rings"],
+ ["Static Charge",3400,["#d6e9ff","#70a6ff"],"lightning"],
+ ["Amber Lightning",8400,["#ffcd70","#fff4ad"],"lightning"],
+ ["Thunderbolt",27600,["#8edcff","#c4a3ff"],"lightning"],
+ ["Silk Ribbon",2500,["#f0a8d7","#b892ed"],"ribbon"],
+ ["Ocean Ribbon",6200,["#64d8dc","#99c3ff"],"ribbon"],
+ ["Celestial Silk",20800,["#d0b4ff","#f9d9a5"],"ribbon"],
+ ["Jet Vector",3100,["#90c8ff","#e8f6ff"],"chevrons"],
+ ["Solar Vector",7000,["#ffae68","#fbd27e"],"chevrons"],
+ ["Hyper Vector",18800,["#ad9dff","#77e6e7"],"chevrons"],
+ ["Jade Shards",3600,["#7feab0","#dbffe5"],"diamonds"],
+ ["Ruby Shards",7600,["#ff8197","#ffd1d6"],"diamonds"],
+ ["Diamond Cascade",28800,["#bde7ff","#f5f8ff"],"diamonds"],
+ ["Pixel Dust",1400,["#a2c6ee","#d7f1ff"],"dots"],
+ ["Candy Pixels",4200,["#fba9de","#a3e9e4"],"dots"],
+ ["Digital Matrix",11600,["#8cf3a4","#c7ffbb"],"dots"],
+ ["Mint Leaves",2000,["#91d9a3","#c1ec9a"],"leaves"],
+ ["Autumn Leaves",5700,["#eab571","#f78c72"],"leaves"],
+ ["Spirit Leaves",14800,["#a1e7d7","#c5c6f9"],"leaves"],
+ ["Silver Mist",2200,["#a7b7cc","#f0f7ff"],"smoke"],
+ ["Orchid Mist",9600,["#b092de","#e5b6ef"],"smoke"],
+ ["Dark Nebula",23000,["#7767b0","#c1a1f1"],"smoke"],
+ ["Rose Hearts",3000,["#f5a5be","#ffdddc"],"hearts"],
+ ["Lavender Hearts",6000,["#c3a5e9","#f1ceff"],"hearts"],
+ ["Heart of Nova",16200,["#ff95c7","#ffc5a8"],"hearts"],
+ ["Copper Orbit",4800,["#ebac80","#f9ddae"],"orbit"],
+ ["Lunar Orbit",10600,["#9cc4f6","#d5eaff"],"orbit"],
+ ["Supernova Orbit",28400,["#ffc779","#b9a5ff"],"orbit"],
+ ["Gold Glitter",5400,["#f4cf7a","#fff3ba"],"glitter"],
+ ["Fae Glitter",9900,["#c2b0f5","#f7cee8"],"glitter"],
+ ["Cosmic Glitter",26400,["#97ebee","#f9c6ff"],"glitter"]
 ];
 const rarityColors={Common:"#afc5d0",Rare:"#78bae8",Epic:"#bb9cee",Legendary:"#ffd280"};
 function cosmeticRarity(kind,i){
@@ -935,7 +935,7 @@ function cosmeticRarity(kind,i){
  if(!item)return "Common";
  const price=item[1];
  if(price===null)return "Legendary";
- const limits=kind==="skin"?[900,2200,5000]:[1000,4500,9000];
+ const limits=kind==="skin"?[3000,7500,16500]:[2000,9000,18000];
  return price<limits[0]?"Common":price<limits[1]?"Rare":price<limits[2]?"Epic":"Legendary";
 }
 function cosmeticDeal(kind,day=currentChallengeDay()){
@@ -1084,75 +1084,102 @@ function nextRunGoalMarkup(){
 // Authored, learnable finite routes. Every item is an actual wave to dodge.
 // Each route is three authored sections, from opening pressure to a finale.
 // New IDs are appended, so existing unlocked levels and saved bests survive.
-const routeCodes={T:"triangle",S:"spinner",R:"twister",W:"wall",P:"pair",M:"mixed",B:"switchback",G:"sweepgate",N:"minefield",Z:"zigzag",D:"bladebank",C:"cascade",F:"gauntlet",X:"trigate"};
+// Individually authored, three-act campaign. Retain old numeric IDs and first-clear rewards.
+const routeCodes={"T":"triangle","S":"spinner","R":"twister","W":"wall","P":"pair","M":"mixed","B":"switchback","G":"sweepgate","N":"minefield","Z":"zigzag","D":"bladebank","C":"cascade","F":"gauntlet","X":"trigate","A":"laserSweep","H":"closingGate","O":"orbitalBlades","U":"pulseMine","V":"crossfire","J":"splittingShards","K":"phantomTrail"};
+const campaignWorlds=[["Launch Bay","#0a1625","#679db8","rails"],["Drift Station","#101326","#a48bbf","rings"],["Glass Foundry","#0c1d20","#80abac","crystals"],["Gravity Well","#171222","#9d83c4","orbit"],["Solar Fleet","#23160f","#c9a06d","sun"],["Phantom Zone","#151323","#aa99c8","ghost"],["Mineworks","#172019","#90ad86","hex"],["Crossfire Citadel","#201019","#cb8798","cross"],["Eclipse Reef","#101a25","#7fa5cf","wave"],["Quantum Lattice","#171a26","#a2b7d7","lattice"],["Neutron Forge","#1f1811","#d7b888","bars"],["Nebula Siege","#1b1425","#ac90cf","nebula"],["Void Dominion","#131321","#8991bb","void"],["Quasar Crown","#21191a","#d1a58c","crown"],["Stellar Apex","#141e24","#a9cbd1","apex"]];
 const campaign=[
- ["First Light",40,"TSPN|WGZPD|BGNFD"],
- ["Cross Current",50,"SPDN|GZWPD|BFCGD"],
- ["Crystal Run",60,"NDPZ|WBPDGN|CFBNGD"],
- ["Moving Gates",70,"WGPDD|GNBZFD|XGBCFD"],
- ["Signal Chase",80,"ZSDPN|GFDWBN|CZFXGD"],
- ["Switchback",95,"BPDGN|WCFGDN|XBCFGD"],
- ["Dual Orbit",110,"PZMDN|GFPBCN|XCFBFGD"],
- ["Fracture",125,"NGBMDP|CZWFDNB|XCFXBGD"],
- ["Neon Drift",140,"ZGNDPB|FGNCBMZ|XCGFBXD"],
- ["Prism Storm",160,"BMDGZP|CFNBXPD|XFCGBXFD"],
- ["Event Horizon",190,"GBZMDN|PCFXBGND|XCFXGBCD"],
- ["Nova Surge",250,"MBDGNZP|FXNCBGMD|XCBFXGCFD"],
- ["Null Circuit",275,"DZGPBNM|FCXGDBNMP|XFCBXGCFD"],
- ["Glass Tempest",300,"GDBNMPZ|CXFBNGDXP|XCFXBDGCFD"],
- ["Vector Clash",325,"PDMBZGN|FXCBDNGXP|CXFXGBXCFD"],
- ["Chromatic Rift",350,"ZBNDGMPF|CXGFDNBXP|XCFGBXCFXD"],
- ["Pulse Reactor",375,"FBDNGMPZ|XCFGNBDXMP|XCFXBGCFXD"],
- ["Graviton",400,"DBFGNMPZ|XCBFXGNDMP|XFCBXGCFXFD"],
- ["Obsidian Ring",425,"GFXBDNMPZ|CXFBGDNXMP|XCFXGBCFXFD"],
- ["Ion Cataclysm",450,"BDXFGNMPZ|FCXBGNDFXMP|XCFXGBCFXFD"],
- ["Quantum Rift",475,"XFDGBNMPZ|CXFBGNXDFMP|XFCBXGCFXCFD"],
- ["Void Engine",500,"CFXDBGNMPZ|XFCBGXNDFMP|XCFXGBXCFXFD"],
- ["Singularity",525,"XFDGBNMPZC|CXFXBGNDXFMP|XCFXGBXCFXCFD"],
- ["Final Orbit",550,"FXCBGNMDPZ|XCFXBGNDXFMP|XCFXGBXCFXCFXD"],
- ["Nova Ascendant",600,"XCFDBGNMPZ|XCFXBGNDXFCMP|XCFXGBXCFXCFXFD"]
+ ["First ignition",40,"TSTPT|STPTW|PTWPG",0,0],
+ ["Sidewind",50,"ZSTZP|SZBMP|GZPGW",0,1],
+ ["Crystal field",60,"NRNJT|JNPNR|WJNPW",0,2],
+ ["Moving checkpoints",70,"WGWBS|GBWPG|HWBPG",0,3],
+ ["Crossfire drill",80,"VSVPV|PVGZV|HVPWG",0,4],
+ ["Twin orbit",95,"OPOPS|POGOV|WOPHH",1,0],
+ ["Pulse alley",110,"UNUNP|WUNUG|UHVUN",1,1],
+ ["Splinter course",125,"JJNRJ|PJWJV|HJGJW",1,2],
+ ["Shadow lane",140,"KTZKP|WKGKV|HKVPG",1,3],
+ ["Sector lockdown",160,"AWHVA|HKUOJ|VGXAH",1,4],
+ ["Shatter lanes",190,"JDJWJP|NJHJD|VXJHWD",2,0],
+ ["Blade shuttle",250,"DBPDC|DPODV|BDCHVD",2,1],
+ ["Split reactor",275,"JHJAJW|VJWHJ|HXJAV",2,2],
+ ["Prism spiral",300,"OROPOJ|GOHOJ|XOVOH",2,3],
+ ["Foundry breach",325,"JHDBJX|CAJVHW|XHJAVC",2,4],
+ ["Tidal slalom",350,"BGBZBH|GBJUBV|XBGBH",3,0],
+ ["Orbit transfer",375,"OPOGOP|VOHKWOP|XOVOG",3,1],
+ ["Compression",400,"HWHGHG|BHJCHV|XHAHGB",3,2],
+ ["Gravity flip",425,"VOPVZO|VOPFHVB|XOVHV",3,3],
+ ["Wormhole exit",450,"OHBVOH|XGVXJOA|HOXVAH",3,4],
+ ["Flare corridor",475,"ATAWHA|AVAFJHA|XAHAVA",4,0],
+ ["Solar mines",500,"UNUAWU|DUHXUAJ|XUAHUF",4,1],
+ ["Fleet ambush",525,"AVPAVH|AXORVAJ|VAXHAH",4,2],
+ ["Reactor sweep",550,"AGAOAG|HAOPAVG|XAGHAH",4,3],
+ ["Corona breach",600,"AHUVAX|FAVNOXH|XHAUVX",4,4],
+ ["Shadow chicane",650,"KZKBKH|KVGPKJH|XKHKVB",5,0],
+ ["Tail pursuit",685,"KPKGKO|KVHNKJB|XKOKHV",5,1],
+ ["Spectral split",720,"KJHJKV|JHKGJBK|XKJHVJ",5,2],
+ ["Dark crossing",755,"VKVAVK|HKVVJVH|XVKAVH",5,3],
+ ["Escape the void",790,"KHXKAV|FJKHVOH|XHKVXA",5,4],
+ ["Pulse clusters",825,"UNUDUN|DUHVUNV|XUKHUDF",6,0],
+ ["Belt crossing",860,"NCDNUD|CUDHHNU|XCCDUHV",6,1],
+ ["Chain reaction",895,"UJUJUH|NUHOUXJ|XJVUHUH",6,2],
+ ["Mine siege",930,"UAVUAX|DUHJVUA|XUAAHUX",6,3],
+ ["Factory shutdown",965,"UDUHXU|CAUAJVH|XHFUXVA",6,4],
+ ["Flank intercept",1000,"VPVAVH|VOVJJVB|XVUHVAX",7,0],
+ ["Double barrage",1035,"AVAVFH|VXVAHAV|XAHVHFA",7,1],
+ ["Vector duel",1070,"VZVOVH|VOPUVJV|XVJOVHX",7,2],
+ ["Citadel gates",1105,"HVXHVJ|VHBKVHA|XHKVAVX",7,3],
+ ["Citadel siege",1140,"VAKHVX|FXVCHAJ|XACVHKV",7,4],
+ ["Orbit tide",1175,"OZOGOV|HOJKOVG|XOFVOHX",8,0],
+ ["Reef maze",1210,"WJGXJB|HXGCJVH|XHXJXGJ",8,1],
+ ["Riptide",1245,"ZKVOZK|OGVFHKJ|XKOVOHX",8,2],
+ ["Dark tide",1280,"KAOAVK|HVKXJOV|XAUKHVX",8,3],
+ ["Eclipse breach",1315,"OHXKVA|FJORVHX|XKHVAHX",8,4],
+ ["Precision lattice",1350,"HXHWJH|BHXXHVJ|XHCHXAH",9,0],
+ ["Mirror vault",1385,"JHVJHJ|XJARVJH|XJVHVXH",9,1],
+ ["Recursive gates",1420,"HXGBHX|XJHPXGH|HXAVHXJ",9,2],
+ ["Phase fracture",1455,"JOKJVA|HXJNKVH|XJFAKHX",9,3],
+ ["Lattice collapse",1490,"XHJVAH|FJHGXKA|XHXVJXX",9,4],
+ ["Heavy plasma",1550,"UAHVUAX|XAUNHVU|XUHAHFX",10,0],
+ ["Forge pistons",1610,"XGXHBHX|FXHGGBX|XHJXAGX",10,1],
+ ["Blade crucible",1670,"CDOOCVD|FXOVVCH|XCKDHFX",10,2],
+ ["Pulse furnace",1730,"UHUAVKA|XAFHUHV|XHCUXFA",10,3],
+ ["Forge meltdown",1790,"XUAUVHX|CFKOHVJ|XAVHVXX",10,4],
+ ["Astral flanks",1850,"KOVOAKH|XVKHOAH|XKXAVHX",11,0],
+ ["Spiral nebula",1910,"OJOAHOJ|XOVOJKO|XHOOJXH",11,1],
+ ["Nebula storm",1970,"AVKUUAH|FXJJOVH|XAUVKHX",11,2],
+ ["Phantom cloud",2030,"KKVKHKJ|XKAAVKH|XHHKVAX",11,3],
+ ["Siege breaker",2090,"XKOJVAH|FAHUJXV|XVJAHKX",11,4],
+ ["Null precision",2150,"HXHUAHX|XHVAJHX|XAVHXHX",12,0],
+ ["Void blades",2210,"OVCKXOV|XFKUOVH|XOAVHFX",12,1],
+ ["Abyss crossing",2270,"VKAJVHK|XAVKHKV|XKFVHAX",12,2],
+ ["Black reactor",2330,"UHXXAKU|FXHCVUA|XHXUXAX",12,3],
+ ["Dominion trial",2390,"XHKFAVX|FXOFVHJ|XAOVHKX",12,4],
+ ["Quasar beams",2450,"AHVJAHX|XAVCHAH|XAJHVFX",13,0],
+ ["Crown rotation",2510,"OHOXXOV|XJOFHFX|XVKOHXH",13,1],
+ ["Royal crossing",2570,"VXAFVHK|XHVXAXV|XACVHFX",13,2],
+ ["Crown of shards",2630,"JXHCJVH|XJARKHX|XHVJAVX",13,3],
+ ["Crown inferno",2690,"XAHVVUJ|FXKPOVH|XAAVHXX",13,4],
+ ["Final gauntlet",2750,"XHOFVAJ|FXKRUVH|XAOHVXH",14,0],
+ ["Absolute precision",2810,"HXACHXH|XHVPJHX|XAUHXFX",14,1],
+ ["All systems down",2870,"KUVVJOA|XFKNHVA|XJHOVKX",14,2],
+ ["Collapse sequence",2930,"XKAHHVJ|FXUGOVH|XHJAVXX",14,3],
+ ["Stellar Apex",2990,"XHVOAOKJ|FXUVHVAK|XJKOVHKAX",14,4]
 ];
-// New levels append to the original 25 IDs. Routes are fixed, not random on retry.
-const extendedNames=["Solar Passage","Orbit Breaker","Shatterfield","Nova Crossing","Comet Chamber","Astral Gate","Neon Labyrinth","Rift Runner","Gravity Forge","Solar Eclipse","Stormbreaker","Celestial Weave","Vector Abyss","Phantom Circuit","Dark Matter","Ion Overload","Comet Tempest","Prism Gauntlet","Nova Vortex","Quantum Surge","Supernova Gate","Astral Cataclysm","Void Collapse","Cosmic Ascension","Nova Streak"];
-const advancedMotifs=["XCFDBGNMPZ","FGBXNDCPMZ","CGXBFNDMPZ","XGCFMBNDPZ","BFXCGNDMPZ"];
-const finaleMotifs=["XCFXBGCFXFD","FCXBGXCFXGD","XGCFXBCFXFD","CFXGBCFXGXD","XFCBXGCFXFD"];
-function extendedRoute(i){
- const count=39+i;
- // Grow from an advanced opening into alternating multi-row formations.
- // Regular single/zigzag waves still offer a breather; no timed unlock.
- const start=advancedMotifs[i%advancedMotifs.length],end=finaleMotifs[i%finaleMotifs.length];
- const middlePool=["CXBGFNDXMP","FXGBXCDNMP","XCFBGXNDMP","GXCBDXFNMP","CBFXGXDNMP"];
- let route=start;
- while(route.length<count-end.length)route+=middlePool[(i+Math.floor(route.length/10))%middlePool.length];
- return route.slice(0,count-end.length)+end;
-}
-extendedNames.forEach((name,i)=>campaign.push([name,650+i*35,extendedRoute(i)]));
-// Expert campaign: append levels 51–75 without changing any earlier route,
-// score record, unlock or saved ID. Harder sequences are longer and denser,
-// while the existing safe movement/spacing limits still apply.
-const expertNames=["Afterburn","Oblivion Gate","Gravity Shatter","Starfall","Hypernova","Celestial Fracture","Neutron Forge","Cosmic Tempest","Rift Sentinel","Astral Inferno","Eclipse Reactor","Eventide","Singularity Storm","Nebula Siege","Void Dominion","Prism Cataclysm","Lightbreaker","Cosmic Crucible","Final Horizon","Quasar Fury","Quantum Collapse","Infinity Gate","Starfire Citadel","Absolute Zero","Stellar Apex"];
-const expertOpenings=["XFCGBNDXMP","CFXGBXNDMP","FXBCGNDXMP","XGCFBNDMXP","CBXFGXNDMP"];
-const expertMiddle=[
- ["XCFBGXNDMP","FCXGBXCDNP","XGCFXBDNMP","CFXBGXFDNP","XFCBGCXNDM"],
- ["XCFXGBXFDN","FCXBGXCFND","XGCFXBCXDP","CFXGBCFXDN","XFCBXGCFND"],
- ["XCFXGBCFXD","FCXBGXCFXD","XGCFXBCFXN","CFXGBCFXGD","XFCBXGCFXD"]
+
+const campaignRules=[
+ {name:"Precision",rhythm:[1.06,.94,1],layout:"alternate",gap:1,motion:1},
+ {name:"Pursuit",rhythm:[.80,1.25,.88],layout:"sweep",gap:1,motion:1.13},
+ {name:"Crossing",rhythm:[1.14,.83,.94],layout:"mirror",gap:.96,motion:1.06},
+ {name:"Pressure",rhythm:[.85,.88,1.22],layout:"edges",gap:.94,motion:1.16},
+ {name:"Finale",rhythm:[.92,.82,1.08],layout:"alternate",gap:.91,motion:1.18}
 ];
-const expertFinales=["XCFXGBXCFXCFD","FCXBGXCFXGCFD","XGCFXBCFXCFXD","CFXGBCFXGXCFD","XFCBXGCFXCFXD"];
-function expertRoute(i){
- const count=65+2*i;
- const tier=Math.min(2,Math.floor(i/9)),pool=expertMiddle[tier];
- const start=expertOpenings[i%expertOpenings.length],end=expertFinales[i%expertFinales.length];
- let route=start;
- while(route.length<count-end.length)route+=pool[(i+Math.floor(route.length/10))%pool.length];
- return route.slice(0,count-end.length)+end;
-}
-expertNames.forEach((name,i)=>campaign.push([name,1550+i*60,expertRoute(i)]));
-const levels=campaign.map(([name,reward,route],i)=>({
- name,reward,
- speed:i<25?280+5*i:i<50?402+38*(i-25)/24:440+.6*(i-49),
- interval:i<25?.84-.009*i:i<50?.620-.065*(i-25)/24:.555-.0028*(i-49),
- route:[...route.replace(/\|/g,"")].map(c=>routeCodes[c])
-}));
+const levels=campaign.map(([name,reward,route,world,stage],i)=>{
+ const rule=campaignRules[stage],acts=route.split("|").map(a=>[...a].map(c=>routeCodes[c]));
+ return {name,reward,world,stage,rule,acts,route:acts.flat(),
+  speed:326+i*1.75,interval:.82-i*.0042,
+  gapScale:Math.max(.74,1-i*.0032)*rule.gap,motion:rule.motion+i*.0017};
+});
+function campaignAct(l,wave){return wave<l.acts[0].length?0:wave<l.acts[0].length+l.acts[1].length?1:2;}
+function campaignInterval(l,wave){return l.rule.rhythm[wave%l.rule.rhythm.length];}
 let levelRun=null;
 let celebration=null;
 const FINISH_ANIMATION_SECONDS=1.4;
@@ -2102,7 +2129,7 @@ function showPanel(tab){
   content+='<p class="mini">'+profile.clearedLevels+' / '+levels.length+' completed · Clear every wave to unlock the next level. A first clear earns the listed coins.</p><div class="levelList">';
   content+=levels.map((l,i)=>{
    const done=i<profile.clearedLevels,open=levelUnlocked(i);
-   return '<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+l.name+'</strong><small>'+l.route.length+' waves · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
+   return '<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+l.name+'</strong><small>'+campaignWorlds[l.world][0]+' · '+l.rule.name+' · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
   }).join("")+'</div><p class="mini">Hyperdrive is unavailable in levels: clear every wave yourself and cross the finish line.</p>';
  }else if(tab==="profile"){
   content+=profileTabs(tab)+statsMarkup();
@@ -2441,7 +2468,7 @@ function spawnTrigate(){
  for(let i=0;i<3;i++)spawnShardWall(-35-i*gap,(i%2===0)===left?.10+.12*hazardRandom():.78+.12*hazardRandom());
  return gap*2+55;
 }
-// Endless-only hazards. One geometry definition drives both drawing and collision.
+// Shared Endless and campaign hazards. One geometry definition drives both drawing and collision.
 // Every formation reserves a stable escape route throughout its collision window.
 const SPECIAL_HAZARDS = {
  laserSweep:{name:"Laser Sweep",front:10,rear:10},
@@ -2486,7 +2513,7 @@ function specialGeometry(o){
    rect(left?0:W-w,y-10,w,20,"laser");break;
   }
   case "closingGate":{
-   const center=specialSafeX(o),gap=Math.min(W*.61,Math.max(76,150-74*p));
+   const center=specialSafeX(o),gap=Math.min(W*.61,Math.max(60,(150-74*p)*(o.gapScale||1)));
    rect(0,y-14,center-gap/2,28,"gate");
    rect(center+gap/2,y-14,W-center-gap/2,28,"gate");break;
   }
@@ -2619,7 +2646,7 @@ function difficultyProfile(waves = spawnedWaves) {
   if(levelRun){
     const l=levels[levelRun.index];
     const ramp=Math.min(1,waves/l.route.length);
-    return {speed:Math.min(MAX_FALL_SPEED,l.speed+45*ramp),interval:l.interval-.14*ramp};
+    return {speed:Math.min(MAX_FALL_SPEED,l.speed+26*ramp),interval:l.interval-.14*ramp};
   }
   const progress = 1 - Math.exp(-waves/14);
   const longRun = 1 - Math.exp(-waves/44);
@@ -2658,7 +2685,9 @@ function spawnObstacle() {
   if(levelRun){
     const l=levels[levelRun.index];
     if(levelRun.next>=l.route.length)return 0;
-    const wave=levelRun.next++;
+    const wave=levelRun.next;
+    if(!endlessSpawnClear(l.route[wave]))return null;
+    levelRun.next++;
     // Stable wave-specific layout; loot randomness cannot alter the route.
     levelRng=(Math.imul(levelRun.index+1,2654435761)^Math.imul(wave+1,1597334677))>>>0;
     const before=obstacles.length;
@@ -2666,7 +2695,23 @@ function spawnObstacle() {
     levelRng=null;
     for(let i=before;i<obstacles.length;i++){
       const o=obstacles[i];o.levelWave=wave;
-      if(o.type==="wall")o.gapScale=1-.12*(Math.min(24,levelRun.index)/24)-.035*(Math.max(0,levelRun.index-24)/25)-.10*(wave/Math.max(1,l.route.length-1));
+      const act=campaignAct(l,wave),pattern=l.route[wave],side=(wave+l.stage+l.world+act)%2===0?-1:1;
+      // Stage layouts change encounter side and motion, never the player's control speed.
+      if(o.type==="wall"){
+       o.gapScale=l.gapScale*(1-.045*act);
+       if(!o.sweep&&pattern==="wall"){
+        const pos=l.rule.layout==="edges"?.12:l.rule.layout==="mirror"?.24:.18;
+        o.gapPosition=side<0?pos:1-pos;
+       }
+      }
+      if(o.type==="special"){o.side=side;o.gapScale=l.gapScale*(1-.035*act);}
+      if(o.type==="spinner"){o.vx=Math.sign(o.vx)*SPINNER_SPEED*l.motion;}
+      if(o.type==="twister"||o.type==="mine")o.rotationSpeed*=l.motion;
+      if(o.type==="zigzag"||o.sweep)o.campaignMotion=l.motion;
+      if(["triangle","twister"].includes(o.type)&&!o.groupDodge&&pattern!=="mixed"){
+       const range=l.rule.layout==="edges"?.20:l.rule.layout==="mirror"?.30:.38;
+       o.xRatio=corridorX(.5+side*range);o.size*=1+Math.min(.10,levelRun.index*.0014);
+      }
     }
     if(levelRun.next===l.route.length)levelRun.finishY=Math.min(...obstacles.slice(before).map(o=>o.y))-compoundSpacing();
     spawnedWaves=levelRun.next;
@@ -2710,10 +2755,10 @@ function advanceObstacle(o, speed, dt) {
   } else if (o.type === "twister"||o.type==="mine") {
     o.rotation = ((o.rotation || 0) + o.rotationSpeed * dt) % (2 * Math.PI);
   } else if(o.type==="wall"&&o.sweep){
-    o.phase=(o.phase+dt*1.55)%(Math.PI*2);
+    o.phase=(o.phase+dt*1.55*(o.campaignMotion||1))%(Math.PI*2);
     o.gapPosition=.5+.29*Math.sin(o.phase);
   } else if(o.type==="zigzag"){
-    o.phase=(o.phase+dt*2.15)%(Math.PI*2);
+    o.phase=(o.phase+dt*2.15*(o.campaignMotion||1))%(Math.PI*2);
     o.xRatio=corridorX(.5+.43*Math.sin(o.phase));
     o.rotation=.25*Math.cos(o.phase);
   }
@@ -2921,7 +2966,7 @@ function updateStep(dt) {
     // Extra-wide desktop windows need more transfer time; iPhone cadence
     // remains unchanged. Spacing uses the actual available wall-centre travel.
     const wideScreenTransfer = (W*(PLAY_RIGHT-PLAY_LEFT)-wallGapWidth()) / MAX_MOVE_SPEED + .20;
-    spawnTimer = extraSpacing===null?.035:Math.max(difficultyProfile().interval,wideScreenTransfer) + (levelRun ? .12 : .06+Math.random()*.16) + extraSpacing / speed;
+    spawnTimer = extraSpacing===null?.035:Math.max(difficultyProfile().interval*(levelRun?campaignInterval(levels[levelRun.index],levelRun.next-1):1),wideScreenTransfer) + (levelRun ? .06 : .06+Math.random()*.16) + extraSpacing / speed;
   }
 
   sparkTimer -= dt;
@@ -3013,7 +3058,39 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
 // The original black background stays fixed at every score and distance.
 function backgroundPaint(){return "#03060c";}
 
+
+function drawCampaignBackdrop(){
+ const l=levels[levelRun.index],[name,bg,accent,style]=campaignWorlds[l.world];
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.strokeStyle=accent;ctx.fillStyle=accent;ctx.globalAlpha=.105;ctx.lineWidth=1.1;
+ const offset=settings.reducedMotion?0:(elapsed*9+l.stage*32)%116;
+ for(let n=-1;n<Math.ceil(H/116)+1;n++){
+  const y=n*116+offset,shift=(l.stage%2?1:-1)*W*.08;
+  ctx.beginPath();
+  switch(style){
+   case "rails":ctx.moveTo(W*.10,y);ctx.lineTo(W*.10+shift,y+58);ctx.lineTo(W*.10,y+116);ctx.moveTo(W*.90,y);ctx.lineTo(W*.90-shift,y+58);ctx.lineTo(W*.90,y+116);break;
+   case "rings":ctx.ellipse(W/2,y,W*.37,23+l.stage*3,0,0,Math.PI*2);break;
+   case "crystals":ctx.moveTo(W*.14,y-18);ctx.lineTo(W*.32,y+15);ctx.lineTo(W*.12,y+40);ctx.moveTo(W*.86,y-18);ctx.lineTo(W*.68,y+15);ctx.lineTo(W*.88,y+40);break;
+   case "orbit":ctx.ellipse(W/2,y,W*.40,20,l.stage*.09,0,Math.PI*2);break;
+   case "sun":ctx.arc(W/2,y,36+l.stage*5,0,Math.PI*2);ctx.moveTo(W*.13,y);ctx.lineTo(W*.24,y);ctx.moveTo(W*.76,y);ctx.lineTo(W*.87,y);break;
+   case "ghost":ctx.moveTo(W*.07,y);ctx.bezierCurveTo(W*.36,y+15,W*.05,y+55,W*.23,y+91);ctx.moveTo(W*.93,y);ctx.bezierCurveTo(W*.64,y+15,W*.95,y+55,W*.77,y+91);break;
+   case "hex":for(const x of [W*.18,W*.82]){for(let k=0;k<6;k++){const a=k*Math.PI/3,lx=x+22*Math.cos(a),ly=y+22*Math.sin(a);k?ctx.lineTo(lx,ly):ctx.moveTo(lx,ly)}ctx.closePath()}break;
+   case "cross":ctx.moveTo(W*.07,y-22);ctx.lineTo(W*.26,y+22);ctx.moveTo(W*.07,y+22);ctx.lineTo(W*.26,y-22);ctx.moveTo(W*.74,y-22);ctx.lineTo(W*.93,y+22);ctx.moveTo(W*.74,y+22);ctx.lineTo(W*.93,y-22);break;
+   case "wave":ctx.moveTo(0,y);ctx.quadraticCurveTo(W*.25,y-36,W*.5,y);ctx.quadraticCurveTo(W*.75,y+36,W,y);break;
+   case "lattice":for(let k=1;k<5;k++){ctx.moveTo(W*k/5,y);ctx.lineTo(W*(k-1)/5,y+116);ctx.moveTo(W*k/5,y);ctx.lineTo(W*(k+1)/5,y+116)}break;
+   case "bars":ctx.rect(W*.04,y,25+l.stage*4,52);ctx.rect(W*.88,y,25+l.stage*4,52);break;
+   case "nebula":ctx.ellipse(W*.20,y,40,18,.7,0,Math.PI*2);ctx.ellipse(W*.80,y+42,40,18,-.7,0,Math.PI*2);break;
+   case "void":ctx.arc(W/2,y,40+l.stage*4,0,Math.PI*2);ctx.arc(W/2,y,55+l.stage*4,0,Math.PI*2);break;
+   case "crown":ctx.moveTo(W*.08,y+30);ctx.lineTo(W*.12,y);ctx.lineTo(W*.17,y+20);ctx.lineTo(W*.24,y-5);ctx.moveTo(W*.92,y+30);ctx.lineTo(W*.88,y);ctx.lineTo(W*.83,y+20);ctx.lineTo(W*.76,y-5);break;
+   case "apex":ctx.moveTo(W*.05,y+35);ctx.lineTo(W*.5,y-35);ctx.lineTo(W*.95,y+35);break;
+  }
+  ctx.stroke();
+ }
+ ctx.restore();
+}
+
 function drawBackground() {
+ if(levelRun){drawCampaignBackdrop();return;}
   ctx.fillStyle = backgroundPaint();
   ctx.fillRect(0, 0, W, H);
 
@@ -3360,6 +3437,7 @@ function drawHUD() {
     ctx.strokeText("BEST SCORE",W-22,57);ctx.fillText("BEST SCORE",W-22,57);
   }else{
     ctx.fillText("LEVEL "+(levelRun.index+1), W - 22, 42);
+    ctx.textAlign="left";ctx.fillStyle="#b6cbd8";ctx.fillText(levels[levelRun.index].name,18,114,W*.70);ctx.textAlign="right";
     const n=levels[levelRun.index].route.length;
     ctx.fillText(levelRun.cleared+"/"+n+" WAVES",W-22,59);
     ctx.fillStyle="#213747";ctx.fillRect(W*.20,98,W*.60,4);
