@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7ugY3uRYWHfOucKZr3anZ843HuIDYqREYlUAXxakJH0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-G/ogXcHOA7Yf/0tf11ugaNGxHm2r7lkcN4BjOW5IcCU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
 <meta name="theme-color" content="#03060c">
@@ -2140,7 +2140,11 @@ function movementKey(key) {
 }
 
 window.addEventListener("keydown", e => {
-  if(e.key==="Escape"||e.key?.toLowerCase()==="p"){if(state==="paused")resumeGame();else if(state==="playing")pauseGame();return;}
+  if(e.key==="Escape"||e.key?.toLowerCase()==="p"){
+    // A held key emits repeated keydown events; only a fresh press toggles pause.
+    if(e.repeat)return;
+    if(state==="paused")resumeGame();else if(state==="playing")pauseGame();return;
+  }
   if (e.key === " " && state !== "playing" && (!page||page==="result") && e.target?.tagName !== "BUTTON") {
     e.preventDefault();
     if (!e.repeat) {if(page==="result")retryRun();else startGame();}
