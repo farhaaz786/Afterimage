@@ -341,3 +341,13 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [ ] Enable main branch protection/required green checks after verifying the hosted workflow; founder approval before merge.
 - [ ] Founder physical iPhone playtesting: normal controls, saving/reloading, airplane mode, app backgrounding, extended play, performance/battery and sharing.
 - [ ] Future trusted purchase, advertised reward and leaderboard verification; device-clock daily rewards remain offline-only.
+
+## Security follow-up — separate candidate, founder review pending
+- [x] Baseline history scan: 135 commits across 68 listed branches, 218 unique text blobs and 135 commit messages; no common credential patterns detected. Three binary images excluded; unavailable tag enumeration and unreachable/deleted objects not certified.
+- [x] Add redacted, full-reachable-history credential checks to CI; scanner fails even when a detected credential was removed from HEAD but remains in history. Pin GitHub Actions to verified v4 commit SHAs, read-only token, no persisted checkout credential. Root npm dependency check audits future locked npm dependencies; current web build has none.
+- [x] Hash the inline game script in a restrictive web Content Security Policy; script hash and asset cache version checks prevent stale policies. Existing inline styles remain permitted. Meta CSP cannot enforce frame-ancestors; native wrapper and future SDK policy require separate review.
+- [x] Checksummed local save snapshots detect accidental malformed or structurally altered data; valid backups restored, both unrecoverable snapshots preserved, old saves migrated. Checksum is not a cryptographic anti-cheat or protection against device loss.
+- [x] Exclusive Web Locks save session when supported, with stale-session detection retained otherwise. Competing tabs cannot claim the same local reward in the tested cooperating sessions; older browsers still lack atomic cross-tab transactions.
+- [x] Local Node regression and fault-injection checks; real browser smoke test wired into hosted CI. Local Chromium executable unavailable, so hosted browser result and physical iPhone tests pending.
+- [ ] Enforce required passing checks on main through GitHub repository settings (connected integration lacks administration access).
+- [ ] Founder approval before release. No gameplay balance changes.

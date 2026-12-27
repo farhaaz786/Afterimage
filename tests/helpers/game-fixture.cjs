@@ -4,7 +4,7 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");
 
-function boot(saved = {}) {
+function boot(saved = {}, options = {}) {
   const file = process.env.AFTERIMAGE_TEST_HTML || path.join(__dirname, "../../index.html");
   const html = fs.readFileSync(file, "utf8");
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -29,11 +29,11 @@ function boot(saved = {}) {
     get: (obj, prop) => obj[prop] ?? (() => {}),
     set: (obj, prop, val) => (obj[prop] = val, true)
   });
-  const storage = { ...saved };
+  const storage = options.storage ?? { ...saved };
   let blockedWrites=false;
   const listeners = new Map();
   const captures = new Set();
-  const win = { innerWidth: 390, innerHeight: 844, devicePixelRatio: 3 };
+  const win = { innerWidth: 390, innerHeight: 844, devicePixelRatio: 3, navigator: options.navigator };
   function makeElement(id) {
     const el = {
       textContent: "", innerHTML: "", disabled: false,

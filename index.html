@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7ugY3uRYWHfOucKZr3anZ843HuIDYqREYlUAXxakJH0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
 <meta name="theme-color" content="#03060c">
@@ -1128,26 +1129,49 @@ function restoreChallenges(p,v){
 }
 const walletKey="afterimage.progress.v1";
 const walletBackupKey=walletKey+".backup.v1";
-let savedOK=true,backupOK=true,saveConflict=false,saveRecovered=false,lastProfileRaw=null,lastBackupAt=-Infinity,profileDirty=false,profileBatchDepth=0;
+let savedOK=true,backupOK=true,saveConflict=false,saveRecovered=false,saveCorrupt=false,lastProfileRaw=null,lastBackupAt=-Infinity,profileDirty=false,profileBatchDepth=0;
+// Web Locks serialize cooperating sessions when available; the stale-write guard
+// remains the fallback on older browsers. Neither mechanism authenticates coins.
+const walletLocks=typeof window.navigator?.locks?.request==="function"?window.navigator.locks:null;
+let walletLockState=walletLocks?"pending":"fallback",walletLockGeneration=0,releaseWalletLock=null;
+const walletLockName="nova-streak:progress:v1";
+const walletSessionReady=()=>walletLockState==="held"||walletLockState==="fallback";
+// Non-cryptographic checksum detects accidental corruption, not deliberate edits.
+function profileChecksum(text){
+ let hash=2166136261;for(let i=0;i<text.length;i++){hash^=text.charCodeAt(i);hash=Math.imul(hash,16777619);}
+ return (hash>>>0).toString(16).padStart(8,"0");
+}
+function encodeProfile(p){
+ const data={...p,saveFormat:2};return JSON.stringify({...data,saveChecksum:profileChecksum(JSON.stringify(data))});
+}
 function parseProfileRaw(raw){
  if(typeof raw!=="string")return null;
- try{const value=JSON.parse(raw);return value&&typeof value==="object"&&!Array.isArray(value)?value:null;}catch{return null;}
+ try{
+  const value=JSON.parse(raw);
+  if(!value||typeof value!=="object"||Array.isArray(value))return null;
+  if(Object.hasOwn(value,"saveFormat")||Object.hasOwn(value,"saveChecksum")){
+   const {saveChecksum,...data}=value;
+   if(data.saveFormat!==2||typeof saveChecksum!=="string"||saveChecksum!==profileChecksum(JSON.stringify(data)))return null;
+  }else if(!["coins","total","owned","skin","ownedTrails","trail","clearedLevels","levelBest","stock","claimed","xp","stats","normal","daily","login","longest","chain","jets","high","starter100Claimed","upgrades"].some(k=>Object.hasOwn(value,k)))return null;
+  return value;
+ }catch{return null;}
 }
 function readProfileSource(){
  try{lastProfileRaw=localStorage.getItem(walletKey)??null;}catch{savedOK=false;}
  const primary=parseProfileRaw(lastProfileRaw);
- let fallback=null;
- try{fallback=parseProfileRaw(localStorage.getItem(walletBackupKey));}catch{backupOK=false;}
+ let fallback=null,backupRaw=null;
+ try{backupRaw=localStorage.getItem(walletBackupKey)??null;fallback=parseProfileRaw(backupRaw);if(backupRaw!==null&&!fallback)backupOK=false;}catch{backupOK=false;}
  // Existing partial legacy profiles are still migrated. If a complete backup
  // exists, reject a torn/empty primary rather than erasing purchases.
  const complete=v=>v&&Number.isSafeInteger(v.coins)&&v.coins>=0&&Number.isSafeInteger(v.total)&&v.total>=0&&Array.isArray(v.owned)&&Array.isArray(v.ownedTrails)&&v.stock&&typeof v.stock==="object"&&Number.isSafeInteger(v.clearedLevels)&&Array.isArray(v.levelBest);
- if(primary&&(!complete(fallback)||complete(primary)))return primary;
+ if(fallback&&!complete(fallback)){fallback=null;backupOK=false;}
+ if(primary&&(!fallback||complete(primary)))return primary;
  if(fallback){saveRecovered=true;return fallback;}
- if(lastProfileRaw!==null)savedOK=false;
+ if(lastProfileRaw!==null||backupRaw!==null){saveCorrupt=true;savedOK=false;}
  return null;
 }
 function profileWriteAllowed(){
- if(saveConflict)return false;
+ if(saveConflict||saveCorrupt||!walletSessionReady()){renderSaveAlert();return false;}
  try{
   const current=localStorage.getItem(walletKey)??null;
   if(current!==lastProfileRaw){saveConflict=true;savedOK=false;renderSaveAlert();return false;}
@@ -1157,13 +1181,13 @@ function profileWriteAllowed(){
 function renderSaveAlert(){
  const box=document.getElementById("saveAlert"),text=document.getElementById("saveAlertText"),retry=document.getElementById("saveRetry");
  if(!box||!text||!retry)return;
- const message=saveConflict?"Progress changed in another tab. Close this tab and reopen the latest game.":!savedOK?"Progress could not be saved. Retry before continuing; closing may lose unsaved progress.":!backupOK?"Progress saved, but the backup is unavailable.":"";
+ const message=saveCorrupt?"Saved progress is damaged and no valid backup was found. Your original save has not been overwritten.":saveConflict?"Progress is open or changed in another tab. Close other game tabs and reopen this game.":!walletSessionReady()?"Checking your local save session…":!savedOK?"Progress could not be saved. Retry before continuing; closing may lose unsaved progress.":!backupOK?"Progress saved, but the backup is unavailable.":"";
  if(text.textContent!==message)text.textContent=message;
- box.classList.toggle("hidden",!message);retry.classList.toggle("hidden",saveConflict);
+ box.classList.toggle("hidden",!message);retry.classList.toggle("hidden",saveConflict||saveCorrupt||!walletSessionReady());
 }
-function haltOnSaveFailure(){renderSaveAlert();if((saveConflict||!savedOK)&&state==="playing")pauseGame();}
+function haltOnSaveFailure(){renderSaveAlert();if((saveConflict||saveCorrupt||!walletSessionReady()||!savedOK)&&state==="playing")pauseGame();}
 function saveStatusMarkup(){
- return saveConflict?'<p role="status">Progress changed in another tab. Close this tab and reopen the latest game to protect your save.</p>':!savedOK?'<p role="status">Storage unavailable. Progress may be temporary.</p>':!backupOK?'<p role="status">Progress saved, but the backup could not be written.</p>':saveRecovered?'<p role="status">Your local backup was recovered.</p>':"";
+ return saveCorrupt?'<p role="status">Saved progress is damaged. Original data has been preserved.</p>':saveConflict?'<p role="status">Progress open or changed in another tab. Close other tabs and reopen the game.</p>':!savedOK?'<p role="status">Storage unavailable. Progress may be temporary.</p>':!backupOK?'<p role="status">Progress saved, but the backup could not be written.</p>':saveRecovered?'<p role="status">Your local backup was recovered.</p>':"";
 }
 function readProfile(){
  const p={coins:0,total:0,longest:0,chain:0,jets:0,high:0,starter100Claimed:false,owned:[0],skin:0,ownedTrails:[0,1],trail:1,claimed:[],stock:{boost:0,magnet:0,shield:0,rush:0,doubleCoins:0,doubleScore:0},clearedLevels:0,levelBest:Array(levels.length).fill(0)};
@@ -1188,7 +1212,7 @@ function readProfile(){
 const profile=readProfile();
 function persistProfile(forceBackup=false){
  if(!profileWriteAllowed())return false;
- const raw=JSON.stringify(profile);
+ const raw=encodeProfile(profile);
  try{
   if(raw!==lastProfileRaw){localStorage.setItem(walletKey,raw);lastProfileRaw=raw;}
   savedOK=true;profileDirty=false;
@@ -1230,15 +1254,45 @@ function commitProfileTransaction(mutate){
  for(const i of unlocked)queueUnlock("skin",i,"ACHIEVEMENT UNLOCKED");
  return true;
 }
-if(saveRecovered)persistProfile(true);
+function acquireWalletSession(){
+ if(!walletLocks)return;
+ const generation=++walletLockGeneration;walletLockState="pending";renderSaveAlert();
+ const fallback=()=>{
+  if(generation!==walletLockGeneration)return;
+  walletLockState="fallback";
+  if(!profileWriteAllowed())haltOnSaveFailure();else if(saveRecovered)persistProfile(true);
+  renderSaveAlert();
+ };
+ try{
+  Promise.resolve(walletLocks.request(walletLockName,{mode:"exclusive",ifAvailable:true},lock=>{
+   if(generation!==walletLockGeneration)return;
+   if(!lock){walletLockState="blocked";saveConflict=true;savedOK=false;haltOnSaveFailure();return;}
+   walletLockState="held";
+   if(!profileWriteAllowed())haltOnSaveFailure();else if(saveRecovered)persistProfile(true);
+   renderSaveAlert();
+   return new Promise(resolve=>{releaseWalletLock=resolve;});
+  })).catch(fallback);
+ }catch{fallback();}
+}
+function releaseWalletSession(){
+ if(!walletLocks)return;
+ walletLockGeneration++;const release=releaseWalletLock;releaseWalletLock=null;walletLockState="pending";
+ if(release)release();
+}
+if(saveRecovered&&walletSessionReady())persistProfile(true);
 renderSaveAlert();
 document.getElementById("saveRetry")?.addEventListener("click",()=>{
- if(!saveConflict&&persistProfile(true)){if(state==="paused"&&page==="pause")showPausePanel();}
+ if(!saveConflict&&!saveCorrupt&&walletSessionReady()&&persistProfile(true)){if(state==="paused"&&page==="pause")showPausePanel();}
 });
 window.addEventListener?.("storage",e=>{
  if((e.key===walletKey||e.key===null)&&!profileWriteAllowed())haltOnSaveFailure();
 });
-window.addEventListener?.("pagehide",()=>{if((profileDirty||lastProfileRaw!==null)&&!persistProfile(true))haltOnSaveFailure();});
+window.addEventListener?.("pagehide",()=>{
+ if(walletSessionReady()&&(profileDirty||lastProfileRaw!==null)&&!persistProfile(true))haltOnSaveFailure();
+ if(state==="playing")pauseGame();
+ releaseWalletSession();
+});
+window.addEventListener?.("pageshow",e=>{if(e.persisted&&walletLocks&&!saveConflict&&!saveCorrupt)acquireWalletSession();});
 document.addEventListener?.("visibilitychange",()=>{if(document.hidden&&(profileDirty||lastProfileRaw!==null)&&!persistProfile(true))haltOnSaveFailure();});
 function equip(i,quotedDay=currentChallengeDay()){
  if(!ensureProfileReady())return false;
@@ -1344,7 +1398,7 @@ function syncDaily(now=Date.now()){
  const day=currentChallengeDay(now);
  // Refuse backwards date rotation: turning the clock back cannot re-open
  // previous daily rewards. Production purchases will need server time.
- if(saveConflict||day<=profile.daily.day)return false;
+ if(saveConflict||saveCorrupt||!walletSessionReady()||day<=profile.daily.day)return false;
  profile.daily=freshDaily(day);saveProfile();return true;
 }
 function normalProgress(i){
@@ -2665,13 +2719,13 @@ function gameOver(collision=false) {
 function update(dt) {
   if(dt<=0)return;
   if(state==="celebrating"){
-    if(saveConflict||!savedOK)return;
+    if(saveConflict||saveCorrupt||!walletSessionReady()||!savedOK)return;
     celebration.time=Math.min(FINISH_ANIMATION_SECONDS,celebration.time+dt);
     if(celebration.time>=FINISH_ANIMATION_SECONDS)showLevelResult();
     return;
   }
   if (state !== "playing") return;
-  if(saveConflict||!savedOK){haltOnSaveFailure();return;}
+  if(saveConflict||saveCorrupt||!walletSessionReady()||!savedOK){haltOnSaveFailure();return;}
   // Small simulation steps prevent fast movement from skipping narrow hazards.
   const steps = Math.max(1, Math.ceil(dt * 120));
   profileBatchDepth++;
@@ -3239,6 +3293,7 @@ function loop(timestamp) {
 }
 
 requestAnimationFrame(loop);
+acquireWalletSession();
 // Web playtest: cache packaged assets after the first successful online visit.
 // Native iOS will bundle the same files; no service worker is required there.
 if(window.location?.protocol==="https:"&&window.navigator?.serviceWorker){

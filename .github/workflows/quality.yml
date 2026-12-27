@@ -1,7 +1,7 @@
 name: Nova Streak quality
 on:
   push:
-    branches: [main, 'dev/**']
+    branches: ["**"]
   pull_request:
     branches: [main]
 permissions:
@@ -11,11 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+      - run: node scripts/secret-scan.cjs
+      - run: node scripts/dependency-audit.cjs
+      - run: node scripts/content-security.cjs
       - run: node scripts/cache-version.cjs
+      - run: node scripts/browser-security-smoke.cjs --required
       - run: node --test tests/*.test.cjs
       - run: |
           for test in tests/*.cjs; do
