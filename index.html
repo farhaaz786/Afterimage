@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jVSgv5VhHQYJFgnPht66smiC6KMCiNnGLgsdmW+7GwM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-L6QGpKXHFW8b0Pthnj8j1wYTCMOKn0Jrm+pmPC9mPtc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
 <meta name="theme-color" content="#03060c">
@@ -780,7 +780,10 @@ function awardPass(o) {
   lastSide=protectedPass?0:side;
   bestWeave=Math.max(bestWeave,weave);
   const perfect=weave===5&&previous<5;
-  const bonus=(25*Math.max(1,weave)+(perfect?WEAVE_SCORE_BONUS:0))*scoreFactor();
+  const rawBonus=25*Math.max(1,weave)+(perfect?WEAVE_SCORE_BONUS:0),bonus=rawBonus*scoreFactor();
+  if(levelRun&&!protectedPass&&o.masteryId!==undefined&&!levelRun.skillAwarded.has(o.masteryId)){
+   levelRun.skillAwarded.add(o.masteryId);levelRun.skillPoints+=rawBonus;
+  }
   const extraCoins=perfect?rewardPerfectWeave():0;
   score+=bonus;addStat("nearMisses");grantXP(4);challengeEvent("near",1,false);saveProfile();
   const x=perfect?W/2:Math.max(82,Math.min(W-82,playerX()));
@@ -1176,11 +1179,11 @@ const campaignRules=[
  {name:"Finale",rhythm:[.92,.82,1.08],layout:"alternate",gap:.91,motion:1.18}
 ];
 const chapters=[
- {name:"The Awakening",mechanic:"Precision dodging",boss:"The Sentinel",color:"#72dfff",rewardKind:"skin",rewardId:85,attacks:["PSR","VPB","SPV"]},
- {name:"Gravity Shift",mechanic:"Alternating gravity fields",boss:"The Singularity",color:"#b7a0ef",rewardKind:"trail",rewardId:54,attacks:["OUG","OPH","UOG"]},
- {name:"The Lockdown",mechanic:"Consecutive closing gates and lasers",boss:"The Executioner",color:"#ff9f93",rewardKind:"skin",rewardId:86,attacks:["AHG","HVA","GAH"]},
- {name:"The Pursuit",mechanic:"Tracking projectiles lock before impact",boss:"The Hunter",color:"#ffc17c",rewardKind:"trail",rewardId:55,attacks:["TKV","TJT","KVT"]},
- {name:"Final Ascension",mechanic:"Gravity, gates and tracking combined",boss:"The Overlord",color:"#f6d78b",rewardKind:"skin",rewardId:87,attacks:["OHT","VAK","XUHT"]}
+ {name:"The Awakening",mechanic:"Precision dodging",boss:"The Sentinel",color:"#72dfff",rewardKind:"skin",rewardId:85,attacks:["PGWVS","XPRHZ","BVGXP"]},
+ {name:"Gravity Shift",mechanic:"Alternating gravity fields",boss:"The Singularity",color:"#b7a0ef",rewardKind:"trail",rewardId:54,attacks:["OGUHX","WOHGP","UGOXH"]},
+ {name:"The Lockdown",mechanic:"Consecutive closing gates and lasers",boss:"The Executioner",color:"#ff9f93",rewardKind:"skin",rewardId:86,attacks:["HAHXG","GHAHX","XAHGH"]},
+ {name:"The Pursuit",mechanic:"Tracking projectiles lock before impact",boss:"The Hunter",color:"#ffc17c",rewardKind:"trail",rewardId:55,attacks:["TKTGX","TVTHT","JTKXT"]},
+ {name:"Final Ascension",mechanic:"Gravity, gates and tracking combined",boss:"The Overlord",color:"#f6d78b",rewardKind:"skin",rewardId:87,attacks:["OHXTV","AGHTK","XUHTVX"]}
 ];
 const chapterReward=(kind,id)=>chapters.find((c)=>c.rewardKind===kind&&c.rewardId===id);
 function chapterRewardHint(kind,id){const i=chapters.indexOf(chapterReward(kind,id));return i<0?"": "Defeat "+chapters[i].boss+" · Level "+(i+1)*15;}
@@ -1196,16 +1199,29 @@ function restoreCampaign(p,v){
  }
  if(!p.owned.includes(p.skin))p.skin=0;if(!p.ownedTrails.includes(p.trail))p.trail=1;
 }
+// Minimum unboosted score, measured by bonus-free full traversal at 390×844.
+// Campaign base score is fixed to this table so screen size, delays and powers cannot inflate mastery.
+const CAMPAIGN_BASE_SCORES=[269,285,268,285,262,268,265,259,270,274,291,301,274,287,545,336,307,315,312,341,302,325,310,296,351,321,317,306,296,529,349,370,352,362,377,350,355,344,365,382,355,400,356,358,568,424,376,429,390,428,413,487,439,410,431,405,391,392,390,581,468,455,423,484,462,431,469,468,439,436,430,467,410,432,663];
 const levels=campaign.map(([name,reward,route,world,stage],i)=>{
  const rule=campaignRules[stage],chapter=Math.floor(i/15),boss=(i+1)%15===0,acts=route.split("|").map(a=>[...a].map(c=>routeCodes[c]));
  // Chapter-specific encounters augment, rather than replace, the authored routes.
- if(chapter===2||chapter===4)for(let j=0;j<3;j++)acts[j].splice(Math.floor(acts[j].length/2),j%2?"laserSweep":"closingGate");
- if(chapter>=3)for(let j=0;j<3;j++)acts[j].unshift("triangle");
+ for(let j=0;j<3;j++){
+  // Mandatory crossings interrupt each act, including the first level.
+  const a=acts[j],section=[];
+  for(let k=0;k<a.length;k++){
+   section.push(a[k]);
+   if(k%3===1) section.push(chapter===2||chapter===4?"closingGate":(j+k+i)%3===0?"trigate":"wall");
+   if(chapter>=3&&k%3===0)section.push("triangle");
+  }
+  acts[j]=section;
+  if(chapter===2||chapter===4)acts[j].splice(Math.floor(section.length/2),0,"closingGate","laserSweep","closingGate");
+ }
+
  const bossStart=acts.flat().length;
  if(boss)acts[2].push(...chapters[chapter].attacks.flatMap(a=>[...a].map(c=>routeCodes[c])));
- return {name,reward,world,stage,rule,acts,route:acts.flat(),chapter,boss,bossStart,coinGoal:4+chapter*2+(stage===4?2:0),
-  speed:326+i*1.75,interval:.82-i*.0042,
-  gapScale:Math.max(.74,1-i*.0032)*rule.gap,motion:rule.motion+i*.0017};
+ return {name,reward,world,stage,rule,acts,route:acts.flat(),chapter,boss,bossStart,coinGoal:Math.max(36,Math.ceil((acts.flat().length-1)*[3.6,3.6,3.4,3.0,3.25][chapter])),baseline:CAMPAIGN_BASE_SCORES[i], 
+  speed:346+i*1.53,interval:.72-i*.0028,
+  gapScale:Math.max(.72,1-i*.0032)*rule.gap,motion:rule.motion+i*.0025};
 });
 function campaignAct(l,wave){return wave<l.acts[0].length?0:wave<l.acts[0].length+l.acts[1].length?1:2;}
 function campaignInterval(l,wave){return l.rule.rhythm[wave%l.rule.rhythm.length];}
@@ -1495,6 +1511,7 @@ const atFinish=()=>!!levelRun&&levelRun.cleared===levels[levelRun.index].route.l
 // Random pickups cannot stack Rush and Magnet; stored magnets are a paid-coin perk.
 function canActivate(kind,source="pickup"){
  if(state!=="playing"||!Object.hasOwn(powerCatalog,kind)||atFinish()||(levelRun&&kind==="boost"))return false;
+ if(levelRun&&levelRun.bossIntro!==null&&["shield","rush"].includes(kind))return false;
  if(kind==="doubleCoins")return doubleCoins<=0;
  if(kind==="doubleScore")return doubleScore<=0;
  if(jet)return false;
@@ -1655,7 +1672,7 @@ function rewindUnfinishedWaves(){
  obstacles=[];sparks=[];loot=[];popups=[];particles=[];
 }
 function bankCoin(d,save=true){
- const amount=doubleCoins>0?2:1;if(levelRun)levelRun.physicalCoins++;runCoins+=amount;profile.total+=amount;profile.coins+=amount;grantXP(amount);challengeEvent("coins",amount,false);if(save)saveProfile();
+ const amount=doubleCoins>0?2:1;if(levelRun&&coinRush<=0)levelRun.physicalCoins++;runCoins+=amount;profile.total+=amount;profile.coins+=amount;grantXP(amount);challengeEvent("coins",amount,false);if(save)saveProfile();
  addParticles(d.x*W,d.y,"#ffda52",4);launchCoinVisual(d,amount);if(save)renderRunWallet();playCue("coin");
 }
 function tickMagnet(dt){
@@ -1766,7 +1783,7 @@ function tickJet(dt){
 function tickCoinRush(dt,speed){
  const step=Math.min(dt,coinRush);
  const flowSpeed=Math.min(330,speed);
- metres+=speed*step/20;elapsed+=step;score+=step*10*scoreFactor();
+ metres+=speed*step/20;elapsed+=step;if(!levelRun)score+=step*10*scoreFactor();
  // Spawn by travelled pixels, so spacing remains constant at any game speed.
  advanceCoinFlow(step,flowSpeed);
  rushRowY+=flowSpeed*step;
@@ -1787,8 +1804,8 @@ function tickLoot(dt,speed){
  metres+=speed*dt/20;
  tickMagnet(dt);burst=Math.max(0,burst-dt);
  nextTrail-=dt;nextSingle-=dt;rareAt-=dt;
- if(nextTrail<=0)addTrail();
- if(nextSingle<=0)addSingleCoin();
+ if(!levelRun&&nextTrail<=0)addTrail();
+ if(!levelRun&&nextSingle<=0)addSingleCoin();
  if(rareAt<=0){
   const kind=rarePowerKind(Math.random());
   const candidates=Array.from({length:5},()=>.28+.44*Math.random());
@@ -2162,11 +2179,11 @@ function showPanel(tab){
    content+='<div class="powerCard" style="--ink:'+item.color+'"><div class="symbol">'+item.symbol+'</div><div><h3>'+item.name+'</h3><p>'+upgradedDescription(kind)+'</p><div class="stock">'+stock+' / '+MAX_STOCK+' stored</div></div><button data-go="power-'+kind+'" '+(full||poor?'disabled':'')+'>'+(full?'Inventory full':poor?'Need '+numberLabel(item.price-profile.coins)+' more coins':'Buy · '+item.price+' coins')+'</button>'+upgradeMarkup(kind)+'</div>';
   }
  }else if(tab==="levels"){
-  content+='<p class="mini">'+profile.clearedLevels+' / '+levels.length+' completed · '+campaignStarTotal()+' / 225 stars. ★ Clear · ★★ no stored powers · ★★★ also collect the coin goal.</p><div class="levelList">';
+  content+='<p class="mini">'+profile.clearedLevels+' / '+levels.length+' completed · '+campaignStarTotal()+' / 225 stars. ★ Clear · ★★ coin goal · ★★★ coin goal and 400 skill points above the stage minimum.</p><div class="levelList">';
   content+=levels.map((l,i)=>{
    const done=i<profile.clearedLevels,open=levelUnlocked(i);
    const c=chapters[l.chapter],header=i%15===0?'<div class="chapterHeader" style="--chapter:'+c.color+'"><strong>Chapter '+(l.chapter+1)+' · '+c.name+'</strong><small>'+c.mechanic+'</small><small>Boss: '+c.boss+' · Reward: '+(c.rewardKind==="skin"?catalog:trailCatalog)[c.rewardId][0]+'</small></div>':'';
-   return header+'<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+(l.boss?'BOSS · '+c.boss:l.name)+'</strong><small>'+starMarkup(profile.levelStars[i])+' · '+l.coinGoal+' coins · '+campaignWorlds[l.world][0]+' · '+l.rule.name+' · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
+   return header+'<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+(l.boss?'BOSS · '+c.boss:l.name)+'</strong><small>'+starMarkup(profile.levelStars[i])+' · '+l.coinGoal+' coins · '+(l.baseline+400)+' score · '+campaignWorlds[l.world][0]+' · '+l.rule.name+' · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
   }).join("")+'</div><p class="mini">Hyperdrive is unavailable in levels: clear every wave yourself and cross the finish line.</p>';
  }else if(tab==="profile"){
   content+=profileTabs(tab)+(profile.bossCleared[4]?'<p class="campaignTitle">CELESTIAL SOVEREIGN</p>':'')+statsMarkup();
@@ -2254,7 +2271,7 @@ document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)refreshC
 function resetGame(levelIndex=null) {
   if(!ensureProfileReady()||(levelIndex!==null&&!levelUnlocked(levelIndex)))return false;
   flushPersonalBest();
-  levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0,finishY:null,finishCrossed:false,physicalCoins:0,usedStock:false,bossIntro:null,bossReward:"",stars:0};
+  levelRun=levelIndex===null?null:{index:levelIndex,next:0,cleared:0,finishY:null,finishCrossed:false,physicalCoins:0,usedStock:false,bossIntro:null,bossReward:"",stars:0,crossingSide:levelIndex%2?-1:1,lootIssued:new Set(),skillPoints:0,skillAwarded:new Set(),baseEarned:0};
   celebration=null;deathFx=null;pulseRings=[];powerFlashes=[];clearCoinFeedback();powerVisualTime=0;rewardPending=null;rewardOrigin=null;finishRewardVisual();hideNotice();musicOffset=0;overlay.classList.remove("impactReveal");
   levelRng=null;
   resetLoot();page="";runStartXP=profile.xp;runStartRank=playerRank(profile.xp).level;runFinalised=false;runUnlocks=[];runStreaks=0;runStarterReward=0;
@@ -2382,7 +2399,14 @@ function campaignGravity(){
  if(!levelRun)return 0;
  const l=levels[levelRun.index];if(l.chapter!==1&&l.chapter!==4)return 0;
  // Smooth, bounded physical drift; the player always retains full control.
- return Math.sin(elapsed*Math.PI/4)*Math.min(13,7+l.chapter*1.5);
+ const strength=Math.min(W*.21, l.chapter===4?82:62+(levelRun.index%15)*1.2);
+ return Math.sin(elapsed*Math.PI/2.4)*strength;
+}
+function gravityOffsetAt(target){
+ return campaignGravity()*Math.min(1,Math.max(0,Math.min(target-PLAY_LEFT,PLAY_RIGHT-target)*W/(Math.min(W*.28,112))));
+}
+function gravityAdjustedTarget(target){
+ return clampPlayerX(target+gravityOffsetAt(target)/Math.max(W,1));
 }
 function updatePlayerMovement(dt) {
   if (activePointerId === null) {
@@ -2397,8 +2421,8 @@ function updatePlayerMovement(dt) {
     );
   }
 
-  const gravity=campaignGravity()*Math.min(1,Math.max(0,(Math.min(player.targetXRatio-PLAY_LEFT,PLAY_RIGHT-player.targetXRatio)*W)/40));
-  const delta = (clampPlayerX(player.targetXRatio+gravity/Math.max(W,1)) - player.xRatio) * (1 - Math.exp(-20 * dt));
+  const gravity=gravityOffsetAt(player.targetXRatio);
+  const delta = (gravityAdjustedTarget(player.targetXRatio) - player.xRatio) * (1 - Math.exp(-20 * dt));
   const maxStep = MAX_MOVE_SPEED * dt / Math.max(W, 1);
   player.xRatio = clampPlayerX(
     player.xRatio + Math.max(-maxStep, Math.min(maxStep, delta))
@@ -2528,7 +2552,7 @@ const isSpecialPattern = p => Object.hasOwn(SPECIAL_HAZARDS,p);
 const unit = n => Math.max(0,Math.min(1,n));
 function specialSafeX(o){
  const left=o.side<0;
- if(o.variant==="closingGate")return W*(left?.36:.64);
+ if(o.variant==="closingGate")return W*(o.gateLock!==undefined?o.gateLock:left?.36:.64);
  if(o.variant==="splittingShards")return W/2;
  if(o.variant==="crossfire")return W*corridorX(left?.02:.98);
  return W*corridorX(left?.92:.08);
@@ -2557,7 +2581,8 @@ function specialGeometry(o){
    rect(left?0:W-w,y-10,w,20,"laser");break;
   }
   case "closingGate":{
-   const center=specialSafeX(o),gap=Math.min(W*.61,Math.max(60,(150-74*p)*(o.gapScale||1)));
+   const center=o.gateLock!==undefined?W*(o.gateStart+(o.gateLock-o.gateStart)*unit(p/.78)):specialSafeX(o),
+    gap=Math.min(W*.61,Math.max(o.gateLock!==undefined?48:60,(150-74*p)*(o.gapScale||1)));
    rect(0,y-14,center-gap/2,28,"gate");
    rect(center+gap/2,y-14,W-center-gap/2,28,"gate");break;
   }
@@ -2725,44 +2750,71 @@ function spawnPattern(pattern) {
   return 0;
 }
 
+function campaignSpawnClear(pattern){
+ const active=obstacles.filter(o=>!o.passed);
+ if(!active.length)return true;
+ const special=isSpecialPattern(pattern),front=-35+(special?SPECIAL_HAZARDS[pattern].front:35)+player.radius;
+ const rear=Math.min(...active.map(o=>o.y-hazardRearExtent(o)-player.radius));
+ // Allow a full-width transfer plus reaction time; individual compounds retain their own spacing.
+ const transfer=W*(PLAY_RIGHT-PLAY_LEFT)/MAX_MOVE_SPEED+.17;
+ return rear-front>=MAX_FALL_SPEED*transfer;
+}
+function campaignLootForWave(l,wave,rows){
+ if(wave>=l.route.length-1||levelRun.lootIssued.has(wave))return;
+ levelRun.lootIssued.add(wave);
+ const last=rows.reduce((a,b)=>a.y<b.y?a:b);
+ let x=last.type==="wall"?wallGeometry(last).center/W:last.type==="special"?specialSafeX(last)/W:clampPlayerX(obstacleX(last)/W>.5?.22:.78);
+ // Five coins flow behind each encounter, with a separate orb on alternating waves.
+ x=clampPlayerX(x);for(let j=0;j<5;j++)loot.push({kind:"coin",x:clampPlayerX(x+(j-2)*.018),y:last.y-55-j*23,routeCoin:true});
+ if(wave%2===0||([8,25].includes(levelRun.index)&&wave%4===1)){const sx=clampPlayerX(x+(x>.5?-.10:.10));sparks.push({xRatio:sx,y:last.y-119,radius:7,pulse:0,routeSpark:true});}
+}
 function spawnObstacle() {
   if(levelRun){
     const l=levels[levelRun.index];
     if(levelRun.next>=l.route.length)return 0;
     const wave=levelRun.next;
     if(l.boss&&wave===l.bossStart){
-     if(levelRun.cleared<l.bossStart)return null;
-     if(levelRun.bossIntro===null){levelRun.bossIntro=elapsed;playCue("finish");return null;}
+     if(levelRun.cleared<l.bossStart||shield>0)return null;
+     if(levelRun.bossIntro===null){levelRun.bossIntro=elapsed;loot=loot.filter(d=>d.kind!=="shield"&&d.kind!=="rush");updateRunTools();playCue("finish");return null;}
      if(elapsed-levelRun.bossIntro<1.5)return null;
     }
-    if(!endlessSpawnClear(l.route[wave]))return null;
+    if(!campaignSpawnClear(l.route[wave]))return null;
     levelRun.next++;
     // Stable wave-specific layout; loot randomness cannot alter the route.
     levelRng=(Math.imul(levelRun.index+1,2654435761)^Math.imul(wave+1,1597334677))>>>0;
     const before=obstacles.length;
     const spacing=spawnPattern(l.route[wave]);
+    let gateSide=(wave+levelRun.index)%2?-1:1;
+    const bossAttack=l.boss&&wave>=l.bossStart;if(bossAttack)levelRun.bossStrikeAt=elapsed;
     levelRng=null;
     for(let i=before;i<obstacles.length;i++){
-      const o=obstacles[i];o.levelWave=wave;
+      const o=obstacles[i];o.levelWave=wave;o.masteryId=wave+":"+o.y;
       const act=campaignAct(l,wave),pattern=l.route[wave],side=(wave+l.stage+l.world+act)%2===0?-1:1;
       // Stage layouts change encounter side and motion, never the player's control speed.
       if(o.type==="wall"){
-       o.gapScale=l.gapScale*(1-.045*act);
+       o.gapScale=l.gapScale*(bossAttack?.82:1)*(1-.045*act);
+       if(bossAttack||pattern==="trigate")o.tightGate=true;
        if(!o.sweep&&pattern==="wall"){
         const pos=l.rule.layout==="edges"?.12:l.rule.layout==="mirror"?.24:.18;
-        o.gapPosition=side<0?pos:1-pos;
+        o.gapPosition=gateSide<0?.10:.90;gateSide*=-1;
        }
       }
-      if(o.type==="special"){o.side=side;o.gapScale=l.gapScale*(1-.035*act);}
-      if(o.type==="spinner"){o.vx=Math.sign(o.vx)*SPINNER_SPEED*l.motion;}
+      if(o.type==="special"){
+       o.side=side;o.gapScale=l.gapScale*(1-.035*act);
+       if(o.variant==="closingGate"&&(l.chapter>=2||bossAttack)){
+        o.gateLock=gateSide<0?.19:.81;gateSide*=-1;o.gateStart=1-o.gateLock;o.gapScale*=bossAttack?.85:1;
+       }
+      }
+      if(o.type==="spinner"){o.vx=Math.sign(o.vx)*SPINNER_SPEED*l.motion*(bossAttack?1.20:1);}
       if(o.type==="twister"||o.type==="mine")o.rotationSpeed*=l.motion;
       if(o.type==="zigzag"||o.sweep)o.campaignMotion=l.motion;
       if(["triangle","twister"].includes(o.type)&&!o.groupDodge&&pattern!=="mixed"){
        const range=l.rule.layout==="edges"?.20:l.rule.layout==="mirror"?.30:.38;
        o.xRatio=corridorX(.5+side*range);o.size*=1+Math.min(.10,levelRun.index*.0014);
-       if(l.chapter>=3&&pattern==="triangle"){o.pursuer=true;o.xRatio=corridorX(player.xRatio);o.locked=false;}
+       if(l.chapter>=3&&pattern==="triangle"){o.pursuer=true;o.xRatio=clampPlayerX(player.xRatio);o.locked=false;o.lockAt=bossAttack?.60:.53;}
       }
     }
+    campaignLootForWave(l,wave,obstacles.slice(before));
     if(levelRun.next===l.route.length)levelRun.finishY=Math.min(...obstacles.slice(before).map(o=>o.y))-compoundSpacing();
     spawnedWaves=levelRun.next;
     return spacing;
@@ -2796,8 +2848,8 @@ function advanceObstacle(o, speed, dt) {
   o.y += speed * dt;
   if(o.pursuer&&!o.locked){
    // Follow the player only while far away; a visibly locked projectile is dodgeable.
-   if(o.y>=player.y*.32)o.locked=true;
-   else o.xRatio=corridorX(o.xRatio+Math.max(-dt*.72,Math.min(dt*.72,player.xRatio-o.xRatio)));
+   if(o.y>=player.y*(o.lockAt||.32))o.locked=true;
+   else o.xRatio=corridorX(o.xRatio+Math.max(-dt*1.15,Math.min(dt*1.15,player.xRatio-o.xRatio)));
   }
   if (o.type === "spinner") {
     if (o.x === undefined) o.x = laneX(o.lane);
@@ -2828,7 +2880,7 @@ function wallGapWidth() {
 function wallGeometry(o) {
   const left = W * PLAY_LEFT, right = W * PLAY_RIGHT;
   const span = right - left;
-  const gap = Math.min(span,Math.max(56,wallGapWidth()*(o.gapScale||1))+(o.sweep?10:0));
+  const gap = Math.min(span,Math.max(o.tightGate?48:56,wallGapWidth()*(o.gapScale||1))+(o.sweep?10:0));
   const center = left + gap / 2 + Math.max(0, span - gap) * o.gapPosition;
   const gapLeft = center - gap / 2, gapRight = center + gap / 2;
   const half = o.height / 2;
@@ -2913,7 +2965,9 @@ function completeLevel(){
  if(state!=="playing"||!levelRun||!levelRun.finishCrossed||levelRun.cleared!==levels[levelRun.index].route.length)return false;
  const i=levelRun.index,l=levels[i],first=i===profile.clearedLevels;
  if(first){profile.clearedLevels++;profile.coins+=l.reward;queueReward(l.reward);}
- const stars=1+(!levelRun.usedStock?1:0)+(!levelRun.usedStock&&levelRun.physicalCoins>=l.coinGoal?1:0);
+ addCampaignBase(0,true);score=Math.round(score*1000)/1000;
+ const coinStar=levelRun.physicalCoins>=l.coinGoal,skillStar=levelRun.skillPoints>=400&&Math.floor(score)>=l.baseline+400;
+ const stars=1+Number(coinStar)+Number(coinStar&&skillStar);
  levelRun.stars=stars;profile.levelStars[i]=Math.max(profile.levelStars[i],stars);
  if(l.boss&&!profile.bossCleared[l.chapter]){
   const c=chapters[l.chapter];profile.bossCleared[l.chapter]=true;
@@ -2940,7 +2994,7 @@ function showLevelResult(){
  if(state!=="celebrating"||!celebration)return false;
  const {index:i,first}=celebration,l=levels[i];
  state="complete";celebration=null;
- overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+(l.boss?'<strong>'+chapters[l.chapter].boss+' defeated</strong><br>':'')+starMarkup(levelRun.stars)+'<br><small>'+levelRun.physicalCoins+' / '+l.coinGoal+' coins · '+(levelRun.usedStock?'Stored power used':'No stored powers')+'</small>'+(levelRun.bossReward?'<br><strong>Unlocked '+levelRun.bossReward+'</strong>':'')+(l.chapter===4&&l.boss?'<br>Title: Celestial Sovereign':'')+'<br>'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+resultCoinsMarkup()+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+nextRunGoalMarkup()+navMarkup()+'</div>';
+ overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+(l.boss?'<strong>'+chapters[l.chapter].boss+' defeated</strong><br>':'')+starMarkup(levelRun.stars)+'<br><small>'+levelRun.physicalCoins+' / '+l.coinGoal+' regular coins<br>'+levelRun.skillPoints+' / 400 skill points<br>Minimum '+l.baseline+' · Target '+(l.baseline+400)+'</small>'+(levelRun.bossReward?'<br><strong>Unlocked '+levelRun.bossReward+'</strong>':'')+(l.chapter===4&&l.boss?'<br>Title: Celestial Sovereign':'')+'<br>'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+resultCoinsMarkup()+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+nextRunGoalMarkup()+navMarkup()+'</div>';
  overlay.classList.remove("hidden");overlay.scrollTop=0;
  document.getElementById("restartButton").addEventListener("click",retryRun);renderResultCoin();presentReward();renderNotice();return true;
 }
@@ -3010,13 +3064,19 @@ function tickFeedback(dt){
   }
 }
 
+function addCampaignBase(dt=0,finish=false){
+ const l=levels[levelRun.index],n=l.route.length;
+ const floor=Math.floor(l.baseline*levelRun.cleared/n),cap=Math.floor(l.baseline*Math.min(n,levelRun.cleared+1)/n);
+ const target=finish?l.baseline:Math.max(floor,Math.min(cap,levelRun.baseEarned+dt*10));
+ const inc=Math.max(0,target-levelRun.baseEarned);score+=inc;levelRun.baseEarned+=inc;
+}
 function updateStep(dt) {
   if (state !== "playing") return;
 
   if(jet){updatePlayerMovement(dt);tickTrail(dt);tickJet(dt);tickMultipliers(dt);tickFeedback(dt);return}
   if(coinRush>0){updatePlayerMovement(dt);tickTrail(dt);tickCoinRush(dt,fallSpeed);tickMultipliers(dt);tickFeedback(dt);return}
   elapsed += dt;
-  score += dt * 10 * scoreFactor();
+  if(levelRun)addCampaignBase(dt);else score += dt * 10 * scoreFactor();
   updatePlayerMovement(dt);tickTrail(dt);
 
   const pace = difficultyProfile();
@@ -3034,7 +3094,7 @@ function updateStep(dt) {
   }
 
   sparkTimer -= dt;
-  if (sparkTimer <= 0) {
+  if (!levelRun&&sparkTimer <= 0) {
     spawnSpark();
     sparkTimer = 2.2 + Math.random() * 1.5;
   }
@@ -3077,6 +3137,7 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
   }
   if(levelRun){
     while(levelRun.cleared<levelRun.next&&!obstacles.some(o=>o.levelWave===levelRun.cleared&&!o.passed))levelRun.cleared++;
+    addCampaignBase();
     if(atFinish()){
       // No further pickups or boosts after all mandatory hazards are clear.
       if(levelRun.finishY===null)levelRun.finishY=-35;
@@ -3094,18 +3155,19 @@ for (let i = obstacles.length - 1; i >= 0; i--) {
   if(jet){tickMultipliers(dt);return;}
   for (let i = sparks.length - 1; i >= 0; i--) {
     const s = sparks[i];
-    s.y += speed * 0.78 * dt;
+    s.y += speed * (s.routeSpark?1:.78) * dt;
     s.pulse += dt * 5;
 
-    const dx = Math.abs(laneX(s.lane) - playerX());
+    const sparkX=s.xRatio!==undefined?s.xRatio*W:laneX(s.lane);
+    const dx = Math.abs(sparkX - playerX());
     const dy = Math.abs(s.y - player.y);
 
     if (dx < 25 && dy < 25) {
-      const sparkPoints=50*scoreFactor();score += sparkPoints;addStat("sparks");grantXP(3);challengeEvent("sparks",1,false);saveProfile();
-      addParticles(laneX(s.lane), s.y, "#62eaff", 18);pulse(laneX(s.lane),s.y,"#62eaff",35);playCue("spark");
+      const sparkPoints=50*scoreFactor();score += sparkPoints;if(levelRun)levelRun.skillPoints+=50;addStat("sparks");grantXP(3);challengeEvent("sparks",1,false);saveProfile();
+      addParticles(sparkX, s.y, "#62eaff", 18);pulse(sparkX,s.y,"#62eaff",35);playCue("spark");
       popups.push({
         text: "SPARK +"+sparkPoints,
-        x: laneX(s.lane),
+        x: sparkX,
         y: player.y - 40,
         life: 1
       });
@@ -3312,6 +3374,7 @@ function drawObstacle(o) {
   }
 
   if(o.pursuer){
+   if(!o.locked){ctx.save();ctx.strokeStyle="#ffad75";ctx.setLineDash([4,7]);ctx.globalAlpha=.45;ctx.beginPath();ctx.moveTo(obstacleX(o),o.y);ctx.lineTo(obstacleX(o),player.y-20);ctx.stroke();ctx.restore();}
    ctx.strokeStyle=o.locked?"#ffc074":"#f19da2";ctx.lineWidth=1.5;
    ctx.beginPath();ctx.arc(obstacleX(o),o.y,o.size+8,0,Math.PI*2);ctx.stroke();
    ctx.fillStyle=ctx.strokeStyle;ctx.font="bold 9px Arial";ctx.textAlign="center";if(o.y<player.y*.6)ctx.fillText(o.locked?"LOCKED":"TRACKING",obstacleX(o),o.y-24);
@@ -3334,7 +3397,7 @@ function drawObstacle(o) {
 }
 
 function drawSpark(s) {
-  const x = laneX(s.lane);
+  const x = s.xRatio!==undefined?s.xRatio*W:laneX(s.lane);
   const pulse = Math.sin(s.pulse) * 2;
 
   ctx.save();
@@ -3462,18 +3525,29 @@ function drawChapterFX(){
  if(!levelRun)return;
  const l=levels[levelRun.index],c=chapters[l.chapter],gravity=campaignGravity();
  if(gravity){
-  ctx.save();ctx.globalAlpha=.17+Math.abs(gravity)/100;ctx.fillStyle=c.color;
-  const x=gravity<0?0:W-5;ctx.fillRect(x,145,5,H*.65);ctx.restore();
+  ctx.save();const side=gravity<0?0:W,gradient=ctx.createLinearGradient(side,0,side+(gravity<0?1:-1)*W*.35,0);
+  gradient.addColorStop(0,c.color+"60");gradient.addColorStop(1,c.color+"00");ctx.fillStyle=gradient;ctx.fillRect(gravity<0?0:W*.65,145,W*.35,H*.65);
+  ctx.globalAlpha=.85;ctx.fillStyle=c.color;ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("GRAVITY "+(gravity<0?"LEFT":"RIGHT"),W/2,164);ctx.restore();
+ }
+ if((l.chapter===2||l.chapter===4)&&obstacles.some(o=>o.gateLock!==undefined&&o.y>0&&!o.passed)){
+  ctx.save();ctx.strokeStyle="#ff9f93";ctx.lineWidth=2;ctx.strokeRect(2,151,W-4,H*.65);ctx.fillStyle="#ffbba8";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("LOCKDOWN",W/2,178);ctx.restore();
  }
  if(!l.boss||levelRun.bossIntro===null||levelRun.finishCrossed)return;
  const t=elapsed-levelRun.bossIntro,progress=Math.max(0,Math.min(1,(levelRun.cleared-l.bossStart)/(l.route.length-l.bossStart)));
  const x=W/2,y=Math.max(172,H*.23),r=32*(settings.reducedMotion?1:Math.min(1,t*2));
  ctx.save();ctx.globalAlpha=.9*(progress>=1?.3:1);ctx.translate(x,y);ctx.strokeStyle=c.color;ctx.fillStyle="#111d2c";ctx.lineWidth=2;ctx.shadowColor=c.color;ctx.shadowBlur=12;
- ctx.rotate(settings.reducedMotion?0:t*.36);ctx.beginPath();const n=6+l.chapter;for(let i=0;i<n*2;i++){const a=i*Math.PI/n,rr=i%2?r*.68:r;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.closePath();ctx.fill();ctx.stroke();
+ const spin=settings.reducedMotion?0:t*.6;
+ const polygon=pts=>{ctx.beginPath();pts.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();ctx.fill();ctx.stroke();};
+ if(l.chapter===0){ctx.rotate(spin);for(let j=0;j<4;j++){ctx.rotate(Math.PI/2);polygon([[0,-r],[r*.25,-r*.28],[0,-r*.08],[-r*.25,-r*.28]]);}}
+ else if(l.chapter===1){for(let j=1;j<=3;j++){ctx.beginPath();ctx.ellipse(0,0,r*(.35+j*.20),r*(.22+j*.14),spin+j*Math.PI/3,0,Math.PI*2);ctx.stroke();}}
+ else if(l.chapter===2){polygon([[-r,-r*.35],[-r*.64,-r*.7],[r*.64,-r*.7],[r,-r*.35],[r,r*.35],[r*.64,r*.7],[-r*.64,r*.7],[-r,r*.35]]);for(const side of [-1,1]){ctx.fillStyle=c.color;ctx.fillRect(side*r*.7-3,-r*.32,6,r*.65);}}
+ else if(l.chapter===3){const aim=(playerX()-W/2)/W;polygon([[-r,0],[-r*.35,-r*.55],[r*.35,-r*.55],[r,0],[r*.35,r*.55],[-r*.35,r*.55]]);ctx.fillStyle=c.color;ctx.beginPath();ctx.ellipse(aim*r*.9,0,r*.22,r*.37,0,0,Math.PI*2);ctx.fill();}
+ else{ctx.rotate(spin);for(let j=0;j<8;j++){ctx.rotate(Math.PI/4);polygon([[0,-r],[r*.2,-r*.4],[0,-r*.15],[-r*.2,-r*.4]]);}ctx.beginPath();ctx.arc(0,0,r*.64,0,Math.PI*2);ctx.stroke();}
+ const flash=elapsed-(levelRun.bossStrikeAt??-100);if(!settings.reducedMotion&&flash<.32){ctx.save();ctx.globalAlpha=1-flash/.32;ctx.beginPath();ctx.arc(0,0,r+flash*72,0,Math.PI*2);ctx.stroke();ctx.restore();}
  ctx.rotate(settings.reducedMotion?0:-t*.72);ctx.beginPath();ctx.arc(0,0,r*.47,0,Math.PI*2);ctx.stroke();ctx.fillStyle=c.color;ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.restore();
  ctx.save();ctx.textAlign="center";ctx.font="bold 13px Arial";ctx.fillStyle=c.color;ctx.strokeStyle="#070d18";ctx.lineWidth=3;
  const text=t<1.5?c.boss.toUpperCase()+" INCOMING":c.boss.toUpperCase()+" · PHASE "+Math.min(3,1+Math.floor(progress*3));
- ctx.strokeText(text,x,y-45);ctx.fillText(text,x,y-45);ctx.fillStyle="#26384c";ctx.fillRect(x-65,y+40,130,5);ctx.fillStyle=c.color;ctx.fillRect(x-65,y+40,130*(1-progress),5);ctx.restore();
+ ctx.strokeText(text,x,y-45);ctx.fillText(text,x,y-45);if(t<2.6){ctx.font="10px Arial";ctx.fillText("SHIELD & RUSH DISABLED",x,y-31);}ctx.fillStyle="#26384c";ctx.fillRect(x-65,y+40,130,5);ctx.fillStyle=c.color;ctx.fillRect(x-65,y+40,130*(1-progress),5);ctx.restore();
 }
 function drawHUD() {
   ctx.save();
@@ -3523,9 +3597,9 @@ function drawHUD() {
     ctx.strokeText("BEST SCORE",W-22,57);ctx.fillText("BEST SCORE",W-22,57);
   }else{
     ctx.fillText("LEVEL "+(levelRun.index+1), W - 22, 42);
-    ctx.textAlign="left";ctx.fillStyle="#b6cbd8";ctx.fillText(levels[levelRun.index].name,18,114,W*.70);ctx.font="10px Arial";ctx.fillText(levelRun.physicalCoins+"/"+levels[levelRun.index].coinGoal+" COINS · "+(levelRun.usedStock?"★ MAX":levelRun.physicalCoins>=levels[levelRun.index].coinGoal?"★★★ READY":"★★ READY"),18,129,W*.73);ctx.textAlign="right";
+    ctx.textAlign="left";ctx.fillStyle="#b6cbd8";ctx.fillText(levels[levelRun.index].name,18,114,W*.70);ctx.font="10px Arial";ctx.fillText(levelRun.physicalCoins+"/"+levels[levelRun.index].coinGoal+" COINS · "+levelRun.skillPoints+"/400 SKILL",18,129,W*.73);ctx.textAlign="right";
     const n=levels[levelRun.index].route.length;
-    ctx.fillText(levelRun.cleared+"/"+n+" WAVES",W-22,59);
+    ctx.fillText(levelRun.cleared+"/"+n+" WAVES",W-22,59);ctx.fillStyle="#e8ce91";ctx.fillText("★★★ "+(levels[levelRun.index].baseline+400),W-22,73);
     ctx.fillStyle="#213747";ctx.fillRect(W*.20,98,W*.60,4);
     ctx.fillStyle="#86eed6";ctx.fillRect(W*.20,98,W*.60*levelRun.cleared/n,4);
   }

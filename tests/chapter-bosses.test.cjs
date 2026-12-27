@@ -28,17 +28,19 @@ test('boss rewards require a finish, persist exactly once and are equip-only',()
  }
  const r=boot({}, {storage:g.storage});assert.equal(r.run('profile.bossCleared.every(Boolean)'),true);r.run('showPanel("profile")');assert.match(r.els.overlay.innerHTML,/CELESTIAL SOVEREIGN/);
 });
-test('stars count actual collected coins, stored powers remove extra stars, replay never lowers best',()=>{
- const g=boot();g.run('startLevel(0);profile.stock.shield=1;usePower("shield");for(let i=0;i<10;i++)bankCoin({x:.5,y:player.y})');clear(g,0);assert.equal(g.run('profile.levelStars[0]'),1);
- g.run('startLevel(0)');clear(g,0);assert.equal(g.run('profile.levelStars[0]'),2);
- g.run('startLevel(0);collectDrop({kind:"doubleCoins"});for(let i=0;i<levels[0].coinGoal;i++)bankCoin({x:.5,y:player.y})');clear(g,0);assert.equal(g.run('profile.levelStars[0]'),3);
- g.run('startLevel(0);profile.stock.shield=1;usePower("shield")');clear(g,0);assert.equal(g.run('profile.levelStars[0]'),3);
+test('stars require regular coins plus 400 unmultiplied skill points; replay preserves best',()=>{
+ const g=boot();
+ g.run('startLevel(0);for(let i=0;i<10;i++)bankCoin({x:.5,y:player.y})');clear(g,0);assert.equal(g.run('profile.levelStars[0]'),1);
+ g.run('startLevel(0);for(let i=0;i<levels[0].coinGoal;i++)bankCoin({x:.5,y:player.y})');clear(g,0);assert.equal(g.run('profile.levelStars[0]'),2);
+ g.run('startLevel(0);collectDrop({kind:"doubleCoins"});for(let i=0;i<levels[0].coinGoal;i++)bankCoin({x:.5,y:player.y});score=1000;levelRun.skillPoints=399');clear(g,0);assert.equal(g.run('profile.levelStars[0]'),2);
+ g.run('startLevel(0);for(let i=0;i<levels[0].coinGoal;i++)bankCoin({x:.5,y:player.y});levelRun.skillPoints=400;score=400');clear(g,0);assert.equal(g.run('profile.levelStars[0]'),3);
+ g.run('startLevel(0)');clear(g,0);assert.equal(g.run('profile.levelStars[0]'),3);
  assert.equal(boot({}, {storage:g.storage}).run('profile.levelStars[0]'),3);
 });
 test('gravity is chapter-only, bounded, and preserves the edge; pursuer stops tracking before impact',()=>{
  const g=boot();g.run('startGame();elapsed=2');assert.equal(g.run('campaignGravity()'),0);
- g.run('gameOver();profile.clearedLevels=74;startLevel(15);elapsed=2;player.targetXRatio=PLAY_LEFT;for(let i=0;i<120;i++)updatePlayerMovement(1/120)');assert.ok(g.run('Math.abs(player.xRatio-PLAY_LEFT)<.001'));assert.ok(g.run('campaignGravity()>0&&campaignGravity()<=13'));
- g.run('gameOver();startLevel(45);spawnObstacle();player.xRatio=.9;let o=obstacles.find(o=>o.pursuer);const x=o.xRatio;advanceObstacle(o,350,.1)');assert.ok(g.run('o.xRatio>x'));g.run('o.y=player.y*.32;advanceObstacle(o,350,.01);const lock=o.xRatio;player.xRatio=.1;advanceObstacle(o,350,.3)');assert.equal(g.run('o.locked&&o.xRatio===lock'),true);
+ g.run('gameOver();profile.clearedLevels=74;startLevel(15);elapsed=2;player.targetXRatio=PLAY_LEFT;for(let i=0;i<120;i++)updatePlayerMovement(1/120)');assert.ok(g.run('Math.abs(player.xRatio-PLAY_LEFT)<.001'));assert.ok(g.run('campaignGravity()>25&&campaignGravity()<=82'));
+ g.run('gameOver();startLevel(45);levelRun.next=levels[45].route.indexOf("triangle");spawnObstacle();player.xRatio=.9;let o=obstacles.find(o=>o.pursuer);const x=o.xRatio;advanceObstacle(o,350,.1)');assert.ok(g.run('o.xRatio>x'));g.run('o.y=player.y*o.lockAt;advanceObstacle(o,350,.01);const lock=o.xRatio;player.xRatio=.1;advanceObstacle(o,350,.3)');assert.equal(g.run('o.locked&&o.xRatio===lock'),true);
 });
 test('boss waits for prior waves, announces approach, spawns real attacks, and draws',()=>{
  const g=boot();g.run('profile.clearedLevels=14;startLevel(14);let l=levels[14];levelRun.next=l.bossStart;levelRun.cleared=l.bossStart-1');assert.equal(g.run('spawnObstacle()'),null);

@@ -3,7 +3,7 @@ const {boot}=require("./helpers/game-fixture.cjs");
 const steering=require("./helpers/campaign-steering.cjs");
 test("first 25 redesigned routes are physically traversable on four iPhone viewports using actual movement and collisions",()=>{
  for(const [width,height] of [[320,568],[375,667],[390,844],[430,932]]){
-  const g=boot();g.win.innerWidth=width;g.win.innerHeight=height;g.fire("window","resize");g.run(steering);
+  const g=boot();g.win.innerWidth=width;g.win.innerHeight=height;g.fire("window","resize");g.run(steering);g.run("campaignLootForWave=()=>{}");
   for(let i=0;i<25;i++){
    assert.equal(g.run("startLevel("+i+")"),true);
    g.run('nextTrail=nextSingle=rareAt=sparkTimer=10000;for(let n=0;n<60*180&&state==="playing";n++){steerTest();update(1/60)};update(1.5)');
@@ -55,10 +55,10 @@ test("level first-clear reward is one-time and best score is independent of Endl
  const g=boot();g.run("startLevel(0);score=123;levelRun.cleared=levels[0].route.length;levelRun.finishCrossed=true");
  assert.equal(g.run("completeLevel()"),true);assert.equal(g.run("completeLevel()"),false);
  assert.equal(g.run("profile.coins"),40);assert.equal(g.run("profile.clearedLevels"),1);
- assert.equal(g.run("profile.levelBest[0]"),123);assert.equal(g.run("best"),0);
+ assert.equal(g.run("profile.levelBest[0]"),g.run("levels[0].baseline+123"));assert.equal(g.run("best"),0);
  const r=boot(g.storage);r.run("startLevel(0);score=100;levelRun.cleared=levels[0].route.length;levelRun.finishCrossed=true;completeLevel()");
  assert.equal(r.run("profile.coins"),40);
- assert.equal(r.run("profile.levelBest[0]"),123);assert.equal(r.run("levelUnlocked(1)"),true);
+ assert.equal(r.run("profile.levelBest[0]"),r.run("levels[0].baseline+123"));assert.equal(r.run("levelUnlocked(1)"),true);
  assert.equal(r.run("levelUnlocked(2)"),false);
 });
 test("Hyperdrive is prohibited in campaign; Coin Rush rewinds unfinished waves deterministically",()=>{

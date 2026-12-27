@@ -27,7 +27,7 @@ function boot(now,previous,existing,reduce=false,href=null){
 const steering=require("./helpers/campaign-steering.cjs");
 for(const [width,height] of [[320,568],[375,667],[390,844],[430,932]]){
  const b=boot("2026-12-26T09:00:00Z",{clearedLevels:25}),r=b.run;
- r('window.innerWidth='+width+';window.innerHeight='+height+';resize()');r(steering);
+ r('window.innerWidth='+width+';window.innerHeight='+height+';resize()');r(steering);r("campaignLootForWave=()=>{}");
  let completed=0;
  for(let i=25;i<75;i++){
   if(!r('startLevel('+i+')'))throw Error('Locked '+(i+1));

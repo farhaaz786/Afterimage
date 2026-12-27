@@ -336,8 +336,8 @@ ck(r('levels[50].route.length>=18'));ck(r('levels[74].route.length>=22'));eq(r('
 eq(r('profile.levelBest.slice(0,50)'),Array.from({length:50},(_,i)=>i+10));eq(r('profile.levelBest.slice(50)'),Array(25).fill(0));
 ck(r('levelUnlocked(50)'));ck(!r('levelUnlocked(51)'));ck(!r('levelUnlocked(74)'));
 r('showPanel("levels")');ck(r('overlay.innerHTML.includes("50 / 75 completed")'));ck(r('overlay.innerHTML.includes("Stellar Apex")'));
-ck(r('startLevel(50)'));ck(!r('collectDrop({kind:"boost"})'));r('levelRun.cleared=levels[50].route.length;levelRun.finishCrossed=true;score=800;completeLevel();showLevelResult()');eq(r('profile.clearedLevels'),51);eq(r('profile.coins'),2550);eq(r('profile.levelBest[50]'),800);ck(r('levelUnlocked(51)'));
-let expertReload=boot("2026-12-27T03:10:00Z",null,b.storage);eq(expertReload.run('profile.clearedLevels'),51);eq(expertReload.run('profile.levelBest[50]'),800);
+ck(r('startLevel(50)'));ck(!r('collectDrop({kind:"boost"})'));r('levelRun.cleared=levels[50].route.length;levelRun.finishCrossed=true;score=800;completeLevel();showLevelResult()');eq(r('profile.clearedLevels'),51);eq(r('profile.coins'),2550);eq(r('profile.levelBest[50]'),r('levels[50].baseline+800'));ck(r('levelUnlocked(51)'));
+let expertReload=boot("2026-12-27T03:10:00Z",null,b.storage);eq(expertReload.run('profile.clearedLevels'),51);eq(expertReload.run('profile.levelBest[50]'),expertReload.run('levels[50].baseline+800'));
 // Free Ion Stream starter trail: equip on first launch, preserve saved selections and wallet.
 b=boot("2026-12-26T09:00:00Z");r=b.run;
 eq(r('profile.ownedTrails'),[0,1]);eq(r('profile.trail'),1);eq(r('trailCatalog[1][1]'),0);eq(r('profile.coins'),0);
