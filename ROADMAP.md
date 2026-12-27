@@ -387,3 +387,8 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - Levels 31–35 now have 28 tracking projectiles per course, 36–40 have 31, and 41–45 have 40 before the boss phase. Hunter boss on level 45 has 42 actual locking projectiles in three 14-projectile phases, separated by signature hazards; 82 across the full level. Original lock timing, collision geometry and fair wave spacing retained; previous Endless projectile and gravity visuals remain included.
 - Recalibrated only levels 31–45 bonus-free minimum scores from 390×844 collision-based traversals. Adjusted final Pursuit coin goals for increased density: levels 41–44 require 182 regular coins, level 45 requires 265 and a score of 1,543 for three stars (minimum 1,143 plus 400 genuine skill points). Level 45 now has 114 total waves.
 - 128 unit tests passed, all 75 three-star simulations passed without powers, and all 300 bonus-free traversals across four phone viewport sizes passed. Eight seeded Endless simulations with 69 lock waves passed. Physical-device playtesting and founder approval required.
+
+### Campaign star visibility (development candidate, 27 December 2026)
+- Larger separate gold/outlined star row on all 75 level cards; results reveal earned stars, respecting reduced motion.
+- Live conditional star projection, regular-coin and skill counters, score target and separate Weave position. Existing thresholds, rewards, save fields and level routes are unchanged.
+- Added focused tests for saved ratings, threshold boundaries, four HUD widths and reduced-motion result behaviour. Physical iPhone playtest and founder approval remain outstanding.
