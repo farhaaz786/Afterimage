@@ -296,3 +296,7 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 - [x] Append fixed levels 51–75 (65–113 waves); higher starting speed within existing cap, gradually tighter wave intervals and gate openings, more advanced formations, increased first-clear rewards. Level 75: Stellar Apex. First 50 definitions verified exactly unchanged; save IDs preserved.
 - [x] 1,036 premium-polish, 240 progression, 491 daily, 186 toolbar, 456 campaign traversal and 8 isolated expert-sandbox assertions passed. All 150 simulated completions of levels 26–75 succeeded across three phone sizes. Level 75: 150–176 seconds without pickups or failures. No physical iPhone retest yet.
 - [ ] Founder approval before updating main.
+
+## Founder-approved 75-level release
+- [x] Founder approved publishing the 75-level campaign and actual coin-image result display to main after private preview delivery. Prior automated validation remains in place; physical-device feedback on the new levels remains open.
+- [x] Retained the previous main version in the dedicated pre-release backup branch.
