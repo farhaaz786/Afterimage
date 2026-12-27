@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8Z0noRHJomjlB2gCOzAtFzu3ZeiAOEKI6jKn6od1ZP0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pnKwreEIbHZWu1ws0XSlMQX6sYiQRgCNlYTKsgYtbSc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
 <meta name="theme-color" content="#03060c">
@@ -1092,6 +1092,7 @@ function nextRunGoalMarkup(){
 // New IDs are appended, so existing unlocked levels and saved bests survive.
 // Individually authored, three-act campaign. Retain old numeric IDs and first-clear rewards.
 const routeCodes={"T":"triangle","S":"spinner","R":"twister","W":"wall","P":"pair","M":"mixed","B":"switchback","G":"sweepgate","N":"minefield","Z":"zigzag","D":"bladebank","C":"cascade","F":"gauntlet","X":"trigate","A":"laserSweep","H":"closingGate","O":"orbitalBlades","U":"pulseMine","V":"crossfire","J":"splittingShards","K":"phantomTrail"};
+const GRAVITY_COLOR="#568dff";
 const campaignWorlds=[["Launch Bay","#0a1625","#679db8","rails"],["Drift Station","#101326","#a48bbf","rings"],["Glass Foundry","#0c1d20","#80abac","crystals"],["Gravity Well","#171222","#9d83c4","orbit"],["Solar Fleet","#23160f","#c9a06d","sun"],["Phantom Zone","#151323","#aa99c8","ghost"],["Mineworks","#172019","#90ad86","hex"],["Crossfire Citadel","#201019","#cb8798","cross"],["Eclipse Reef","#101a25","#7fa5cf","wave"],["Quantum Lattice","#171a26","#a2b7d7","lattice"],["Neutron Forge","#1f1811","#d7b888","bars"],["Nebula Siege","#1b1425","#ac90cf","nebula"],["Void Dominion","#131321","#8991bb","void"],["Quasar Crown","#21191a","#d1a58c","crown"],["Stellar Apex","#141e24","#a9cbd1","apex"]];
 const campaign=[
  ["First ignition",40,"TSTPT|STPTW|PTWPG",0,0],
@@ -1182,7 +1183,7 @@ const chapters=[
  {id:"awakening",name:"The Awakening",mechanic:"Precision dodging",boss:"The Sentinel",color:"#72dfff",rewardKind:"skin",rewardId:85,attacks:["PGWVS","XPRHZ","BVGXP"]},
  {id:"lockdown",name:"The Lockdown",mechanic:"Consecutive closing gates and lasers",boss:"The Executioner",color:"#ff9f93",rewardKind:"skin",rewardId:86,attacks:["HAHXGH","GHAHXA","XAHGHH"]},
  {id:"pursuit",name:"The Pursuit",mechanic:"Tracking projectiles lock before impact",boss:"The Hunter",color:"#ffc17c",rewardKind:"trail",rewardId:55,attacks:["TTKTTGTT","TTVTTHTT","TTJTTXTT"]},
- {id:"gravity",name:"Gravity Shift",mechanic:"Alternating gravity fields",boss:"The Singularity",color:"#b7a0ef",rewardKind:"trail",rewardId:54,attacks:["OGUHX","WOHGP","UGOXH"]},
+ {id:"gravity",name:"Gravity Shift",mechanic:"Alternating gravity fields",boss:"The Singularity",color:GRAVITY_COLOR,rewardKind:"trail",rewardId:54,attacks:["OGUHX","WOHGP","UGOXH"]},
  {id:"final",name:"Final Ascension",mechanic:"Gravity, gates and tracking combined",boss:"The Overlord",color:"#f6d78b",rewardKind:"skin",rewardId:87,attacks:["OHXTV","AGHTK","XUHTVX"]}
 ];
 const chapterReward=(kind,id)=>chapters.find((c)=>c.rewardKind===kind&&c.rewardId===id);
@@ -2459,6 +2460,13 @@ function spawnTriangle(y = -35) {
   obstacles.push({ xRatio: randomHazardX(), y, size: 17, passed: false, type: "triangle", rotation: 0 });
 }
 
+// A single pursuer uses the same triangle collision geometry as campaign locks.
+function spawnProjectileLock(){
+ const progress=1-Math.exp(-spawnedWaves/48);
+ obstacles.push({xRatio:clampPlayerX(player.xRatio),y:-35,size:17,passed:false,
+  type:"triangle",rotation:0,pursuer:true,endlessPursuer:true,locked:false,lockAt:.43+.13*progress});
+}
+
 function spawnSpinner(y = -35, pairSide = null, inward = true) {
   const o = { y, size: 17, passed: false, type: "spinner",
     rotation: hazardRandom() * Math.PI * 2, pairSide };
@@ -2654,23 +2662,24 @@ function endlessSpawnClear(pattern){
  const active=obstacles.filter(o=>!o.passed);
  if(!active.length)return true;
  const special=isSpecialPattern(pattern);
- const demanding=special||HARD_PATTERNS.has(pattern)||active.some(o=>o.type==="special"||o.type==="wall"||o.groupDodge||o.pairSide);
+ const tracking=pattern==="projectileLock"||active.some(o=>o.endlessPursuer);
+ const demanding=special||HARD_PATTERNS.has(pattern)||active.some(o=>o.type==="special"||o.type==="wall"||o.groupDodge||o.pairSide||o.endlessPursuer);
  const front=-35+(special?SPECIAL_HAZARDS[pattern].front:35)+player.radius;
  const rear=Math.min(...active.map(o=>o.y-hazardRearExtent(o)-player.radius));
- const transfer=demanding?(W*(PLAY_RIGHT-PLAY_LEFT)/MAX_MOVE_SPEED+.30):.27;
+ const transfer=demanding?(W*(PLAY_RIGHT-PLAY_LEFT)/MAX_MOVE_SPEED+(tracking?.38:.30)):.27;
  return rear-front>=MAX_FALL_SPEED*transfer;
 }
 
-const PATTERNS = ["triangle","spinner","twister","wall","pair","mixed","switchback","sweepgate","minefield","zigzag","bladebank","cascade","gauntlet","trigate",...SPECIAL_PATTERNS];
-const HARD_PATTERNS = new Set(["wall","pair","mixed","switchback","sweepgate","minefield","bladebank","cascade","gauntlet","trigate",...SPECIAL_PATTERNS]);
+const PATTERNS = ["triangle","spinner","twister","wall","pair","mixed","switchback","sweepgate","minefield","zigzag","bladebank","cascade","gauntlet","trigate",...SPECIAL_PATTERNS,"projectileLock"];
+const HARD_PATTERNS = new Set(["wall","pair","mixed","switchback","sweepgate","minefield","bladebank","cascade","gauntlet","trigate",...SPECIAL_PATTERNS,"projectileLock"]);
 // A gentle opening gives new players room to learn. Every family remains
 // eligible, with pressure rising smoothly by waves survived, not by a timer.
 function patternWeights() {
   const progress = 1 - Math.exp(-spawnedWaves / 42);
   const openingProgress=1-Math.exp(-spawnedWaves/7);
-  const opening=[28,24,22,3,3,2,2,2,3,20,3,2,2,1,.4,.5,.5,.6,.3,.6,.4];
-  const early = [8,10,8,12,12,8,7,9,10,10,15,8,7,4,5,5,5,5,4,5,4];
-  const late  = [2,4,4,12,13,11,13,12,14,7,24,21,17,15,12,13,12,10,10,12,11];
+  const opening=[28,24,22,3,3,2,2,2,3,20,3,2,2,1,.4,.5,.5,.6,.3,.6,.4,1.4];
+  const early = [8,10,8,12,12,8,7,9,10,10,15,8,7,4,5,5,5,5,4,5,4,9];
+  const late  = [2,4,4,12,13,11,13,12,14,7,24,21,17,15,12,13,12,10,10,12,11,18];
   return PATTERNS.map((type,i) => {
     if (recoveryWaves > 0 && HARD_PATTERNS.has(type)) return 0;
     const openingWeight=opening[i]+(early[i]-opening[i])*openingProgress;
@@ -2733,6 +2742,7 @@ function difficultyProfile(waves = spawnedWaves) {
 }
 
 function spawnPattern(pattern) {
+  if (pattern==="projectileLock"){spawnProjectileLock();return 0;}
   if (isSpecialPattern(pattern)) return spawnSpecial(pattern);
   // Extra pixels account for all rear rows so the next wave cannot overlap.
   if (pattern === "bladebank") {spawnBladebank();return 22;}
@@ -2855,7 +2865,11 @@ function advanceObstacle(o, speed, dt) {
   o.y += speed * dt;
   if(o.pursuer&&!o.locked){
    // Follow the player only while far away; a visibly locked projectile is dodgeable.
-   if(o.y>=player.y*(o.lockAt||.32))o.locked=true;
+   // Endless locks earlier on short screens so the remaining approach is
+   // at least 0.38 seconds at the speed cap, plus the collision radius.
+   const nominal=player.y*(o.lockAt||.32);
+   const lockY=o.endlessPursuer?Math.min(nominal,player.y-MAX_FALL_SPEED*.38-o.size*HAZARD_RADIUS.triangle-player.radius):nominal;
+   if(o.y>=lockY)o.locked=true;
    else o.xRatio=corridorX(o.xRatio+Math.max(-dt*1.15,Math.min(dt*1.15,player.xRatio-o.xRatio)));
   }
   if (o.type === "spinner") {
@@ -3194,8 +3208,9 @@ function backgroundPaint(){return "#03060c";}
 
 function drawCampaignBackdrop(){
  const l=levels[levelRun.index],[name,bg,accent,style]=campaignWorlds[l.world];
- ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
- ctx.save();ctx.strokeStyle=accent;ctx.fillStyle=accent;ctx.globalAlpha=.105;ctx.lineWidth=1.1;
+ const gravityZone=l.kind==="gravity",ink=gravityZone?GRAVITY_COLOR:accent;
+ ctx.fillStyle=gravityZone?"#080f23":bg;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.globalAlpha=.105;ctx.lineWidth=1.1;
  const offset=settings.reducedMotion?0:(elapsed*9+l.stage*32)%116;
  for(let n=-1;n<Math.ceil(H/116)+1;n++){
   const y=n*116+offset,shift=(l.stage%2?1:-1)*W*.08;
@@ -3258,7 +3273,9 @@ function drawBackground() {
 
 // Original neon hazards remain consistently visible on black.
 const DEFAULT_HAZARDS = { main:"#ff3656", twist:"#ff8745", edge:"#ffd2dc" };
-function hazardPalette(){return DEFAULT_HAZARDS;}
+const PROJECTILE_VISUAL={body:"#b9ff45",edge:"#e4ffaf"};
+const GRAVITY_HAZARDS={main:GRAVITY_COLOR,twist:"#88adff",edge:"#d0e0ff"};
+function hazardPalette(){return levelRun&&levels[levelRun.index].kind==="gravity"?GRAVITY_HAZARDS:DEFAULT_HAZARDS;}
 
 function drawPolygon(vertices, scale = 1) {
   ctx.beginPath();
@@ -3381,17 +3398,17 @@ function drawObstacle(o) {
   }
 
   if(o.pursuer){
-   if(!o.locked){ctx.save();ctx.strokeStyle="#ffad75";ctx.setLineDash([4,7]);ctx.globalAlpha=.45;ctx.beginPath();ctx.moveTo(obstacleX(o),o.y);ctx.lineTo(obstacleX(o),player.y-20);ctx.stroke();ctx.restore();}
-   ctx.strokeStyle=o.locked?"#ffc074":"#f19da2";ctx.lineWidth=1.5;
+   if(!o.locked){ctx.save();ctx.strokeStyle=PROJECTILE_VISUAL.body;ctx.setLineDash([4,7]);ctx.globalAlpha=.45;ctx.beginPath();ctx.moveTo(obstacleX(o),o.y);ctx.lineTo(obstacleX(o),player.y-20);ctx.stroke();ctx.restore();}
+   ctx.strokeStyle=o.locked?PROJECTILE_VISUAL.edge:PROJECTILE_VISUAL.body;ctx.lineWidth=o.locked?2:1.5;ctx.setLineDash(o.locked?[]:[4,3]);
    ctx.beginPath();ctx.arc(obstacleX(o),o.y,o.size+8,0,Math.PI*2);ctx.stroke();
-   ctx.fillStyle=ctx.strokeStyle;ctx.font="bold 9px Arial";ctx.textAlign="center";if(o.y<player.y*.82)ctx.fillText(o.locked?"LOCKED":"TRACKING",obstacleX(o),o.y-24);
+   ctx.setLineDash([]);ctx.fillStyle=ctx.strokeStyle;ctx.font="bold 9px Arial";ctx.textAlign="center";if(o.y<player.y*.82)ctx.fillText(o.locked?"LOCKED":"TRACKING",obstacleX(o),o.y-24);
   }
   ctx.translate(obstacleX(o), o.y);
   if (o.type !== "triangle") ctx.rotate(o.rotation || 0);
   const twister = o.type === "twister"||o.type==="mine"||o.type==="zigzag";
-  ctx.shadowColor = twister ? palette.twist : palette.main;
+  ctx.shadowColor = o.pursuer?PROJECTILE_VISUAL.body:twister ? palette.twist : palette.main;
   ctx.shadowBlur = o.type === "triangle" ? 18 : 24;
-  ctx.fillStyle = twister ? palette.twist : palette.main;
+  ctx.fillStyle = o.pursuer?PROJECTILE_VISUAL.body:twister ? palette.twist : palette.main;
   drawPolygon(HAZARD_SHAPES[o.type],o.size);
   if (o.type !== "triangle") {
     ctx.shadowBlur = 12;
@@ -3533,8 +3550,8 @@ function drawChapterFX(){
  const l=levels[levelRun.index],c=chapters[l.chapter],gravity=campaignGravity();
  if(gravity){
   ctx.save();const side=gravity<0?0:W,gradient=ctx.createLinearGradient(side,0,side+(gravity<0?1:-1)*W*.35,0);
-  gradient.addColorStop(0,c.color+"60");gradient.addColorStop(1,c.color+"00");ctx.fillStyle=gradient;ctx.fillRect(gravity<0?0:W*.65,145,W*.35,H*.65);
-  ctx.globalAlpha=.85;ctx.fillStyle=c.color;ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("GRAVITY "+(gravity<0?"LEFT":"RIGHT"),W/2,164);ctx.restore();
+  gradient.addColorStop(0,GRAVITY_COLOR+"60");gradient.addColorStop(1,GRAVITY_COLOR+"00");ctx.fillStyle=gradient;ctx.fillRect(gravity<0?0:W*.65,145,W*.35,H*.65);
+  ctx.globalAlpha=.85;ctx.fillStyle=GRAVITY_COLOR;ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("GRAVITY "+(gravity<0?"LEFT":"RIGHT"),W/2,164);ctx.restore();
  }
  if(l.lockdown&&obstacles.some(o=>o.gateLock!==undefined&&o.y>0&&!o.passed)){
   ctx.save();ctx.strokeStyle="#ff9f93";ctx.lineWidth=2;ctx.strokeRect(2,151,W-4,H*.65);ctx.fillStyle="#ffbba8";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("LOCKDOWN",W/2,178);ctx.restore();
