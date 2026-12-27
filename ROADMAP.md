@@ -300,3 +300,10 @@ Continue real-iPhone playtesting of the approved progression and higher-difficul
 ## Founder-approved 75-level release
 - [x] Founder approved publishing the 75-level campaign and actual coin-image result display to main after private preview delivery. Prior automated validation remains in place; physical-device feedback on the new levels remains open.
 - [x] Retained the previous main version in the dedicated pre-release backup branch.
+
+
+## Seven new Endless hazards — private candidate
+- [x] Laser Sweep, Closing Gates, Orbital Blades, Pulse Mines, Crossfire, Splitting Shards and Phantom Trail. Moving Tunnel deliberately excluded. Existing 14 formations and all 75 campaign routes retained; existing speed curve unchanged.
+- [x] Shared visual and collision geometry, reserved safe routes, warning markers, conservative inter-wave clearance based on actual rear rows and full-width movement time, pressure/recovery weighting. Boost and Coin Rush clear deferred waves.
+- [x] Automated validation: 1,165 premium-polish, 240 progression, 491 daily, 186 toolbar, 456 campaign-traversal assertions. New hazards tested both orientations, multiple phases, three phone sizes and mixed old/new high-speed traversals without shielding. All 150 simulated completions of levels 26–75 succeeded. Physical iPhone visual and difficulty feedback still pending; local browser runtime unavailable.
+- [ ] Founder approval before updating main.
