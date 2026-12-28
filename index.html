@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ij8g3PazBJrej32Z1F5RBtsNgZz74wIE0vJrXYjfufU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SXnkEmU+FXmBHRWtD+A99yNroR9eG/48mio6SlLL04Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
 <meta name="theme-color" content="#03060c">
@@ -1752,16 +1752,26 @@ function collectDrop(d,source="pickup"){
  }
  addStat("powerUses");saveProfile();updateRunTools();pulse(playerX(),player.y,powerCatalog[d.kind].color,54);startPowerVisual(d.kind);playCue(d.kind);tactile("power");return true;
 }
+// Pull coins in two dimensions, including those just below the player. Collection
+// still happens only at contact; normal hazard checks and coin banking remain intact.
+function advanceMagnetCoin(d,dt,fallSpeed,px,py,width,active){
+ d.y+=fallSpeed*dt;
+ if(!active||d.kind!=="coin"||width<=0)return;
+ const dx=px-d.x*width,dy=py-d.y,dist=Math.hypot(dx,dy);
+ if(dist>175||dist<=0)return;
+ const step=Math.min(dist,(280+dist*3.2)*dt);
+ d.x+=dx/dist*step/width;
+ d.y+=dy/dist*step;
+}
 // Collect coins using actual player position. No pre-awarded or duplicate rewards.
 function advanceCoinFlow(dt,speed){
  let collected=0,write=loot.length-1;
- const delta=speed*dt,px=playerX(),py=player.y,pull=magnet>0?1-Math.exp(-14*dt):0;
+ const px=playerX(),py=player.y;
  // Compact survivors in reverse iteration order, preserving the exact
  // original collection order, without hundreds of individual array splices.
  for(let i=loot.length-1;i>=0;i--){
-  const d=loot[i];d.y+=delta;
+  const d=loot[i];advanceMagnetCoin(d,dt,speed,px,py,W,magnet>0);
   const dy=d.y-py;
-  if(pull&&Math.abs(dy)<175)d.x+=(player.xRatio-d.x)*pull;
   const dx=d.x*W-px;
   if(Math.abs(dy)<22&&dx*dx+dy*dy<22*22){bankCoin(d,false);collected++}
   else if(d.y<=H+30)loot[write--]=d;
@@ -1834,9 +1844,8 @@ function tickLoot(dt,speed){
   else rareAt=.6;
  }
  for(let i=loot.length-1;i>=0;i--){
-  const d=loot[i];d.y+=speed*dt;
+  const d=loot[i];advanceMagnetCoin(d,dt,speed,playerX(),player.y,W,magnet>0);
   const dy=d.y-player.y;
-  if(d.kind==="coin"&&magnet>0&&Math.abs(dy)<175)d.x+=(player.xRatio-d.x)*(1-Math.exp(-14*dt));
   const x=d.x*W;
   if(obstacles.some(o=>Math.abs(o.y-d.y)<55&&hitsObstacle(o,x,d.y,d.kind==="coin"?13:18))){
    loot.splice(i,1);continue;

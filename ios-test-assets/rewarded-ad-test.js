@@ -185,13 +185,13 @@
     if (typeof state === 'undefined' || state !== 'menu' || overlay.querySelector('h2')?.textContent !== 'Settings') return;
     const panel = overlay.querySelector('.panel');
     if (!panel || panel.querySelector('#nova-ad-test')) return;
-    const section = document.createElement('section');
+    const section = document.createElement('details');
     section.id = 'nova-ad-test';
     section.className = 'guideItem';
-    const heading = document.createElement('strong');
+    const heading = document.createElement('summary');
     heading.textContent = 'Developer ad test';
     const description = document.createElement('p');
-    description.textContent = 'Founder-only test. Requests Google consent and a non-personalised demo ad over the internet. Google may process device or diagnostic data. No revenue or game rewards.';
+    description.textContent = 'Test ads only. Online and consent required; Google may process device or diagnostic data. No charges or test-button rewards.';
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'wide'; button.textContent = 'Watch test advert';
     button.disabled = controller.busy;
@@ -246,15 +246,43 @@
   function addButton(parent, value) {
     const el = addText(parent, 'button', value); el.type = 'button'; el.className = 'wide'; return el;
   }
+  function startReviveCountdown(run) {
+    overlay.replaceChildren();
+    const panel=document.createElement('div');panel.className='panel nova-countdown';
+    addText(panel,'h1','Get ready');
+    const counter=addText(panel,'div','3');counter.className='nova-count-number';counter.setAttribute('aria-live','polite');
+    addText(panel,'p','Shield ready');
+    overlay.append(panel);overlay.classList.remove('hidden');overlay.scrollTop=0;
+    page='revive-countdown';
+    let timer, remaining=3;
+    const current=()=>state==='paused'&&page==='revive-countdown'&&ledger.current===run&&panel.isConnected;
+    const stop=()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);};
+    function tick(){
+      if(!current()){stop();return;}
+      if(document.hidden)return;
+      remaining--;
+      if(remaining>0){counter.textContent=String(remaining);timer=setTimeout(tick,1000);return;}
+      stop();
+      if(!resumeGame()&&current())showPausePanel();
+    }
+    function visibility(){
+      clearTimeout(timer);
+      if(!current()){stop();return;}
+      remaining=3;counter.textContent='3';
+      if(!document.hidden)timer=setTimeout(tick,1000);
+    }
+    document.addEventListener('visibilitychange',visibility);
+    if(!document.hidden)timer=setTimeout(tick,1000);
+  }
   function renderRevive(run) {
     overlay.replaceChildren();
     const panel = document.createElement('div'); panel.className = 'panel nova-revive';
-    addText(panel, 'h1', 'SECOND CHANCE');
+    addText(panel, 'h1', 'Second chance?');
     const icon=addText(panel,'div','✦');icon.className='nova-revive-icon';icon.setAttribute('aria-hidden','true');
-    addText(panel, 'p', 'Revive with a 3-second shield.');
-    const ad = addButton(panel, '▶ WATCH AD · REVIVE');
-    const end = addButton(panel, 'END RUN'); end.classList.add('secondary');
-    addText(panel,'small','Test advert · One revive per run · Internet required');
+    addText(panel, 'p', 'Keep going with a 3s shield.');
+    const ad = addButton(panel, '▶ Watch ad · Revive');
+    const end = addButton(panel, 'End run'); end.classList.add('secondary');
+    addText(panel,'small','Test ad · Once per run · Online only');
     const status = addText(panel, 'p', ''); status.setAttribute('role', 'status');
     overlay.append(panel); overlay.classList.remove('hidden'); overlay.scrollTop = 0;
     const eligible = () => state === 'ad-revive' && !levelRun && !runFinalised;
@@ -265,7 +293,7 @@
     ad.addEventListener('click', async () => {
       if (controller.busy || !eligible()) return;
       ad.disabled = end.disabled = true;
-      status.textContent = 'Checking consent and loading test advert…';
+      status.textContent = 'Loading ad…';
       const result = await ledger.claim(run, 'revive', eligible, () => {
         if (!ensureProfileReady()) return false;
         rewindUnfinishedWaves();
@@ -275,14 +303,13 @@
         return true;
       });
       if (result === 'granted') {
-        // Resume is a separate user action; never run under or behind the ad.
-        showPausePanel();
-        const heading = overlay.querySelector('h1'); if (heading) heading.textContent = 'RELIT';
+        // Start only after the verified ad reward and close; all gameplay stays frozen.
+        startReviveCountdown(run);
         return;
       }
       if (!eligible()) return;
       status.textContent = messages[result] || 'No reward received.';
-      ad.textContent = result === 'save-failed' ? 'RETRY REVIVE' : '▶ WATCH AD · REVIVE';
+      ad.textContent = result === 'save-failed' ? 'Retry revive' : '▶ Watch ad · Revive';
       ad.disabled = end.disabled = false;
     });
   }
@@ -322,8 +349,8 @@
     if (!actions || overlay.querySelector('#nova-double-test')) return;
     const run = ledger.current, amount = runCoins;
     const section = document.createElement('section'); section.id = 'nova-double-test'; section.className = 'guideItem';
-    const btn = addButton(section, '▶ DOUBLE COINS · +' + amount);
-    addText(section,'small','Optional test advert');
+    const btn = addButton(section, '▶ Double coins · +' + amount);
+    addText(section,'small','Test ad · Optional');
     const status = addText(section, 'p', ''); status.setAttribute('role', 'status');
     actions.after(section);
     if (run.double === 'granted') { btn.disabled = true; status.textContent = '+' + amount + ' bonus coins saved.'; }
@@ -364,16 +391,16 @@
     const section = document.createElement('section'); section.id = 'nova-trial'; section.className = 'guideItem';
     const pending = trial.pending;
     if (pending) {
-      addText(section, 'p', 'Next Endless: ' + pending.label);
-      addButton(section, 'CANCEL TRIAL').addEventListener('click', () => { trial.clear(); section.remove(); mountTrial(); });
+      addText(section, 'p', 'Ready for Endless: ' + pending.label);
+      addButton(section, 'Cancel').addEventListener('click', () => { trial.clear(); section.remove(); mountTrial(); });
     } else {
       const index = skinPage ? selection : trailSelection;
       const item = skinPage ? catalog[index] : trailPage ? trailCatalog[index] : null;
       const owned = skinPage ? profile.owned.includes(index) : trailPage ? profile.ownedTrails.includes(index) : false;
       if ((skinPage || trailPage) && (!item || item[1] === null || owned)) return;
       const offer = skinPage || trailPage ? {kind: skinPage ? 'skin' : 'trail', index, label: item[0] + ' (one run)'} : {kind: 'shield', seconds: 5, label: '5-second starting shield'};
-      const btn = addButton(section, '▶ '+(skinPage||trailPage?'TRY FOR ONE RUN':'START WITH SHIELD'));
-      addText(section,'small',offer.label+' · Next Endless · Test ad');
+      const btn = addButton(section, '▶ '+(skinPage||trailPage?'Try for one run':'Start with shield'));
+      addText(section,'small',(skinPage||trailPage?'Next Endless run':'5s shield · Next Endless')+' · Test ad');
       const status = addText(section, 'p', ''); status.setAttribute('role', 'status');
       btn.addEventListener('click', async () => {
         if (controller.busy || storeBusy || trial.pending || state !== 'menu') return;
@@ -521,6 +548,112 @@
     .nova-result .mini{font-size:12px}
     @media(max-height:700px){.nova-map-path{grid-template-rows:repeat(5,57px)}.nova-map-cell button{height:51px;width:51px}.nova-map-cell.link-down::after{height:calc(100% + 6px)}}
 
+    /* A single compact, phone-first arcade theme. No negative margins or clipped headers. */
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    #overlay{padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 15%,#102c40c9,#050a13f2 72%);scroll-padding-top:64px;}
+    #overlay .panel{max-width:410px;margin:0 auto;padding-bottom:12px;}
+    #overlay:has(.nova-home,.nova-revive,.nova-countdown,.nova-result) .panel{margin:auto}
+    #overlay .top{position:sticky;top:0;margin:0 0 12px;padding:4px 2px 9px;border-radius:0;background:#0b1826f5;box-shadow:0 5px 10px #050a1355;gap:8px}
+    #overlay .top button{min-height:44px;padding:8px 13px;background:#152a3c;border-color:#345267;font-size:14px;letter-spacing:0}
+    #overlay .top strong{font-size:15px;white-space:nowrap}
+    #overlay h2{font-size:25px;letter-spacing:-.45px;margin:10px 0 14px}
+    #overlay h1{letter-spacing:-.5px}
+    #overlay button{letter-spacing:0;min-height:44px;box-shadow:none;touch-action:manipulation}
+    #overlay button:not(.tile):not(.current):not(:disabled):active{transform:scale(.97)}
+    #overlay button:focus-visible,#overlay summary:focus-visible{outline:2px solid #b3fbff;outline-offset:3px}
+    #overlay .shopTabs{gap:5px;position:relative;margin:0 0 10px}
+    #overlay .shopTabs button{font-size:clamp(10px,3vw,13px);min-width:0;white-space:normal;padding:7px 3px;border-radius:11px;background:#0b1928;color:#c7dceb}
+    #overlay .shopTabs button.current{background:#174355;border-color:#5bddef;color:#a5faff}
+    .nova-home-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+    .nova-home .nova-home-header .rankCard{flex:1;padding:6px 0;margin:0;border:0;background:none}
+    .nova-home .nova-home-header .rankTop strong{font-size:14px}
+    .nova-home .nova-home-header .rankTop span{font-size:11px}
+    .nova-home .nova-home-header .wallet{white-space:nowrap;margin:0;border:1px solid #745d2f;background:#261e17;padding:9px 12px;border-radius:22px;font-size:14px}
+    .nova-home #homeAvatar{width:124px;height:100px;margin:5px auto 0;filter:drop-shadow(0 0 20px #57d7fc22)}
+    .nova-home .homeBrand{font-size:clamp(30px,9vw,40px);font-weight:900;letter-spacing:.04em!important;line-height:1.08;margin:4px 0 14px;color:#edfcff;text-shadow:0 0 28px #28cbff60}
+    .nova-home .modeButtons{grid-template-columns:1fr;gap:9px;margin:14px 0 8px}
+    .nova-home .modeButtons button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:5px;min-height:65px;padding:14px 17px;border-radius:18px;box-shadow:none}
+    .nova-home .modeButtons strong{font-size:19px}
+    .nova-home .modeButtons button span{font-size:12px;margin:0;white-space:nowrap}
+    .nova-home #startButton{background:linear-gradient(112deg,#a1faff,#55cfe9);border-color:#9ff5fc;color:#071923}
+    .nova-home .modeButtons .secondary{background:linear-gradient(115deg,#203b54,#14233b);color:#e1f5ff;border-color:#365c7c}
+    .nova-home .best{margin:9px 0 13px;font-size:13px;letter-spacing:0;color:#aac4d6}
+    .nova-home .nova-home-nav{gap:8px;margin-top:11px}
+    .nova-home .nova-home-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:7px 2px;font-size:12px;border-radius:14px;background:#101f31}
+    .nova-nav-icon{font-size:21px;line-height:1.05;color:#7de7fe}
+    .nova-home .nova-home-nav button[data-go="rewards"] .nova-nav-icon{color:#ffd47a}
+    #nova-trial{border:1px solid #304762;background:#111d2d;border-radius:13px;margin:8px 0;padding:8px}
+    #nova-trial button,#nova-double-test button{background:#172f42;color:#8bedfd;border-color:#3a6076;font-size:14px;min-height:44px}
+    #nova-trial p,#nova-double-test p{font-size:12px}
+    .nova-power-switch{background:#071321;border-radius:13px;padding:4px;gap:4px;margin:8px 0 10px}
+    .nova-power-switch button{font-size:14px;border:0;min-height:44px;border-radius:10px}
+    .nova-power-switch button.current{color:#a5faff;background:#23495b}
+    .nova-power-grid{gap:9px;margin:0}
+    .nova-power-card{padding:8px;gap:5px;background:radial-gradient(ellipse at 50% 0%,#233c52,#101b2d 66%);border:1px solid #344b62;border-radius:16px;overflow:hidden}
+    .nova-power-card canvas.nova-power-icon{height:57px;width:100%;aspect-ratio:auto;object-fit:contain;background:transparent;border-radius:10px}
+    .nova-power-info{text-align:center;min-width:0}
+    .nova-power-card h3{font-size:15px;margin:0;text-align:center}
+    .nova-power-card p{font-size:12px;color:#c2d6e6;margin:3px 0}
+    .nova-power-card .nova-stock{display:block;font-size:12px;color:#ffd67a;margin:2px 0}
+    .nova-power-card .nova-price{font-size:13px;min-height:44px;margin-top:3px;background:#7ce7f7;border:0;color:#0b1a25;padding:7px 3px}
+    .nova-power-card.nova-power-wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(56px,.75fr) minmax(0,1.2fr) minmax(85px,1fr);align-items:center;gap:6px;padding:9px}
+    .nova-power-wide .nova-power-info{text-align:left}
+    .nova-power-wide .nova-power-info h3{text-align:left}
+    .nova-power-wide .nova-price{margin:0}
+    .nova-power-wide canvas.nova-power-icon{height:52px}
+    .nova-store-grid:not(.nova-power-grid){gap:10px}
+    .nova-product:not(.nova-power-card){padding:9px;border-radius:17px;border-color:#314760}
+    .nova-product:not(.nova-power-card) h3{font-size:15px}
+    .nova-product:not(.nova-power-card) p{font-size:12px;line-height:1.4}
+    .nova-product:not(.nova-power-card) .nova-price{background:#86eafa;color:#071824;border:0}
+    .nova-product:not(.nova-power-card) .nova-price.secondary{background:#183447;color:#b3f0ff}
+    .nova-store-status:empty{display:none}
+    .nova-store-status{font-size:12px;margin:8px 0}
+    .nova-map-path{grid-template-rows:repeat(5,61px);gap:6px 0}
+    .nova-map-cell button{border-radius:50%;width:56px;height:56px;min-height:44px}
+    .nova-map-cell button.boss{border-radius:17px}
+    .nova-map-cell button:disabled{opacity:.68}
+    .nova-map-detail{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:12px;border-radius:15px}
+    .nova-map-detail h3,.nova-map-detail p{grid-column:1}
+    .nova-map-detail button{grid-column:2;grid-row:1/3;width:auto;min-width:96px;margin:0}
+    .nova-map-detail details{grid-column:1/-1;min-height:36px}
+    .nova-map-detail details summary{padding:8px 0;cursor:pointer}
+    .cosmeticFilters{flex-wrap:nowrap;overflow-x:auto;padding:0 0 6px;scrollbar-width:none}
+    .cosmeticFilters button{flex:none;min-height:44px!important;white-space:nowrap}
+    .lockerPreview{border-radius:18px;margin-bottom:9px}
+    .lockerPreview canvas{height:clamp(94px,24vw,130px);object-fit:cover}
+    .tile{border-radius:14px;min-height:98px}
+    .shopAction{margin:0 0 10px;border-radius:13px}
+    .nova-result h1{font-size:34px;margin:13px 0}
+    .nova-result .nova-result-head button{background:#233c51;color:#e3f8ff;padding:10px 17px;min-width:96px}
+    .nova-result .resultHero{border-radius:22px;padding:18px 10px;background:radial-gradient(ellipse at top,#233d55,#0c1929 80%);margin-bottom:10px}
+    .nova-result .resultHero .bigScore{font-size:clamp(47px,14vw,68px);letter-spacing:-2px}
+    .nova-result .resultHero .scoreLabel{font-size:13px;letter-spacing:0}
+    .nova-result .nova-result-stats{margin:12px 0 0}
+    .nova-result .nova-result-stats span{display:block;font-size:12px;color:#b5c7d4}
+    .nova-result .resultActions button{min-height:52px;font-size:17px;border-radius:14px}
+    .nova-result details{background:transparent;border:0;border-bottom:1px solid #375168;border-radius:0}
+    .nova-revive,.nova-countdown{text-align:center}
+    .nova-revive h1{font-size:34px;margin:8px 0}
+    .nova-revive p{font-size:16px;color:#c9dfec}
+    .nova-revive button{min-height:52px;font-size:16px;border-radius:15px;margin:8px 0}
+    .nova-countdown h1{font-size:29px;margin-bottom:12px;color:#e9faff}
+    .nova-count-number{font-size:clamp(86px,29vw,126px);line-height:1.3;font-weight:900;color:#a6f6ff;text-shadow:0 0 34px #41d8ff8c;font-variant-numeric:tabular-nums}
+    .nova-countdown p{color:#b8dce9;font-size:15px}
+    .settingRow{padding:9px 2px}
+    .settingRow strong{font-size:15px}
+    .volumeRow{padding:5px 2px 10px}
+    #nova-ad-test summary,.nova-more summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:44px;color:#b6e7f5}
+    #nova-ad-test button{font-size:13px;padding:10px 4px;margin-top:8px}
+    .nova-more{padding:8px 0;border-bottom:1px solid #31485e;margin:8px 0;text-align:left}
+    .statTile{background:#0f2234;border-radius:14px}
+    .loginGrid{gap:7px}
+    .loginDay{border-radius:15px}
+    .task button,.challengeTask button{border-radius:11px}
+    @media(max-width:350px){#overlay{padding-left:9px;padding-right:9px}.nova-home .modeButtons strong{font-size:16px}.nova-home .nova-home-header .rankTop span{font-size:10px}.nova-power-card h3{font-size:14px}.nova-power-card.nova-power-wide{grid-template-columns:55px minmax(0,1fr) 85px}.nova-power-grid{gap:7px}}
+    @media(max-height:700px){.nova-home #homeAvatar{width:94px;height:78px}.nova-home .modeButtons button{min-height:54px;padding:9px 12px}.nova-home .nova-home-nav button{min-height:54px}.nova-map-path{grid-template-rows:repeat(5,52px)}.nova-map-cell button{width:48px;height:48px}.nova-power-card canvas.nova-power-icon{height:48px}}
+    @media(prefers-reduced-motion:reduce){#overlay button{transform:none!important;animation:none!important}}
+
   `;
   document.head.append(style);
   function drawStoreArt(canvas, offer) {
@@ -564,10 +697,10 @@
     if (old) old.remove();
     const content = document.createElement('div'); content.className = 'nova-store-content';
     section.append(content);
-    const note=addText(content,'p','Local StoreKit test only · no real charges. Prices are provisional.');note.className='nova-store-note';
+    const note=addText(content,'p','Test shop · No real charges · Trial prices');note.className='nova-store-note';
     if (storeSnapshot) {
       const offers=shopOffers(storeSnapshot.products);
-      for (const [label, list] of [['Coin bundles',offers.filter(o=>o.type==='coins')],['Upgrades & cosmetics',offers.filter(o=>o.type!=='coins')]]) {
+      for (const [label, list] of [['Coin bundles',offers.filter(o=>o.type==='coins')],['Extras',offers.filter(o=>o.type!=='coins')]]) {
         if(!list.length) continue;
         const heading=addText(content,'h2',label);heading.className='nova-store-title';
         const grid=document.createElement('div');grid.className='nova-store-grid';content.append(grid);
@@ -584,10 +717,10 @@
           btn.addEventListener('click',()=>runStore(async()=>{
             const response=await store.buy({productId:offer.id});
             if(response?.status==='pending'){storeNotice='Test purchase pending; refresh later.';return;}
-            if(response?.status==='cancelled'){storeNotice='Test purchase cancelled. Nothing awarded.';return;}
+            if(response?.status==='cancelled'){storeNotice='Purchase cancelled.';return;}
             if(response?.status!=='verified')throw Error('Unverified test purchase');
             const incomplete=await refreshStore();
-            storeNotice=incomplete?'Some delivery remains pending. Refresh to retry without another purchase.':'Verified local test purchase processed.';
+            storeNotice=incomplete?'Some delivery remains pending. Refresh to retry without another purchase.':'Test purchase complete.';
           }));
           if(offer.type==='premium'&&owned){
             const equip=addButton(card,premiumEquipped?'UNEQUIP SET':'EQUIP SET');equip.className='nova-price secondary';
@@ -597,15 +730,15 @@
       }
       if(!offers.length)addText(content,'p','No local products loaded. Verify the Nova-Local-Test scheme in Xcode.');
     } else {
-      addText(content,'p',storeBusy?'Loading test products…':'Refresh to view local test products.');
+      addText(content,'p',storeBusy?'Loading shop…':'Tap Refresh to load the test shop.');
     }
     const tools=document.createElement('div');tools.className='nova-store-tools';content.append(tools);
-    const refresh=addButton(tools,'REFRESH PRODUCTS');refresh.classList.add('secondary');
-    refresh.addEventListener('click',()=>runStore(async()=>{const pending=await refreshStore();storeNotice=pending?'Pending delivery; retry refresh.':'Local test store refreshed.';}));
-    const restore=addButton(tools,'RESTORE PURCHASES');restore.classList.add('secondary');
+    const refresh=addButton(tools,'Refresh');refresh.classList.add('secondary');
+    refresh.addEventListener('click',()=>runStore(async()=>{const pending=await refreshStore();storeNotice=pending?'Pending delivery; retry refresh.':'Shop refreshed.';}));
+    const restore=addButton(tools,'Restore purchases');restore.classList.add('secondary');
     restore.addEventListener('click',()=>runStore(async()=>{
       const pending=await refreshStore(true);
-      storeNotice=pending?'Some delivery still pending.':storeSnapshot.entitlements.length?'Eligible permanent test purchases restored.':'No permanent test purchases to restore.';
+      storeNotice=pending?'Some delivery still pending.':storeSnapshot.entitlements.length?'Purchases restored.':'Nothing to restore.';
     }));
     const status=addText(content,'p',storeNotice);status.className='nova-store-status';status.setAttribute('role','status');
   }
@@ -615,7 +748,7 @@
     const controls = [...overlay.querySelectorAll('button')].map(b => [b,b.disabled]);
     for (const [b] of controls) b.disabled = true;
     try { await operation(); }
-    catch { policy.enable(false); storeNotice = 'Local test store unavailable or transaction interrupted. Check Xcode configuration and refresh.'; }
+    catch { policy.enable(false); storeNotice = 'Shop unavailable. Run Nova-Local-Test in Xcode and refresh.'; }
     finally {
       storeBusy = false;
       for (const [b, disabled] of controls) if (b.isConnected) b.disabled = disabled;
@@ -697,7 +830,24 @@
     addText(goals,'p','★ Clear the level');addText(goals,'p','★★ '+l.coinGoal+' regular coins');addText(goals,'p','★★★ Coin goal + 400 skill points (score '+(l.baseline+400)+')');
   }
   const powerShort={boost:'Hyperdrive',magnet:'Magnet',shield:'Shield',doubleCoins:'2× Coins',doubleScore:'2× Score'};
-  const powerIcons={boost:'➤',magnet:'∩',shield:'⬡',doubleCoins:'2× ◉',doubleScore:'2× ★'};
+  function drawPowerArt(art,kind,color){
+    const c=art.getContext('2d');if(!c)return;
+    c.save();c.translate(80,40);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=6;c.lineCap='round';c.lineJoin='round';c.shadowColor=color;c.shadowBlur=12;
+    if(kind==='magnet'){
+      c.beginPath();c.moveTo(-20,18);c.lineTo(-20,-3);c.arc(0,-3,20,Math.PI,0);c.lineTo(20,18);c.stroke();
+      c.shadowBlur=0;c.strokeStyle='#f6fbff';c.beginPath();c.moveTo(-20,11);c.lineTo(-20,18);c.moveTo(20,11);c.lineTo(20,18);c.stroke();
+    }else if(kind==='shield'){
+      c.beginPath();c.moveTo(0,-28);c.lineTo(23,-18);c.lineTo(20,3);c.quadraticCurveTo(16,19,0,28);c.quadraticCurveTo(-16,19,-20,3);c.lineTo(-23,-18);c.closePath();c.stroke();
+    }else if(kind==='boost'){
+      c.beginPath();c.moveTo(-22,5);c.lineTo(4,-25);c.lineTo(23,-25);c.lineTo(23,-6);c.lineTo(-7,21);c.stroke();
+      c.beginPath();c.moveTo(-26,20);c.lineTo(-7,1);c.stroke();
+    }else{
+      c.font='bold 31px system-ui';c.textAlign='right';c.textBaseline='middle';c.fillText('2×',-9,1);
+      c.translate(23,0);
+      if(kind==='doubleCoins'){c.beginPath();c.arc(0,0,21,0,Math.PI*2);c.stroke();c.lineWidth=3;c.beginPath();c.moveTo(0,-10);c.lineTo(0,10);c.stroke();}
+      else{c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?10:24;if(i)c.lineTo(Math.cos(a)*r,Math.sin(a)*r);else c.moveTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fill();}
+    }c.restore();
+  }
   function renderPowerGrid(panel,initial=false){
     if(!panel||page!=='powers')return;
     if(initial){for(const el of [...panel.children])if(el.classList.contains('powerCard')||el.classList.contains('mini'))el.remove();}
@@ -705,7 +855,7 @@
     const section=document.createElement('section');section.id='nova-power-grid';
     panel.querySelector('.shopTabs')?.after(section);
     const tabs=document.createElement('div');tabs.className='nova-power-switch';section.append(tabs);
-    for(const [key,label] of [['items','Buy items'],['upgrades','Upgrade']]){
+    for(const [key,label] of [['items','Buy'],['upgrades','Upgrades']]){
       const tab=addButton(tabs,label);tab.className=powerMode===key?'current':'';
       tab.setAttribute('aria-pressed',String(powerMode===key));tab.addEventListener('click',()=>{powerMode=key;renderPowerGrid(panel);});
     }
@@ -714,18 +864,20 @@
       if(!Number.isSafeInteger(item.price)||item.price<=0)continue;
       const upgrade=powerMode==='upgrades',spec=upgradeCatalog[kind],tier=profile.upgrades[kind],max=tier===spec.values.length-1,stock=profile.stock[kind];
       const card=document.createElement('article');card.className='nova-product nova-power-card';card.style.setProperty('--ink',item.color);grid.append(card);
-      const art=addText(card,'div',powerIcons[kind]);art.className='nova-power-icon';art.setAttribute('aria-hidden','true');
-      addText(card,'h3',powerShort[kind]);
+      if(kind==='doubleScore')card.classList.add('nova-power-wide');
+      const art=document.createElement('canvas');art.width=160;art.height=80;art.className='nova-power-icon';art.setAttribute('aria-hidden','true');card.append(art);drawPowerArt(art,kind,item.color);
+      const info=document.createElement('div');info.className='nova-power-info';card.append(info);
+      addText(info,'h3',powerShort[kind]);
       const value=powerValue(kind),unit=spec.unit;
-      addText(card,'p',upgrade?(value+' '+unit+(max?'':' → '+spec.values[tier+1]+' '+unit)):(kind==='boost'?value+' points · Endless':kind==='magnet'?'Attract coins · '+value+'s':kind==='shield'?'Invincible · '+value+'s':'Double for '+value+'s'));
-      const stockText=addText(card,'span',upgrade?'Level '+tier+'/'+(spec.values.length-1):stock+'/'+MAX_STOCK+' stored');stockText.className='nova-stock';
+      addText(info,'p',upgrade?(value+' '+unit+(max?'':' → '+spec.values[tier+1]+' '+unit)):(kind==='boost'?value+' pts · Endless':kind==='magnet'?'Pull coins · '+value+'s':kind==='shield'?'Protection · '+value+'s':'Lasts '+value+'s'));
+      const stockText=addText(info,'span',upgrade?'Level '+tier+'/'+(spec.values.length-1):stock+'/'+MAX_STOCK+' ready');stockText.className='nova-stock';
       const cost=upgrade?spec.costs[tier]:item.price,unavailable=upgrade?max:stock>=MAX_STOCK;
-      const button=addButton(card,unavailable?(upgrade?'MAXED':'FULL'):(upgrade?'UPGRADE':'BUY')+' · ◉ '+numberLabel(cost));button.className='nova-price';
+      const button=addButton(card,unavailable?(upgrade?'Max level':'Full'):(upgrade?'Upgrade':'Buy')+' · ◉ '+numberLabel(cost));button.className='nova-price';
       button.dataset.go=upgrade?'upgrade-'+kind+'-'+tier:'power-'+kind;button.disabled=unavailable||profile.coins<cost;
-      if(!unavailable&&profile.coins<cost)addText(card,'small','Need ◉ '+numberLabel(cost-profile.coins));
+      if(!unavailable&&profile.coins<cost){button.title='Need '+numberLabel(cost-profile.coins)+' more coins';button.textContent='◉ '+numberLabel(cost);}
       button.setAttribute('aria-label',unavailable?powerShort[kind]+' '+button.textContent:(upgrade?'Upgrade ':'Buy ')+powerShort[kind]+' for '+cost+' coins');
     }
-    const hint=addText(section,'small',powerMode==='upgrades'?'Permanent upgrades · items sold separately':'Stored items are used during a run.');hint.className='nova-store-note';
+    if(powerMode==='upgrades'){const hint=addText(section,'small','Upgrades are permanent. Buy power-ups separately.');hint.className='nova-store-note';}
   }
   function mountCompactResult(){
     if(!['over','complete'].includes(state)||page==='levels')return;
@@ -743,7 +895,7 @@
     panel.replaceChildren();panel.classList.add('nova-result');
     const header=document.createElement('div');header.className='nova-result-head';panel.append(header);
     home.textContent='⌂ Home';header.append(home,wallet);
-    title.removeAttribute('style');title.textContent=complete?'LEVEL CLEAR':l?'LEVEL FAILED':'RUN OVER';panel.append(title);
+    title.removeAttribute('style');title.textContent=complete?'Level complete!':l?'Try again':'Run over';panel.append(title);
     if(l)addText(panel,'small',(levelRun.index+1)+' · '+l.name);
     hero.replaceChildren();panel.append(hero);
     if(complete){const stars=addText(hero,'div','★'.repeat(levelRun.stars)+'☆'.repeat(3-levelRun.stars));stars.style.color='#ffd66f';stars.style.fontSize='32px';stars.setAttribute('aria-label',levelRun.stars+' of 3 stars');}
@@ -756,10 +908,10 @@
     const third=document.createElement('div');stats.append(third);addText(third,'strong','+'+numberLabel(Math.max(0,profile.xp-runStartXP)));addText(third,'span','XP');
     if(coinIcon)coinIcon.remove();
     const actions=document.createElement('div');actions.className='resultActions retryAction';panel.append(actions);
-    if(next){next.textContent='NEXT LEVEL';actions.append(next);}
-    retry.textContent=complete?'REPLAY':'TRY AGAIN';actions.append(retry);
-    if(map){map.textContent='LEVEL MAP';actions.append(map);}
-    const details=document.createElement('details');panel.append(details);addText(details,'summary','Run details');
+    if(next){next.textContent='Next level';actions.append(next);}
+    retry.textContent=complete?'Replay':'Try again';actions.append(retry);
+    if(map){map.textContent='Level map';actions.append(map);}
+    const details=document.createElement('details');panel.append(details);addText(details,'summary','Stats & sharing');
     if(l){originalHero.className='mini';details.append(originalHero);}else addText(details,'p','Best weave ×'+bestWeave);
     for(const el of detailNodes)details.append(el);
     if(shareNodes.length){const share=document.createElement('div');share.className='resultActions';details.append(share);for(const el of shareNodes)share.append(el);}
@@ -772,16 +924,70 @@
     const grid=document.createElement('div');grid.className='nova-home-nav';
     for(const btn of buttons){
       const action=btn.dataset.go;
-      if(action==='guide')btn.textContent='How to play';
-      if(action==='rewards')btn.textContent=btn.textContent.includes('Ready')?'Daily rewards •':'Daily rewards';
-      grid.append(btn);
+      const labels={shop:['◈','Locker'],tasks:['★',btn.textContent],profile:['●','Profile'],rewards:['✦',btn.textContent.includes('Ready')?'Rewards •':'Rewards'],guide:['?','How to play'],settings:['⚙','Settings']};
+      const [glyph,label]=labels[action]||['',btn.textContent];
+      btn.replaceChildren();const icon=addText(btn,'span',glyph);icon.className='nova-nav-icon';icon.setAttribute('aria-hidden','true');addText(btn,'span',label);grid.append(btn);
     }
     nav.querySelectorAll('.nav').forEach(el=>el.remove());
     nav.append(grid);
+    const header=document.createElement('div');header.className='nova-home-header';panel.prepend(header);
+    const rank=nav.querySelector('.rankCard'),wallet=nav.querySelector('.wallet');if(rank)header.append(rank);if(wallet)header.append(wallet);
+    const start=panel.querySelector('#startButton'),levelsButton=panel.querySelector('[data-go="levels"]');
+    if(start){start.replaceChildren();addText(start,'strong','▶  Play Endless');addText(start,'span','Beat your best');}
+    if(levelsButton){levelsButton.replaceChildren();addText(levelsButton,'strong','Campaign');addText(levelsButton,'span',profile.clearedLevels+' / '+levels.length+' levels');}
+    const bestNode=panel.querySelector('#menuBest');if(bestNode)bestNode.textContent='Best score  '+numberLabel(best);
+  }
+  function polishPanel(panel){
+    if(panel.dataset.novaSurface!==undefined)return;
+    panel.dataset.novaSurface=state==='menu'?(page||'home'):state==='paused'?'pause':'result';
+    const top=panel.querySelector('.top button');if(top)top.textContent='‹ Back';
+    const heading=panel.querySelector('h2');
+    if(page==='levels'&&heading)heading.textContent='Campaign';
+    if(page==='shop'&&heading)heading.textContent='Locker';
+    if(page==='trails'&&heading)heading.textContent='Trails';
+    if(page==='settings'){
+      for(const row of panel.querySelectorAll('.settingRow')){
+        const label=row.querySelector('strong'),hint=row.querySelector('p');
+        if(label?.textContent==='Haptic feedback')label.textContent='Vibration';
+        if(hint&&label?.textContent!=='Reduced motion')hint.remove();
+        else if(hint)hint.textContent='Less animation';
+      }
+      for(const row of panel.querySelectorAll('.volumeRow label'))if(row.firstChild?.nodeType===3)row.firstChild.nodeValue=row.firstChild.nodeValue.replace('Sound effect volume','Sound volume');
+    }
+    if(page==='profile'){
+      const stats=panel.querySelector('.statGrid');if(stats&&stats.children.length>4){
+        const more=document.createElement('details');more.className='nova-more';addText(more,'summary','All stats');
+        const other=document.createElement('div');other.className='statGrid';
+        const tiles=[...stats.children];const primary=tiles.filter(el=>/^(Best Endless score|Runs finished|Campaign levels cleared|Coins collected)$/.test(el.querySelector('span')?.textContent));
+        if(primary.length===4){for(const el of tiles)if(!primary.includes(el))other.append(el);for(const el of primary)stats.append(el);more.append(other);stats.after(more);}
+      }
+      for(const el of panel.querySelectorAll('.mini'))if(el.textContent.startsWith('New lifetime totals'))el.remove();
+    }
+    if(page==='rewards'){
+      const mini=panel.querySelectorAll('.mini');if(mini[0])mini[0].textContent='Play daily to keep your streak. Miss a day and it resets.';
+      if(mini[1])mini[1].textContent=mini[1].textContent.split(' · ')[0];
+    }
+    if(page==='tasks'){
+      const h=panel.querySelectorAll('.challengeHeading h3');if(h[0])h[0].textContent='Daily';if(h[1])h[1].textContent='Ongoing';
+      for(const hint of panel.querySelectorAll('.challengeHint'))hint.textContent=hint.textContent.includes('reset')?'Claim before midnight UK time.':'Claim to unlock the next challenge.';
+    }
+    if(page==='guide'){
+      const copy=['Drag to steer left or right.','Dodge hazards. Five alternating close calls earn 100 points and 5 coins.','Grab coins, blue sparks and rare power-ups.','Tap a stored power-up to use it. Hyperdrive is Endless only. Coin Rush is a free pickup; a stored magnet works during Rush.','Endless: beat your best. Campaign: clear waves and cross the finish line.'];
+      [...panel.querySelectorAll('.guideItem p')].forEach((el,i)=>{if(copy[i])el.textContent=copy[i];});
+    }
+    if(state==='paused'&&page==='pause'){
+      panel.querySelector('.description')?.remove();
+      for(const btn of panel.querySelectorAll('button[data-go]'))btn.textContent=({resume:'Resume',settings:'Settings','end-run':'End run'})[btn.dataset.go]||btn.textContent;
+    }
+    if(page==='shop'||page==='trails'){
+      const buy=panel.querySelector('.shopAction');
+      if(buy)buy.textContent=buy.textContent.replace(' more coins',' coins').replace('Reward locked','Locked reward');
+    }
   }
   function mountGameUI(){
     const panel=overlay.querySelector('.panel');
     if(!panel)return;
+    polishPanel(panel);
     mountCompactHome(panel);
     if(page==='levels'&&panel.querySelector('.levelList'))renderLevelMap(panel,true);
     if(page==='powers'&&panel.querySelector('.powerCard'))renderPowerGrid(panel,true);
