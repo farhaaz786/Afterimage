@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SXnkEmU+FXmBHRWtD+A99yNroR9eG/48mio6SlLL04Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ovdtoZDQcN5UQ7Qcu5c2OO7zQKQQNCxe+GaCM1+UgKM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
 <meta name="theme-color" content="#03060c">
@@ -1550,7 +1550,7 @@ function updateRunTools(){
  renderPowerTimers();
 }
 function renderPowerTimers(){
- const timers={boost:[jet?Math.max(0,jet.duration-jet.time):0,jet?.duration||2.35],magnet:[magnet,powerValue("magnet")],shield:[shield,powerValue("shield")],doubleCoins:[doubleCoins,powerValue("doubleCoins")],doubleScore:[doubleScore,powerValue("doubleScore")]};
+ const timers={boost:[jet?Math.max(0,jet.duration-jet.time):0,jet?.duration||2.35],magnet:[magnet,magnetDuration||powerValue("magnet")],shield:[shield,powerValue("shield")],doubleCoins:[doubleCoins,powerValue("doubleCoins")],doubleScore:[doubleScore,powerValue("doubleScore")]};
  for(const [kind,view] of Object.entries(powerViews)){
   const [remaining,duration]=timers[kind];
   const active=remaining>0;
@@ -1640,7 +1640,7 @@ function challengeRunEnded(completedLevel=false){
 }
 // Inert adapter callbacks, for future verified ad-provider integration.
 const rewardCallbacks={onRewardedAdComplete(){},onRewardedAdFailed(){},onReviveReward(){},onDoubleCoinsReward(){},onPowerUpTrialReward(){}};
-let loot=[],metres=0,runCoins=0,jet=null,magnet=0,shield=0,coinRush=0,doubleCoins=0,doubleScore=0,rushRowY=0,rushSpacingPx=22,nextTrail=0,nextSingle=0,rareAt=0,burst=0;
+let loot=[],metres=0,runCoins=0,jet=null,magnet=0,magnetDuration=0,shield=0,coinRush=0,doubleCoins=0,doubleScore=0,rushRowY=0,rushSpacingPx=22,nextTrail=0,nextSingle=0,rareAt=0,burst=0;
 let trailHistory=[],trailSample=0;
 const TRAIL_LIFE=.65, TRAIL_SAMPLE=.025;
 function resetTrail(){trailHistory=[];trailSample=0;}
@@ -1663,7 +1663,7 @@ function tickMultipliers(dt){
 }
 function resetLoot(){
  resetTrail();
- loot=[];metres=runCoins=magnet=shield=coinRush=doubleCoins=doubleScore=rushRowY=burst=0;rushSpacingPx=22;jet=null;nextTrail=.55;nextSingle=levelRun?2.8+Math.random()*2:.9+Math.random()*.6;rareAt=12+Math.random()*10;
+ loot=[];metres=runCoins=magnet=magnetDuration=shield=coinRush=doubleCoins=doubleScore=rushRowY=burst=0;rushSpacingPx=22;jet=null;nextTrail=.55;nextSingle=levelRun?2.8+Math.random()*2:.9+Math.random()*.6;rareAt=12+Math.random()*10;
 }
 function recordRun(){
  profile.longest=Math.max(profile.longest,Math.floor(metres));
@@ -1736,7 +1736,7 @@ function collectDrop(d,source="pickup"){
  }else if(d.kind==="doubleScore"){
   doubleScore=powerValue("doubleScore");popups.push({text:"2× SCORE "+doubleScore+"s",x:W/2,y:player.y-78,life:1});
  }else if(d.kind==="magnet"){
-  magnet=powerValue("magnet");
+  magnet=magnetDuration=source==="trial"?30:powerValue("magnet");
   // Remove any uncollected Rush pickup already on screen; no free stacking.
   // Active Rush consists entirely of coins, so purchased magnets keep that flow.
   loot=loot.filter(drop=>drop.kind!=="rush");

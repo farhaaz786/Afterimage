@@ -320,9 +320,7 @@
     if (ok) {
       ledger.reset(); countedRun = false;
       activeTrial = trial.consume(!levelRun);
-      if (activeTrial?.kind === 'shield') {
-        shield = Math.max(shield, activeTrial.seconds); updateRunTools();
-      }
+      if (activeTrial?.kind === 'magnet') collectDrop({kind:'magnet'}, 'trial');
     }
     return ok;
   };
@@ -398,9 +396,9 @@
       const item = skinPage ? catalog[index] : trailPage ? trailCatalog[index] : null;
       const owned = skinPage ? profile.owned.includes(index) : trailPage ? profile.ownedTrails.includes(index) : false;
       if ((skinPage || trailPage) && (!item || item[1] === null || owned)) return;
-      const offer = skinPage || trailPage ? {kind: skinPage ? 'skin' : 'trail', index, label: item[0] + ' (one run)'} : {kind: 'shield', seconds: 5, label: '5-second starting shield'};
-      const btn = addButton(section, '▶ '+(skinPage||trailPage?'Try for one run':'Start with shield'));
-      addText(section,'small',(skinPage||trailPage?'Next Endless run':'5s shield · Next Endless')+' · Test ad');
+      const offer = skinPage || trailPage ? {kind: skinPage ? 'skin' : 'trail', index, label: item[0] + ' (one run)'} : {kind: 'magnet', label: '30s Magnet'};
+      const btn = addButton(section, '▶ '+(skinPage||trailPage?'Try for one run':'Watch ad · 30s Magnet'));
+      addText(section,'small',(skinPage||trailPage?'Next Endless run':'Next Endless run')+' · Test ad');
       const status = addText(section, 'p', ''); status.setAttribute('role', 'status');
       btn.addEventListener('click', async () => {
         if (controller.busy || storeBusy || trial.pending || state !== 'menu') return;

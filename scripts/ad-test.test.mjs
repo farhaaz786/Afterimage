@@ -96,10 +96,10 @@ test('demo wallet, settings, scores and lock namespace are separate; CSP is vali
 });
 
 test('one queued trial applies only to next Endless run, not campaign, and never stacks', () => {
-  const t = harness.createTrialQueue(), shield = {kind:'shield',seconds:5};
-  assert.equal(t.queue(shield),true); assert.equal(t.queue({kind:'skin',index:1}),false);
-  assert.equal(t.consume(false),null); assert.equal(t.pending,shield);
-  assert.equal(t.consume(true),shield); assert.equal(t.consume(true),null);
+  const t = harness.createTrialQueue(), magnet = {kind:'magnet'};
+  assert.equal(t.queue(magnet),true); assert.equal(t.queue({kind:'skin',index:1}),false);
+  assert.equal(t.consume(false),null); assert.equal(t.pending,magnet);
+  assert.equal(t.consume(true),magnet); assert.equal(t.consume(true),null);
   assert.equal(t.queue({kind:'trail',index:3}),true); t.clear(); assert.equal(t.pending,null);
 });
 test('interstitial disabled by default, minimum 15s, three eligible results, 120s cap and no-ads purchase', () => {

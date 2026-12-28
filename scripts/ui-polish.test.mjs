@@ -48,3 +48,14 @@ test('five power-ups include full-width final score card, and original consent a
  assert.match(harness,/consent\?\.canRequestAds !== true/);
  assert.match(harness,/if \(removedAds\) policy\.enable\(false\)/);
 });
+test('earned magnet trial activates 30 seconds only on the next Endless run; regular magnet remains unchanged',()=>{
+ const c=vm.createContext({levelRun:null,magnet:0,magnetDuration:0,loot:[],popups:[],W:390,player:{y:500},playerX:()=>195,powerValue:()=>8,canActivate:()=>true,powerCatalog:{magnet:{color:'#fff'}},addStat(){},saveProfile(){},updateRunTools(){},pulse(){},startPowerVisual(){},playCue(){},tactile(){}});
+ vm.runInContext(extract(html,'function collectDrop(','// Pull coins in two dimensions'),c);
+ assert.equal(c.collectDrop({kind:'magnet'},'trial'),true);
+ assert.equal(c.magnet,30);assert.equal(c.magnetDuration,30);assert.match(c.popups[0].text,/30s/);
+ c.collectDrop({kind:'magnet'},'stock');assert.equal(c.magnet,8);assert.equal(c.magnetDuration,8);
+ assert.match(html,/magnet:\[magnet,magnetDuration\|\|powerValue\("magnet"\)\]/);
+ assert.match(harness,/activeTrial = trial.consume\(!levelRun\);\s*if \(activeTrial\?\.kind === 'magnet'\) collectDrop\(\{kind:'magnet'\}, 'trial'\)/);
+ assert.match(harness,/Watch ad · 30s Magnet/);
+ assert.doesNotMatch(harness,/Start with shield|5-second starting shield/);
+});
