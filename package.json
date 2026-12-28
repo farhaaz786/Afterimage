@@ -7,13 +7,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/build-web.mjs",
+    "build": "node scripts/build-web.mjs --ad-test",
     "test": "node --test scripts/*.test.mjs",
     "ios:init": "node scripts/setup-ios.mjs",
     "ios:sync": "npm run build && cap sync ios",
     "ios:open": "cap open ios"
   },
   "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
     "@capacitor/core": "8.7.2",
     "@capacitor/haptics": "8.0.3",
     "@capacitor/ios": "8.7.2"

@@ -55,3 +55,19 @@ npm run ios:sync
 ```
 
 Rebuild on the iPhone. Test a collision, near miss, power-up, and level finish. Turn Haptic Feedback off in Settings and confirm no feedback. Test backgrounding and offline save retention again. Native compilation and physical haptic feedback remain pending until verified. No gameplay, save format, or audio changes.
+
+## Founder-only AdMob demo branch
+
+This branch is for direct Xcode debug testing by the adult owner only. It adds pinned Capacitor Community AdMob 8.5.1, Google's sample app and rewarded ad unit IDs, and a local Settings test button. No ads initialize automatically, no tracking permission is requested, non-personalised demo requests require UMP to allow ad requests, and reward results cannot modify the game economy. If UMP fails or refuses, the test stops; do not bypass it. A sample app may not have the necessary UMP configuration. The release build is intentionally blocked by a Swift compile guard. Do not upload to TestFlight or distribute this build. Final SDK privacy manifests, consent requirements, data collection disclosures and security review remain outstanding.
+
+On the Mac, stop Xcode and run from the existing clone:
+
+```sh
+git fetch origin
+git switch --track origin/dev/nova-streak-ios-admob-test
+npm ci
+npm test
+npm run ios:sync
+```
+
+Run on the founder's iPhone using Debug. Open the main menu Settings, tap Watch test advert only if comfortable with Google processing device/diagnostic data for this test, and verify a completion or cancellation result. The existing haptics build remains on dev/nova-streak-ios-packaging. No real money or coins are involved.

@@ -11,7 +11,7 @@ if (process.platform !== 'darwin') {
 const config = JSON.parse(readFileSync(join(root, 'capacitor.config.json'), 'utf8'));
 const cap = join(root, 'node_modules', '.bin', 'cap');
 execFileSync('xcodebuild', ['-version'], { stdio: 'inherit' });
-buildWeb(root);
+buildWeb(root, { adTest: true });
 if (!existsSync(join(root, 'ios', 'App', 'App.xcodeproj'))) {
   if (existsSync(join(root, 'ios'))) throw new Error('An incomplete ios/ folder exists. Do not delete it before checking its contents.');
   execFileSync(cap, ['add', 'ios', '--packagemanager', 'SPM'], { cwd: root, stdio: 'inherit' });

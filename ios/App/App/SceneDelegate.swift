@@ -1,6 +1,10 @@
 import UIKit
 import Capacitor
 
+#if !DEBUG
+#error("Founder-only AdMob demo branch must not be distributed.")
+#endif
+
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
