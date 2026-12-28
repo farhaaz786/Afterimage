@@ -22,8 +22,8 @@
   const shopCatalog = [
     {id:productPrefix+'coins500', title:'500 Coins', type:'coins', amount:500, description:'Add 500 coins to your wallet.'},
     {id:productPrefix+'coins2500', title:'2,500 Coins', type:'coins', amount:2500, description:'Add 2,500 coins to your wallet.'},
-    {id:productPrefix+'premium', title:'Premium cosmetic set', type:'premium', description:'Black Diamond character + Cosmic Glitter trail.'},
-    {id:productPrefix+'noads', title:'Remove forced adverts', type:'noads', description:'No interstitials. Optional rewarded adverts remain.'}
+    {id:productPrefix+'premium', title:'Diamond set', type:'premium', description:'Black Diamond character + Cosmic Glitter trail.'},
+    {id:productPrefix+'noads', title:'No ads between runs', type:'noads', description:'Reward ads are optional.'}
   ];
   function shopOffers(products) {
     if (!Array.isArray(products)) return [];
@@ -225,28 +225,28 @@
       const current = overlay.querySelector('#nova-ad-test button');
       if (current) current.disabled = false;
     });
-    const interstitial = addButton(section, policy.enabled ? 'TURN OFF TEST INTERSTITIALS' : 'ENABLE TEST INTERSTITIALS');
+    const interstitial = addButton(section, policy.enabled ? 'TURN OFF TEST BREAK ADS' : 'ENABLE TEST BREAK ADS');
     interstitial.addEventListener('click', async () => {
       if (controller.busy || storeBusy) return;
       if (policy.enabled) policy.enable(false);
       else {
         // The local scheme must be active to confirm no permanent ad-removal purchase.
-        if (!store) { status.textContent = 'Local test store unavailable; interstitials remain off.'; return; }
+        if (!store) { status.textContent = 'Local test store unavailable; ads stay off.'; return; }
         let checked = false;
         await runStore(async () => { await refreshStore(); checked = true; });
-        if (!checked) { status.textContent = 'Could not verify ad removal; interstitials remain off.'; return; }
+        if (!checked) { status.textContent = 'Could not verify ad removal; ads stay off.'; return; }
         policy.enable(!removedAds);
       }
-      interstitial.textContent = policy.enabled ? 'TURN OFF TEST INTERSTITIALS' : 'ENABLE TEST INTERSTITIALS';
-      status.textContent = removedAds ? 'Forced adverts removed by test purchase.' : 'Test interstitials ' + (policy.enabled ? 'on: 3 eligible runs, 15 seconds minimum, 2-minute cooldown.' : 'off.');
+      interstitial.textContent = policy.enabled ? 'TURN OFF TEST BREAK ADS' : 'ENABLE TEST BREAK ADS';
+      status.textContent = removedAds ? 'No ads between runs.' : 'Test break ads ' + (policy.enabled ? 'on: 3 eligible runs, 15 seconds minimum, 2-minute cooldown.' : 'off.');
     });
-    const demo = addButton(section, 'WATCH TEST INTERSTITIAL');
+    const demo = addButton(section, 'WATCH TEST BREAK AD');
     demo.addEventListener('click', async () => {
       if (controller.busy || storeBusy) return;
       demo.disabled = true;
       status.textContent = 'Checking consent and loading full-screen demo advert…';
       const result = await controller.run('interstitial');
-      status.textContent = result === 'dismissed' ? 'Test interstitial dismissed. No reward granted.' : (messages[result] || 'Test interstitial unavailable.');
+      status.textContent = result === 'dismissed' ? 'Test break ad dismissed. No reward granted.' : (messages[result] || 'Test break ad unavailable.');
       demo.disabled = false;
     });
     const privacy = addButton(section, 'ADVERTISING PRIVACY OPTIONS');
@@ -299,7 +299,7 @@
     addText(panel, 'h1', 'Second chance?');
     const icon=addText(panel,'div','✦');icon.className='nova-revive-icon';icon.setAttribute('aria-hidden','true');
     addText(panel, 'p', 'Keep going with a 3s shield.');
-    const ad = addButton(panel, '▶ Watch ad · Revive');
+    const ad = addButton(panel, 'Watch ad · Revive');
     const end = addButton(panel, 'End run'); end.classList.add('secondary');
     addText(panel,'small','Test ad · Once per run · Online only');
     const status = addText(panel, 'p', ''); status.setAttribute('role', 'status');
@@ -328,7 +328,7 @@
       }
       if (!eligible()) return;
       status.textContent = messages[result] || 'No reward received.';
-      ad.textContent = result === 'save-failed' ? 'Retry revive' : '▶ Watch ad · Revive';
+      ad.textContent = result === 'save-failed' ? 'Retry revive' : 'Watch ad · Revive';
       ad.disabled = end.disabled = false;
     });
   }
@@ -366,7 +366,7 @@
     if (!actions || overlay.querySelector('#nova-double-test')) return;
     const run = ledger.current, amount = runCoins;
     const section = document.createElement('section'); section.id = 'nova-double-test'; section.className = 'guideItem';
-    const btn = addButton(section, '▶ Double coins · +' + amount);
+    const btn = addButton(section, 'Double coins · +' + amount);
     addText(section,'small','Test ad · Optional');
     const status = addText(section, 'p', ''); status.setAttribute('role', 'status');
     actions.after(section);
@@ -416,7 +416,7 @@
       const owned = skinPage ? profile.owned.includes(index) : trailPage ? profile.ownedTrails.includes(index) : false;
       if ((skinPage || trailPage) && (!item || item[1] === null || owned)) return;
       const offer = skinPage || trailPage ? {kind: skinPage ? 'skin' : 'trail', index, label: item[0] + ' (one run)'} : {kind: 'magnet', label: '30s Magnet'};
-      const btn = addButton(section, '▶ '+(skinPage||trailPage?'Try for one run':'Watch ad · 30s Magnet'));
+      const btn = addButton(section, (skinPage||trailPage?'Try for one run':'Watch ad · 30s Magnet'));
       addText(section,'small',(skinPage||trailPage?'Next Endless run':'Next Endless run')+' · Test ad');
       const status = addText(section, 'p', ''); status.setAttribute('role', 'status');
       btn.addEventListener('click', async () => {
@@ -672,6 +672,83 @@
     @media(max-height:700px){.nova-home #homeAvatar{width:94px;height:78px}.nova-home .modeButtons button{min-height:54px;padding:9px 12px}.nova-home .nova-home-nav button{min-height:54px}.nova-map-path{grid-template-rows:repeat(5,52px)}.nova-map-cell button{width:48px;height:48px}.nova-power-card canvas.nova-power-icon{height:48px}}
     @media(prefers-reduced-motion:reduce){#overlay button{transform:none!important;animation:none!important}}
 
+    #overlay .panel[data-nova-surface] [hidden]{display:none!important}
+    #overlay:has([data-nova-surface]){background:radial-gradient(ellipse at 80% -10%,#35286888,transparent 52%),radial-gradient(ellipse at 0 33%,#0b365481,transparent 56%),#040917ed}
+    #overlay .panel[data-nova-surface] .top{position:static;background:none;box-shadow:none;padding:0;margin:0 0 8px}
+    #overlay .panel .top button{background:none;border:0;padding:0 8px 0 0;color:#bcecff}
+    #overlay .panel>.top+h2{font-size:clamp(26px,8vw,35px);font-weight:900;letter-spacing:-1px;text-align:left;margin:0 0 16px}
+    #overlay .orbit-icon{width:26px;height:26px;display:block;position:static;filter:drop-shadow(0 2px 7px #7ccaff50)}
+    #overlay .orbit-art{width:100%;height:auto;display:block;position:static;pointer-events:none}
+    #overlay .sky{position:relative;display:grid;place-items:center;height:clamp(98px,21vh,210px)}
+    #overlay .sky canvas{grid-area:1/1;margin:0;max-height:100%;object-fit:contain}
+    #overlay .sky .orbit-art{position:absolute;height:115%;max-height:none}
+    #overlay .nova-home .homeBrand{font-style:italic;letter-spacing:-.04em!important;text-shadow:0 4px 0 #225284,0 0 27px #6aeaff70}
+    #overlay .nova-home .nova-home-nav button{background:transparent;border:0;color:#d5e7ff;gap:7px}
+    #overlay #nova-trial{background:none;border:0;padding:0}
+    #overlay #nova-trial button{background:#122138;color:#91e8ff;border:1px dashed #417499;border-radius:24px}
+    #overlay .shopTabs,#overlay .missions{display:flex;gap:0;border-bottom:1px solid #ffffff26;margin:0 0 10px}
+    #overlay .shopTabs button,#overlay .missions button{margin:0;flex:auto;padding:0 2px;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#acbcd6;font-size:clamp(11px,3.4vw,15px)}
+    #overlay .shopTabs button.current,#overlay .missions button[aria-pressed=true]{border-color:#7bf3ff;color:#82f5ff;background:linear-gradient(transparent,#47ebff15)}
+    #overlay .picker{display:flex;gap:6px;align-items:center;margin:0 0 8px}
+    #overlay select{font:inherit;font-size:14px;color:#d7f2ff;background:#121f39;border:1px solid #304361;border-radius:14px;padding:0 8px;min-height:44px;max-width:40%}
+    #overlay .picker .dailyOffer{margin:0;flex:1;background:none;border:0;padding:0;font-size:12px;text-align:right}
+    #overlay .lockerPreview{background:radial-gradient(ellipse,#163052,#0c1226);border:0;border-radius:22px}
+    #overlay .previewName{background:transparent;border:none;gap:6px}
+    #overlay .previewName strong{margin-right:auto}
+    #overlay .tiles .tile{border:1px solid #ffffff14;background:radial-gradient(ellipse at 50% 26%,#24365177,transparent 62%),#101a30;padding:8px 2px;border-radius:18px;overflow-wrap:anywhere}
+    #overlay .tiles .selected{border-color:var(--ink);background:#163047}
+    #overlay .tiles .tile .rarity{display:none}
+    #overlay .missions button{font-size:16px}
+    .missions span{background:#ffce73;color:#160d23;font-size:12px;padding:2px 6px;border-radius:20px;margin-left:6px}
+    #overlay .challengeReset{padding:10px 0;border:none;background:none;font-size:13px}
+    #overlay .challengeTask{display:grid;grid-template-columns:28px 1fr auto;gap:10px;border:0;padding:17px 4px;align-items:center;border-bottom:1px solid #ffffff19}
+    #overlay .challengeTask strong{font-size:15px;line-height:1.3}
+    #overlay .challengeTask button{width:auto;min-width:0;padding:6px 10px;font-size:13px;border-radius:25px}
+    #overlay .challengeTask button:disabled{background:none;border:0;color:#ffdc83;opacity:1;padding:0}
+    #overlay .collected{opacity:.72}
+    #overlay .collected button:disabled{color:#85ffdc}
+    #overlay .claimable button{background:linear-gradient(120deg,#fff1ae,#ffbf4e);border:none;color:#351d07}
+    #overlay progress{appearance:none;-webkit-appearance:none;border:0;background:#263652;height:5px;border-radius:10px;overflow:hidden}
+    #overlay progress::-webkit-progress-bar{background:#263652}
+    #overlay progress::-webkit-progress-value{background:linear-gradient(90deg,#778bff,#5feaff)}
+    #overlay .lesson{text-align:center;margin:3vh auto 0}
+    #overlay .lesson small{color:#78eaff;letter-spacing:3px}
+    #overlay .lesson h3{font-size:28px;margin:12px 0}
+    #overlay .lesson p{color:#c6d5ee;line-height:1.5;font-size:16px;min-height:5em;margin:0 auto;max-width:31ch}
+    .steps{display:flex;gap:10px}
+    #overlay .steps button:first-child{width:58px;background:#192641;color:white;font-size:22px}
+    #overlay #nova-store .nova-store-title{display:none}
+    #nova-store .nova-store-grid{margin:10px 0}
+    #nova-store .nova-product.coins h3{text-align:center;color:#ffdc7e}
+    #nova-store .nova-product:not(.coins){grid-column:1/-1;display:grid;grid-template-columns:22% 1fr auto;gap:4px 8px;align-items:center;background:linear-gradient(110deg,#202544,#101a2f);border:0;padding:12px 8px}
+    #nova-store .nova-product:not(.coins) canvas{grid-area:1/1/3/2;background:none;transform:scale(1.22)}
+    #nova-store .nova-product:not(.coins) p{grid-area:2/2;margin:0}
+    #nova-store .nova-product:not(.coins) .nova-price{grid-area:1/3/3/4;margin:auto;min-width:65px;font-size:13px}
+    #nova-store .nova-product:not(.coins) .nova-price.secondary{grid-area:3/2/4/4}
+    #nova-store .nova-product .nova-price:disabled{background:transparent;color:#85f8de;opacity:1}
+    #overlay .nova-result h1,#overlay .nova-countdown{font-style:italic;text-shadow:0 3px #384484}
+    #overlay :is(.statTile,.loginDay,.nova-power-card,.settingRow){border-color:#ffffff18;background:linear-gradient(135deg,#1b2943aa,#0e162999);border-radius:18px}
+    #overlay .orbit-art{mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent)}
+    #overlay .nova-map-path{position:relative;isolation:isolate}
+    #overlay .nova-map-path>.orbit-art{position:absolute;inset:0;z-index:-1;height:100%;object-fit:cover;opacity:.69}
+    #overlay .nova-map-cell button.current:not(:disabled){box-shadow:0 0 18px var(--chapter),inset 0 0 14px #7bf3ff88}
+    #overlay .nova-map-cell button:disabled{opacity:1;color:#8da3c2;background:#131d36}
+    #overlay .nova-map-cell button.boss{border-color:#bd85eb;color:#debaff}
+    #overlay .loginDay.current{background:radial-gradient(ellipse at top,#765329,#302235);border-color:#ffcd68;box-shadow:0 0 16px #ed961922}
+    #overlay .loginDay.grand{background:linear-gradient(120deg,#382966,#152e51);position:relative}
+    #overlay .loginDay.grand canvas{position:absolute;top:50%;left:13%;transform:translateY(-50%);width:36px;height:36px}
+    #overlay .settingRow{padding:6px 10px}
+    #overlay .settingRow button{border-radius:25px;min-width:68px}
+    #overlay .nova-result .resultHero{position:relative;background:none;border:none;isolation:isolate}
+    #overlay .nova-result .resultHero>.orbit-art{position:absolute;inset:0;z-index:-1;height:95%;object-fit:contain}
+    #overlay .nova-result .bigScore{font-style:italic;text-shadow:0 0 24px #4ecbff80}
+    #overlay .statTile{border:none;background:none;text-align:center}
+    #overlay .statTile strong{color:#8ff3ff;font-size:25px}
+    #overlay .statTile canvas{margin:0 auto 6px}
+    #overlay .profileTabs button{background:none;border:none;border-radius:0;border-bottom:2px solid #ffffff20}
+    #overlay .profileTabs button.current{border-color:#74edff}
+    #overlay .nova-home .nova-home-nav button:active{background:#85eaff14}
+
   `;
   document.head.append(style);
   function drawStoreArt(canvas, offer) {
@@ -715,7 +792,7 @@
     if (old) old.remove();
     const content = document.createElement('div'); content.className = 'nova-store-content';
     section.append(content);
-    const note=addText(content,'p','Test shop · No real charges · Trial prices');note.className='nova-store-note';
+    const note=addText(content,'p','Test prices · No charge');note.className='nova-store-note';
     if (storeSnapshot) {
       const offers=shopOffers(storeSnapshot.products);
       for (const [label, list] of [['Coin bundles',offers.filter(o=>o.type==='coins')],['Extras',offers.filter(o=>o.type!=='coins')]]) {
@@ -728,8 +805,8 @@
           const art=document.createElement('canvas');art.width=320;art.height=200;art.setAttribute('aria-hidden','true');card.append(art);
           drawStoreArt(art,offer);
           addText(card,'h3',offer.title);
-          addText(card,'p',offer.description);
-          const btn=addButton(card,owned?'OWNED':offer.price);btn.className='nova-price';
+          if(offer.type!=='coins')addText(card,'p',offer.description);
+          const btn=addButton(card,owned?'✓ Owned':offer.price);btn.className='nova-price';
           btn.setAttribute('aria-label',owned?offer.title+' owned':'Buy '+offer.title+' for '+offer.price);
           btn.disabled=owned||storeBusy;
           btn.addEventListener('click',()=>runStore(async()=>{
@@ -841,7 +918,7 @@
     }
     const header=document.createElement('div');header.className='nova-map-header';map.append(header);
     addText(header,'strong',chapter.name);addText(header,'span',profile.clearedLevels+'/'+levels.length+' · ★ '+campaignStarTotal());
-    const path=document.createElement('div');path.className='nova-map-path';map.append(path);
+    const path=document.createElement('div');path.className='nova-map-path';map.append(path);orbit(path);
     for(let offset=0;offset<15;offset++){
       const i=mapChapter*15+offset,l=levels[i],pos=levelMapPosition(offset);
       if(!l)continue;
@@ -905,7 +982,7 @@
       const info=document.createElement('div');info.className='nova-power-info';card.append(info);
       addText(info,'h3',powerShort[kind]);
       const value=powerValue(kind),unit=spec.unit;
-      addText(info,'p',upgrade?(value+' '+unit+(max?'':' → '+spec.values[tier+1]+' '+unit)):(kind==='boost'?value+' pts · Endless':kind==='magnet'?'Pull coins · '+value+'s':kind==='shield'?'Protection · '+value+'s':'Lasts '+value+'s'));
+      addText(info,'p',upgrade?(value+' '+unit+(max?'':' → '+spec.values[tier+1]+' '+unit)):(kind==='boost'?value+' pts · Endless':kind==='magnet'?'Attract coins · '+value+'s':kind==='shield'?'Protection · '+value+'s':'Lasts '+value+'s'));
       const stockText=addText(info,'span',upgrade?'Level '+tier+'/'+(spec.values.length-1):stock+'/'+MAX_STOCK+' ready');stockText.className='nova-stock';
       const cost=upgrade?spec.costs[tier]:item.price,unavailable=upgrade?max:stock>=MAX_STOCK;
       const button=addButton(card,unavailable?(upgrade?'Max level':'Full'):(upgrade?'Upgrade':'Buy')+' · ◉ '+numberLabel(cost));button.className='nova-price';
@@ -933,7 +1010,7 @@
     home.textContent='⌂ Home';header.append(home,wallet);
     title.removeAttribute('style');title.textContent=complete?'Level complete!':l?'Try again':'Run over';panel.append(title);
     if(l)addText(panel,'small',(levelRun.index+1)+' · '+l.name);
-    hero.replaceChildren();panel.append(hero);
+    hero.replaceChildren();panel.append(hero);orbit(hero);
     if(complete){const stars=addText(hero,'div','★'.repeat(levelRun.stars)+'☆'.repeat(3-levelRun.stars));stars.style.color='#ffd66f';stars.style.fontSize='32px';stars.setAttribute('aria-label',levelRun.stars+' of 3 stars');}
     const label=addText(hero,'div','SCORE');label.className='scoreLabel';
     const points=addText(hero,'div',numberLabel(Math.floor(score)));points.className='bigScore';
@@ -958,24 +1035,169 @@
     const nav=panel.querySelector('#homeNav');
     if(nav.querySelector('.nova-home-nav'))return;
     panel.classList.add('nova-home');
+    const avatar=panel.querySelector('#homeAvatar');
+    if(avatar&&!avatar.closest('.sky')){
+      const sky=document.createElement('div');sky.className='sky';avatar.before(sky);sky.append(avatar);orbit(sky);
+    }
     panel.querySelector('.nova-home-header')?.remove();
     const buttons=[...nav.querySelectorAll('button[data-go]')];
     const grid=document.createElement('div');grid.className='nova-home-nav';
     for(const btn of buttons){
       const action=btn.dataset.go;
       const labels={shop:['◈','Locker'],tasks:['★',btn.textContent],profile:['●','Profile'],rewards:['✦',btn.textContent.includes('Ready')?'Rewards •':'Rewards'],guide:['?','How to play'],settings:['⚙','Settings']};
-      const [glyph,label]=labels[action]||['',btn.textContent];
-      btn.replaceChildren();const icon=addText(btn,'span',glyph);icon.className='nova-nav-icon';icon.setAttribute('aria-hidden','true');addText(btn,'span',label);grid.append(btn);
+      const [,label]=labels[action]||['',btn.textContent];
+      btn.replaceChildren();emblem(btn,action);addText(btn,'span',label);grid.append(btn);
     }
     nav.querySelectorAll('.nav').forEach(el=>el.remove());
     nav.append(grid);
     const header=document.createElement('div');header.className='nova-home-header';panel.prepend(header);
     const rank=nav.querySelector('.rankCard'),wallet=nav.querySelector('.wallet');if(rank)header.append(rank);if(wallet)header.append(wallet);
     const start=panel.querySelector('#startButton'),levelsButton=panel.querySelector('[data-go="levels"]');
-    if(start){start.replaceChildren();addText(start,'strong','▶  Play Endless');addText(start,'span','Beat your best');}
+    if(start){start.replaceChildren();addText(start,'strong','Play Endless');addText(start,'span','Beat your best');}
     if(levelsButton){levelsButton.replaceChildren();addText(levelsButton,'strong','Campaign');addText(levelsButton,'span',profile.clearedLevels+' / '+levels.length+' levels');}
     const bestNode=panel.querySelector('#menuBest');if(bestNode)bestNode.textContent='Best score  '+numberLabel(best);
   }
+  // Decorative art only. All buttons still dispatch the original game actions.
+  function emblem(parent,kind){
+    const paths={
+      shop:'M3 9L8 3H24L29 9L16 28Z M3 9H29M11 9L16 28L21 9L16 3L11 9',
+      tasks:'M9 4H23V12Q23 20 16 21Q9 20 9 12Z M9 7H3Q3 16 10 16M23 7H29Q29 16 22 16M16 21V27M10 28H22',
+      rewards:'M4 14H28V27H4ZM2 9H30V14H2ZM16 9V27M16 9C-2 9 9 -5 16 9C23 -5 34 9 16 9',
+      profile:'M10 10A6 6 0 1 0 22 10A6 6 0 1 0 10 10M5 28Q5 19 16 19T27 28Z',
+      guide:'M4 6Q10 3 16 8Q22 3 28 6V26Q22 23 16 28Q10 23 4 26ZM16 8V28',
+      settings:'M4 9H10M16 9H28M4 23H17M23 23H28M10 9A3 3 0 1 0 16 9A3 3 0 1 0 10 9M17 23A3 3 0 1 0 23 23A3 3 0 1 0 17 23',
+      spark:'M16 2Q17 15 30 16Q17 17 16 30Q15 17 2 16Q15 15 16 2Z',
+      coin:'M4 16A12 12 0 1 0 28 16A12 12 0 1 0 4 16M16 10V22',
+      speed:'M4 22L16 10L28 22M7 12L16 3L25 12'
+    };
+    const art=document.createElement('canvas');art.width=art.height=96;art.setAttribute('aria-hidden','true');
+    art.className='orbit-icon';parent.prepend(art);
+    const g=art.getContext('2d');g.scale(3,3);g.lineJoin=g.lineCap='round';g.lineWidth=2.2;
+    g.strokeStyle=({tasks:'#ffcd65',coin:'#ffcf56',shop:'#bc9eff',rewards:'#ff96ba',speed:'#8ef5bf',settings:'#add2ff'})[kind]||'#66ebff';
+    g.stroke(new Path2D(paths[kind]||paths.spark));
+  }
+
+  function orbit(parent,step=0){
+    const art=document.createElement('canvas');art.width=720;art.height=432;
+    art.className='orbit-art';art.setAttribute('aria-hidden','true');parent.prepend(art);
+    const g=art.getContext('2d');g.scale(2,2);
+    const light=g.createRadialGradient(180,104,2,180,104,175);
+    light.addColorStop(0,'#124e75');light.addColorStop(.56,'#19275587');light.addColorStop(1,'#12193500');
+    g.fillStyle=light;g.fillRect(0,0,360,216);
+    for(let i=1;i<116;i++){
+      g.fillStyle=i%6?'#92caff66':'#fff';g.beginPath();g.arc((i*173)%354,(i*i*47)%206+5,i%5*.26,0,7);g.fill();
+    }
+    for(const radius of [96,128,161]){
+      g.strokeStyle='#86bfff40';g.beginPath();g.ellipse(180,108,radius,radius*.36,-.35,0,7);g.stroke();
+    }
+    if(!step)return;
+    function dot(x,y,r,c){
+      g.shadowBlur=26;g.shadowColor=c;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+      g.strokeStyle='#fffe';g.lineWidth=2;g.stroke();g.shadowBlur=0;
+    }
+    if(step===2)for(const [x,y] of [[120,82],[238,149],[272,54]]){
+      g.fillStyle=g.shadowColor='#ff486a';g.shadowBlur=20;g.beginPath();g.moveTo(x,y-15);g.lineTo(x+14,y+12);g.lineTo(x-14,y+12);g.fill();g.shadowBlur=0;
+    }
+    if(step===3)for(let i=0;i<5;i++)dot(207+i*24,82-36*Math.sin(i*.6),8,i===3?'#57baff':'#ffbd32');
+    if(step===4){
+      g.strokeStyle='#77ffdd';g.lineWidth=4;g.stroke(new Path2D('M180 47L228 66Q226 135 180 157Q134 135 132 66Z'));
+    }
+    if(step===5)for(let i=0;i<20;i++)for(let j=0;j<3;j++){
+      g.fillStyle=(i+j)%2?'#f7faff':'#243c6f';g.fillRect(80+i*10,40+j*10,10,10);
+    }
+    const tail=g.createLinearGradient(65,205,180,98);tail.addColorStop(0,'#845eff00');tail.addColorStop(1,'#8effff');
+    g.strokeStyle=tail;g.lineCap='round';g.lineWidth=6;g.shadowBlur=18;g.shadowColor='#59eaff';
+    g.stroke(new Path2D('M65 205C75 126 182 188 180 99'));dot(180,99,17,'#63eaff');dot(180,99,10,'#fff');
+    if(step===1){g.strokeStyle='#c6faff';g.stroke(new Path2D('M79 99H142M90 88L79 99L90 110M281 99H218M270 88L281 99L270 110'))}
+  }
+
+  function teach(panel){
+    const lessons=[
+      ['Drag to steer','Slide left or right to find a gap.'],
+      ['Dodge hazards','Alternate sides for five close calls without a shield for 100 points and 5 coins.'],
+      ['Grab the gold','Pick up coins, blue sparks and power-ups.'],
+      ['Tap a power-up','Use a magnet during Coin Rush. Save Hyperdrive for Endless.'],
+      ['Pick a run','Race to the finish in Campaign or chase your best in Endless.']
+    ];
+    panel.querySelectorAll('.guideItem').forEach(node=>node.remove());
+    const box=addText(panel,'section','');box.className='lesson';
+    const scene=addText(box,'div',''),copy=addText(box,'div','');copy.setAttribute('aria-live','polite');
+    const controls=addText(box,'div','');controls.className='steps';
+    const prev=addButton(controls,'‹');prev.setAttribute('aria-label','Previous tip');
+    const next=addButton(controls,'Next');
+    let i=0;
+    function render(){
+      scene.replaceChildren();orbit(scene,i+1);copy.replaceChildren();
+      addText(copy,'small',(i+1)+' / '+lessons.length);
+      addText(copy,'h3',lessons[i][0]);addText(copy,'p',lessons[i][1]);
+      prev.disabled=i===0;next.textContent=i===lessons.length-1?'Done':'Next  ›';
+    }
+    prev.onclick=()=>{if(i>0){i--;render()}};
+    next.onclick=()=>{if(i===lessons.length-1)panel.querySelector('.top button').click();else{i++;render()}};
+    render();
+  }
+  let missionTab='daily';
+  function missions(panel){
+    panel.querySelectorAll('.challengeHeading,.challengeHint').forEach(el=>el.remove());
+    const timer=panel.querySelector('.challengeReset');
+    timer.querySelector('span').textContent='Claim by midnight UK';
+    const tabs=addText(panel,'div','');tabs.className='missions';timer.before(tabs);
+    const rows=[...panel.querySelectorAll('.challengeTask')];
+    for(const row of rows){
+      const btn=row.querySelector('button'),title=row.querySelector('strong').textContent;
+      row.dataset.set=btn.dataset.go.startsWith('claim-daily-')?'daily':'normal';
+      emblem(row,/coin/i.test(title)?'coin':/spark/i.test(title)?'spark':/travel|boost/i.test(title)?'speed':'tasks');
+      const reward=row.querySelector('.challengeReward');
+      if(!btn.disabled){
+        btn.textContent='Claim '+reward.textContent;row.classList.add('claimable');
+      }else if(btn.textContent==='Claimed'){
+        btn.textContent='✓ Claimed';row.classList.add('collected');
+      }else btn.textContent=reward.textContent;
+      btn.setAttribute('aria-label',title+' · '+(btn.disabled&&!row.classList.contains('collected')?'Reward ':'')+btn.textContent);
+      reward.parentNode.textContent=reward.parentNode.firstChild.textContent.split(' ·')[0];
+      if(row.classList.contains('collected')||!btn.disabled)row.querySelector('progress').hidden=true;
+    }
+    const hint=addText(panel,'p','Claim to unlock a new challenge.');hint.className='mini';timer.after(hint);
+    function switchTo(set){
+      missionTab=set;timer.hidden=set!=='daily';hint.hidden=set==='daily';
+      for(const row of rows)row.hidden=row.dataset.set!==set;
+      for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.set===set));
+    }
+    for(const set of ['daily','normal']){
+      const count=rows.filter(r=>r.dataset.set===set&&r.classList.contains('claimable')).length;
+      const b=addButton(tabs,set==='daily'?'Daily':'Ongoing');b.dataset.set=set;
+      if(count)addText(b,'span',String(count));
+      b.onclick=()=>switchTo(set);
+    }
+    switchTo(missionTab);
+  }
+
+  function gallery(panel){
+    const filters=panel.querySelector('.cosmeticFilters');if(!filters)return;
+    const picker=addText(panel,'div','');picker.className='picker';filters.before(picker);
+    const select=addText(picker,'select','');select.setAttribute('aria-label','Filter collection');
+    const choices=[...filters.querySelectorAll('button')];
+    for(const choice of choices){
+      const option=addText(select,'option',choice.textContent==='All'?'All styles':choice.textContent);
+      option.selected=choice.classList.contains('current');
+    }
+    select.onchange=()=>choices[select.selectedIndex]?.click();filters.hidden=true;
+    const offer=panel.querySelector('.dailyOffer');
+    if(offer){offer.textContent=offer.textContent.replace('TODAY’S DEAL · ','').replace('15% OFF','−15% today');picker.append(offer)}
+    const action=panel.querySelector('.shopAction');
+    if(action?.disabled&&action.textContent.trim().toLowerCase()==='equipped')action.hidden=true;
+    const selected=panel.querySelector('.tile.selected .rarity'),name=panel.querySelector('.previewName strong');
+    if(selected&&name)name.after(selected.cloneNode(true));
+  }
+  function polishProgress(panel){
+    const gift=panel.querySelector('.loginDay.grand');
+    if(gift)emblem(gift,'rewards');
+    for(const entry of panel.querySelectorAll('.statGrid:first-of-type .statTile,.rankCard + .statGrid .statTile')){
+      const name=entry.querySelector('span')?.textContent||'';
+      emblem(entry,/Coins/.test(name)?'coin':/Best/.test(name)?'tasks':/Campaign/.test(name)?'spark':'speed');
+    }
+  }
+
   function polishPanel(panel){
     if(panel.dataset.novaSurface!==undefined)return;
     panel.dataset.novaSurface=state==='menu'?(page||'home'):state==='paused'?'pause':'result';
@@ -1006,14 +1228,10 @@
       const mini=panel.querySelectorAll('.mini');if(mini[0])mini[0].textContent='Play daily to keep your streak. Miss a day and it resets.';
       if(mini[1])mini[1].textContent=mini[1].textContent.split(' · ')[0];
     }
-    if(page==='tasks'){
-      const h=panel.querySelectorAll('.challengeHeading h3');if(h[0])h[0].textContent='Daily';if(h[1])h[1].textContent='Ongoing';
-      for(const hint of panel.querySelectorAll('.challengeHint'))hint.textContent=hint.textContent.includes('reset')?'Claim before midnight UK time.':'Claim to unlock the next challenge.';
-    }
-    if(page==='guide'){
-      const copy=['Drag to steer left or right.','Dodge hazards. Five alternating close calls earn 100 points and 5 coins.','Grab coins, blue sparks and rare power-ups.','Tap a stored power-up to use it. Hyperdrive is Endless only. Coin Rush is a free pickup; a stored magnet works during Rush.','Endless: beat your best. Campaign: clear waves and cross the finish line.'];
-      [...panel.querySelectorAll('.guideItem p')].forEach((el,i)=>{if(copy[i])el.textContent=copy[i];});
-    }
+    if(page==='tasks')missions(panel);else missionTab='daily';
+    if(page==='guide')teach(panel);
+    if(page==='profile'||page==='rewards')polishProgress(panel);
+    if(page==='shop'||page==='trails')gallery(panel);
     if(state==='paused'&&page==='pause'){
       panel.querySelector('.description')?.remove();
       for(const btn of panel.querySelectorAll('button[data-go]'))btn.textContent=({resume:'Resume',settings:'Settings','end-run':'End run'})[btn.dataset.go]||btn.textContent;
