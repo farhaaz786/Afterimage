@@ -7,6 +7,24 @@ export const assets = Object.freeze([
   'index.html', 'audio-assets.js', 'app-icon.png',
   'app-icon-192.png', 'app-icon-512.png', 'manifest.webmanifest', 'sw.js'
 ]);
+export function isolateTestProfile(html) {
+  const matches = [...html.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)];
+  if (matches.length !== 1) throw new Error('Expected one inline game script for isolated test storage');
+  const source = matches[0][1];
+  let isolated = source;
+  const keys = [
+    ['afterimage.settings.v1', 'nova.adtest.settings.v1'],
+    ['afterimageWeaveBest', 'nova.adtest.best.v1'],
+    ['afterimage.progress.v1', 'nova.adtest.progress.v1'],
+    ['nova-streak:progress:v1', 'nova-streak:adtest:progress:v1']
+  ];
+  for (const [from, to] of keys) {
+    if (isolated.split('"'+from+'"').length !== 2) throw new Error('Unexpected storage key: '+from);
+    isolated = isolated.replace('"'+from+'"', '"'+to+'"');
+  }
+  const hash = x => createHash('sha256').update(x).digest('base64');
+  return html.replace("'sha256-"+hash(source)+"'", "'sha256-"+hash(isolated)+"'").replace(source, isolated);
+}
 export function buildWeb(root, { adTest = false } = {}) {
   const stage = mkdtempSync(join(root, '.nova-build-'));
   const destination = join(root, 'www');
@@ -26,7 +44,7 @@ export function buildWeb(root, { adTest = false } = {}) {
     if (adTest) {
       copyFileSync(join(root, 'ios-test-assets', 'rewarded-ad-test.js'), join(stage, 'rewarded-ad-test.js'));
       if (!html.includes('</body>')) throw new Error('Missing body close tag');
-      writeFileSync(join(stage, 'index.html'), html.replace('</body>', '<script src="rewarded-ad-test.js"></script>\n</body>'));
+      writeFileSync(join(stage, 'index.html'), isolateTestProfile(html).replace('</body>', '<script src="rewarded-ad-test.js"></script>\n</body>'));
     }
     // The native runtime loads local bundled contents, not the live website.
     rmSync(destination, { recursive: true, force: true });

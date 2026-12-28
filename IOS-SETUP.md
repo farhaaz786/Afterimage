@@ -71,3 +71,13 @@ npm run ios:sync
 ```
 
 Run on the founder's iPhone using Debug. Open the main menu Settings, tap Watch test advert only if comfortable with Google processing device/diagnostic data for this test, and verify a completion or cancellation result. The existing haptics build remains on dev/nova-streak-ios-packaging. No real money or coins are involved.
+
+
+## Founder-only rewarded gameplay tests
+
+This update supersedes the Settings-only reward restriction above. It uses a separate test save namespace, starting with fresh progress, so demo coins and revives cannot change the normal wallet. The original game source and production packaging remain unchanged. No actual money or live ad units are used.
+
+- Endless collision: one optional test revive per run, preserving earned coins and score, clearing nearby hazards and granting a three-second shield; explicit Resume after the ad. END RUN finalises once.
+- Endless results: if coins were earned, an optional demo ad grants that many bonus coins to the test wallet only, once per run. No bonus XP or physical-coin credit.
+- Cancellation/failure never grants a reward; duplicate/stale requests rejected; failed wallet saves can be retried without a second ad.
+- Run `git pull --ff-only && npm test && npm run ios:sync` on the existing ad-test branch, then rebuild in Xcode Debug. Do not distribute. Unit tests and asset sync passed; native gameplay reward verification and privacy/SDK deprecation review are still required.
