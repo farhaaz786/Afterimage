@@ -1,7 +1,7 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const scope="https://test.example/Afterimage/",events={},cacheMap=new Map(),responseCache=new Map();
 let online=true,claimed=false,skipped=false,netRequests=0,networkStatus=200;
-const core=["index.html","audio-assets.js","app-icon.png","app-icon-192.png","app-icon-512.png","manifest.webmanifest"];
+const core=["index.html","audio-assets.js","compact-ui.js","app-icon.png","app-icon-192.png","app-icon-512.png","manifest.webmanifest"];
 function response(body,type,status=200){return {ok:status===200,status,headers:{get:()=>type},body,clone(){return this}}}
 const context=vm.createContext({
  URL,Request,Promise,
@@ -17,7 +17,7 @@ vm.runInContext(fs.readFileSync("sw.js","utf8"),context);
 async function lifecycle(name){let promise;events[name]({waitUntil(p){promise=p}});await promise;}
 function fetchEvent(url,mode="navigate",method="GET"){let p;events.fetch({request:{url,mode,method},respondWith(x){p=x}});return p;}
 (async()=>{
- await lifecycle("install");assert.equal(skipped,false);assert.equal(responseCache.size,6);
+ await lifecycle("install");assert.equal(skipped,false);assert.equal(responseCache.size,core.length);
  await lifecycle("activate");assert.ok(claimed);
  online=false;const root=await fetchEvent(scope+"?challenge=123");assert.ok(root.body.toString().includes("NOVA STREAK"));assert.ok((await fetchEvent(scope+"index.html")).body.toString().includes("START"));
  for(const file of core.slice(1)){const cached=await fetchEvent(scope+file,"cors");assert.equal(Buffer.compare(cached.body,fs.readFileSync(file)),0);}
