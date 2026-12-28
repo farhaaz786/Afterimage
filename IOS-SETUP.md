@@ -1,7 +1,7 @@
 # Nova Streak — initial iOS development build
 
 This branch is a native Capacitor 8.7.2 project based on the main game snapshot
-at d4370360f190e5eda462cc5f0118db7017277b35. No existing game files were edited.
+at fbc6b3e0dc876a6888e799a6db10fc84f3160e4e. No existing game files were edited.
 The Xcode target uses the provisional bundle ID com.farhaaz.novastreak.
 Do not register that identifier or pay for membership until the owner approves.
 

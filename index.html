@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-73NFtfLUT1zW4FZaUQlenWS9HPyiwoPY7qurGcilpzM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ij8g3PazBJrej32Z1F5RBtsNgZz74wIE0vJrXYjfufU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOVA STREAK</title>
 <meta name="theme-color" content="#03060c">
@@ -92,7 +92,7 @@ button{cursor:pointer;border-radius:12px;letter-spacing:1px;font-size:14px}
 .nav,.top,.task{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .nav button,.top button,.task button,.tile{padding:13px 10px;background:#0c1a2c;color:#dbf6ff;box-shadow:none;border:1px solid #244059;letter-spacing:0}
 .nav button{flex:1}.top button{padding:12px 20px}
-.chapterHeader{margin:16px 0 4px;padding:12px;border-left:3px solid var(--chapter);background:#101d2b;text-align:left}.chapterHeader strong,.chapterHeader small{display:block}.chapterHeader strong{color:var(--chapter);font-size:16px}.chapterHeader small{margin-top:5px;color:#b4c7d7;font-size:12px}.campaignStars{color:#ffd477;letter-spacing:2px}.campaignTitle{color:#ffd477;font-weight:bold;letter-spacing:2px}.resultHero .campaignStars{font-size:26px}
+.chapterHeader{margin:16px 0 4px;padding:12px;border-left:3px solid var(--chapter);background:#101d2b;text-align:left}.chapterHeader strong,.chapterHeader small{display:block}.chapterHeader strong{color:var(--chapter);font-size:16px}.chapterHeader small{margin-top:5px;color:#b4c7d7;font-size:12px}.campaignStars{display:inline-flex;align-items:center;gap:5px;color:#ffd477;line-height:1.12;white-space:nowrap}.campaignStar{display:inline-block;font-size:24px;line-height:1.12;color:#75899c}.campaignStar.earned{color:#ffd477;text-shadow:0 0 9px #ffcc6666}.levelRow .campaignStars{display:flex;margin:6px 0 3px}.levelRow .campaignStar{font-size:24px}.resultHero .campaignStars{gap:10px;margin:6px 0 12px}.resultHero .campaignStar{font-size:clamp(38px,12vw,54px)}.resultHero .starReveal .earned{animation:campaignStarReveal .42s both}.resultHero .starReveal .earned:nth-child(2){animation-delay:.16s}.resultHero .starReveal .earned:nth-child(3){animation-delay:.32s}@keyframes campaignStarReveal{from{opacity:0;transform:scale(.55)}65%{opacity:1;transform:scale(1.13)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.resultHero .starReveal .earned{animation:none!important}}.campaignTitle{color:#ffd477;font-weight:bold;letter-spacing:2px}.resultHero .campaignStars{font-size:26px}
 h2{font-size:28px;letter-spacing:1px;margin:18px auto}
 .cosmeticFilters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.cosmeticFilters button{padding:7px 10px;font-size:13px;background:#0c1a2c;border:1px solid #29465b;color:#b4d6e5;box-shadow:none}.cosmeticFilters .current{border-color:#70eaff;color:#70eaff}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -113,7 +113,7 @@ progress{accent-color:#72edd5;height:6px;width:100%;margin-top:8px}
 .modeButtons{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modeButtons button{padding:18px 5px;letter-spacing:1px}.modeButtons button.secondary{background:#10263a;color:#caf4ff;box-shadow:none}
 .shopTabs{display:flex;gap:8px;margin:0 0 14px}.shopTabs button{flex:1;padding:12px 5px;border-color:#29465b;background:#0c1a2c;color:#b4d6e5;box-shadow:none}.shopTabs .current{border-color:#70eaff;color:#70eaff}
 .rarity{font-size:10px!important;font-weight:700;letter-spacing:.2px}.dailyDeal{font-size:12px;color:#ffd280;background:#172331;border:1px solid #645237;border-radius:8px;padding:9px;margin:0 0 9px}.dailyDeal s{color:#b9c6ce;margin-left:5px}.dailyOffer{width:100%;margin:0 0 9px;background:#172331;color:#ffd280;border:1px solid #645237;box-shadow:none;font-size:12px;letter-spacing:0;padding:9px}.shopAction{margin:0 0 12px}.tile{min-height:94px;font-size:12px;line-height:1.25}.tile canvas{width:62px;height:52px}.levelList{display:grid;gap:8px;text-align:left}
-.levelRow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;text-align:left;letter-spacing:0;padding:13px 12px;border-radius:12px;background:#0b182a;color:#d7f7ff;border:1px solid #243b53;box-shadow:none;width:100%}.levelRow:not(:disabled){border-color:#3b7085}.levelRow:disabled{opacity:.5}.levelRow .levelNo{font-size:19px;color:#81eaff}.levelRow .levelStatus{font-size:12px;color:#8fdcce}.levelRow strong{font-size:14px}.levelRow small{color:#9cabbe;font-size:12px;line-height:1.35}
+.levelRow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;letter-spacing:0;padding:13px 12px;border-radius:12px;background:#0b182a;color:#d7f7ff;border:1px solid #243b53;box-shadow:none;width:100%}.levelRow:not(:disabled){border-color:#3b7085}.levelRow:disabled{opacity:.5}.levelRow .levelNo{font-size:19px;color:#81eaff}.levelRow .levelStatus{font-size:12px;color:#8fdcce}.levelRow strong{font-size:14px}.levelRow small{color:#9cabbe;font-size:12px;line-height:1.35}
 .powerCard{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:12px;text-align:left;padding:16px;background:#101e30;border:1px solid #2c465b;border-radius:14px;margin:12px 0}.powerCard .symbol{font-size:30px;font-weight:bold;text-align:center;color:var(--ink)}.powerCard h3{font-size:17px;margin:0 0 5px}.powerCard p{color:#abc2d1;font-size:13px;margin:0;line-height:1.5}.powerCard button{grid-column:1/-1;padding:12px 8px;color:#091320;background:#8feaff;box-shadow:none;font-size:14px}.powerCard .stock{font-size:12px;color:#ffd96b}
 /* Progression panels share the current dark arcade palette. */
 .rankCard{margin:14px 0;padding:14px;border:1px solid #2d4c60;border-radius:12px;background:#0c1a2c;text-align:left}
@@ -1188,7 +1188,14 @@ const chapters=[
 ];
 const chapterReward=(kind,id)=>chapters.find((c)=>c.rewardKind===kind&&c.rewardId===id);
 function chapterRewardHint(kind,id){const i=chapters.indexOf(chapterReward(kind,id));return i<0?"": "Defeat "+chapters[i].boss+" · Level "+(i+1)*15;}
-function starMarkup(n){return '<span class="campaignStars" aria-label="'+n+' of 3 stars">'+ "★".repeat(n)+"☆".repeat(3-n)+'</span>';}
+function starMarkup(n,reveal=false){
+ return '<span class="campaignStars'+(reveal&&!settings.reducedMotion?' starReveal':'')+'" role="img" aria-label="'+n+' of 3 stars">'+Array.from({length:3},(_,i)=>'<span class="campaignStar'+(i<n?' earned':'')+'" aria-hidden="true">'+(i<n?'★':'☆')+'</span>').join("")+'</span>';
+}
+// Conditional projection: the player must still cross the finish to bank stars.
+function campaignRunStars(l,run,points){
+ const coin=run.physicalCoins>=l.coinGoal,skill=run.skillPoints>=400&&Math.floor(points)>=l.baseline+400;
+ return 1+Number(coin)+Number(coin&&skill);
+}
 function campaignStarTotal(){return profile.levelStars.reduce((sum,n)=>sum+n,0);}
 function restoreCampaign(p,v){
  p.levelStars=Array.from({length:75},(_,i)=>i<p.clearedLevels?Math.max(1,boundedInt(v?.levelStars?.[i],3)):0);
@@ -2196,7 +2203,7 @@ function showPanel(tab){
   content+=levels.map((l,i)=>{
    const done=i<profile.clearedLevels,open=levelUnlocked(i);
    const c=chapters[l.chapter],header=i%15===0?'<div class="chapterHeader" style="--chapter:'+c.color+'"><strong>Chapter '+(l.chapter+1)+' · '+c.name+'</strong><small>'+c.mechanic+'</small><small>Boss: '+c.boss+' · Reward: '+(c.rewardKind==="skin"?catalog:trailCatalog)[c.rewardId][0]+'</small></div>':'';
-   return header+'<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+(l.boss?'BOSS · '+c.boss:l.name)+'</strong><small>'+starMarkup(profile.levelStars[i])+' · '+l.coinGoal+' coins · '+(l.baseline+400)+' score · '+campaignWorlds[l.world][0]+' · '+l.rule.name+' · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
+   return header+'<button class="levelRow" data-go="level-'+i+'" '+(!open?'disabled':'')+'><span class="levelNo">'+String(i+1).padStart(2,"0")+'</span><span><strong>'+(l.boss?'BOSS · '+c.boss:l.name)+'</strong>'+starMarkup(profile.levelStars[i])+'<small>'+l.coinGoal+' coins · '+(l.baseline+400)+' score · '+campaignWorlds[l.world][0]+' · '+l.rule.name+' · '+(done?'Best '+numberLabel(profile.levelBest[i]):'◉ '+l.reward+' first clear')+'</small></span><span class="levelStatus">'+(done?'Replay':open?'Play':'Locked')+'</span></button>';
   }).join("")+'</div><p class="mini">Hyperdrive is unavailable in levels: clear every wave yourself and cross the finish line.</p>';
  }else if(tab==="profile"){
   content+=profileTabs(tab)+(profile.bossCleared[4]?'<p class="campaignTitle">CELESTIAL SOVEREIGN</p>':'')+statsMarkup();
@@ -2992,8 +2999,7 @@ function completeLevel(){
  const i=levelRun.index,l=levels[i],first=i===profile.clearedLevels;
  if(first){profile.clearedLevels++;profile.coins+=l.reward;queueReward(l.reward);}
  addCampaignBase(0,true);score=Math.round(score*1000)/1000;
- const coinStar=levelRun.physicalCoins>=l.coinGoal,skillStar=levelRun.skillPoints>=400&&Math.floor(score)>=l.baseline+400;
- const stars=1+Number(coinStar)+Number(coinStar&&skillStar);
+ const stars=campaignRunStars(l,levelRun,score);
  levelRun.stars=stars;profile.levelStars[i]=Math.max(profile.levelStars[i],stars);
  if(l.boss&&!profile.bossCleared[l.chapter]){
   const c=chapters[l.chapter];profile.bossCleared[l.chapter]=true;
@@ -3020,7 +3026,7 @@ function showLevelResult(){
  if(state!=="celebrating"||!celebration)return false;
  const {index:i,first}=celebration,l=levels[i];
  state="complete";celebration=null;
- overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+(l.boss?'<strong>'+chapters[l.chapter].boss+' defeated</strong><br>':'')+starMarkup(levelRun.stars)+'<br><small>'+levelRun.physicalCoins+' / '+l.coinGoal+' regular coins<br>'+levelRun.skillPoints+' / 400 skill points<br>Minimum '+l.baseline+' · Target '+(l.baseline+400)+'</small>'+(levelRun.bossReward?'<br><strong>Unlocked '+levelRun.bossReward+'</strong>':'')+(l.chapter===4&&l.boss?'<br>Title: Celestial Sovereign':'')+'<br>'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+resultCoinsMarkup()+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+nextRunGoalMarkup()+navMarkup()+'</div>';
+ overlay.innerHTML='<div class="panel"><h1 style="font-size:34px">LEVEL CLEAR</h1><div class="subtitle">'+(i+1)+' · '+l.name+'</div><div class="resultHero">'+(l.boss?'<strong>'+chapters[l.chapter].boss+' defeated</strong><br>':'')+starMarkup(levelRun.stars,true)+'<br><small>'+levelRun.physicalCoins+' / '+l.coinGoal+' regular coins<br>'+levelRun.skillPoints+' / 400 skill points<br>Minimum '+l.baseline+' · Target '+(l.baseline+400)+'</small>'+(levelRun.bossReward?'<br><strong>Unlocked '+levelRun.bossReward+'</strong>':'')+(l.chapter===4&&l.boss?'<br>Title: Celestial Sovereign':'')+'<br>'+l.route.length+' / '+l.route.length+' waves cleared<br><span class="bigScore">'+Math.floor(score)+'</span><br>'+resultCoinsMarkup()+(first?'<br><span style="color:#ffd96b">+'+l.reward+' first-clear reward</span>':'<br>First-clear reward already claimed')+'</div>'+runProgressSummary()+'<div class="resultActions">'+(i+1<levels.length?'<button data-go="next-level">NEXT LEVEL</button>':'<button data-go="levels">ALL '+levels.length+' LEVELS CLEARED</button>')+'<button id="restartButton" class="secondary">REPLAY LEVEL</button><button class="secondary" data-go="levels">LEVEL SELECT</button><button class="secondary" data-go="home">HOME</button></div>'+nextRunGoalMarkup()+navMarkup()+'</div>';
  overlay.classList.remove("hidden");overlay.scrollTop=0;
  document.getElementById("restartButton").addEventListener("click",retryRun);renderResultCoin();presentReward();renderNotice();return true;
 }
@@ -3589,16 +3595,17 @@ function drawHUD() {
   ctx.strokeStyle="rgba(3,6,12,0.9)";ctx.lineWidth=3;ctx.lineJoin="round";
   ctx.strokeText(frameScore,W/2,42,W*.36);ctx.fillText(frameScore,W/2,42,W*.36);
   ctx.fillStyle="rgba(150,190,210,0.85)";ctx.font="11px Arial";
-  ctx.strokeText("SCORE",W/2,57);ctx.fillText("SCORE",W/2,57);
+  const scoreLabel=levelRun?"SCORE · "+(levels[levelRun.index].baseline+400)+" GOAL":"SCORE";
+  ctx.strokeText(scoreLabel,W/2,57,W*.39);ctx.fillText(scoreLabel,W/2,57,W*.39);
   // Reserve space for the wallet, and the campaign progress bar where applicable.
   const powerHUDY=levelRun?119:105;
   ctx.font="bold 13px Arial";ctx.fillStyle="#ffda64";
-  if(magnet>0){ctx.fillStyle="#ff9dea";ctx.fillText("M "+Math.ceil(magnet)+"s",W/2,powerHUDY)}
+  if(magnet>0){ctx.fillStyle="#ff9dea";ctx.fillText("M "+Math.ceil(magnet)+"s",W/2,powerHUDY,levelRun?W*.35:W*.8)}
   if(shield>0||coinRush>0){
     ctx.fillStyle=shield>0?"#72d6ff":"#ffd34e";ctx.font="bold 13px Arial";
     const status=shield>0?"SHIELD "+Math.ceil(shield)+"s":"COIN RUSH "+Math.ceil(coinRush)+"s";
     ctx.strokeStyle="rgba(3,6,12,.95)";ctx.lineWidth=4;ctx.lineJoin="round";
-    ctx.strokeText(status,W/2,powerHUDY+16);ctx.fillText(status,W/2,powerHUDY+16);
+    ctx.strokeText(status,W/2,powerHUDY+16,levelRun?W*.39:W*.8);ctx.fillText(status,W/2,powerHUDY+16,levelRun?W*.39:W*.8);
   }
   if(doubleCoins>0||doubleScore>0){
     const labels=[];if(doubleCoins>0)labels.push("2× COINS "+Math.ceil(doubleCoins)+"s");if(doubleScore>0)labels.push("2× SCORE "+Math.ceil(doubleScore)+"s");
@@ -3626,9 +3633,24 @@ function drawHUD() {
     ctx.strokeText("BEST SCORE",W-22,57);ctx.fillText("BEST SCORE",W-22,57);
   }else{
     ctx.fillText("LEVEL "+(levelRun.index+1), W - 22, 42);
-    ctx.textAlign="left";ctx.fillStyle="#b6cbd8";ctx.fillText(levels[levelRun.index].name,18,114,W*.70);ctx.font="10px Arial";ctx.fillText(levelRun.physicalCoins+"/"+levels[levelRun.index].coinGoal+" COINS · "+levelRun.skillPoints+"/400 SKILL",18,129,W*.73);ctx.textAlign="right";
-    const n=levels[levelRun.index].route.length;
-    ctx.fillText(levelRun.cleared+"/"+n+" WAVES",W-22,59);ctx.fillStyle="#e8ce91";ctx.fillText("★★★ "+(levels[levelRun.index].baseline+400),W-22,73);
+    const l=levels[levelRun.index],n=l.route.length,projected=campaignRunStars(l,levelRun,frameScore);
+    ctx.fillText(levelRun.cleared+"/"+n+" WAVES",W-18,59,W*.27);
+    const starSpacing=Math.min(21,W*.065),starRight=W-18;
+    ctx.font="bold 21px Arial";
+    for(let i=0;i<3;i++){
+      const earned=i<projected,x=starRight-(2-i)*starSpacing;
+      ctx.fillStyle=earned?"#ffd477":"#8b9daf";
+      ctx.strokeText(earned?"★":"☆",x,81,starSpacing);ctx.fillText(earned?"★":"☆",x,81,starSpacing);
+    }
+    ctx.font="bold 10px Arial";ctx.fillStyle="#d2bd90";
+    ctx.fillText("IF CLEARED",W-18,94,W*.25);
+    ctx.font="bold 12px Arial";ctx.textAlign="left";
+    ctx.fillStyle=levelRun.physicalCoins>=l.coinGoal?"#ffd477":"#b6cbd8";
+    ctx.strokeText(levelRun.physicalCoins+"/"+l.coinGoal+" COINS",18,126,W*.27);
+    ctx.fillText(levelRun.physicalCoins+"/"+l.coinGoal+" COINS",18,126,W*.27);
+    ctx.textAlign="right";ctx.fillStyle=levelRun.skillPoints>=400?"#ffd477":"#b6cbd8";
+    ctx.strokeText(levelRun.skillPoints+"/400 SKILL",W-18,126,W*.27);
+    ctx.fillText(levelRun.skillPoints+"/400 SKILL",W-18,126,W*.27);
     ctx.fillStyle="#213747";ctx.fillRect(W*.20,98,W*.60,4);
     ctx.fillStyle="#86eed6";ctx.fillRect(W*.20,98,W*.60*levelRun.cleared/n,4);
   }
@@ -3636,9 +3658,11 @@ function drawHUD() {
   if (weave) {
     ctx.fillStyle = weave===5?"#ffe098":"#70eaff";
     ctx.font = "bold 13px Arial";
-    ctx.fillText(weave===5?"NOVA STREAK ×5":"WEAVE ×"+weave, W-22, 74);
+    if(levelRun)ctx.textAlign="left";
+    const weaveX=levelRun?18:W-22;
+    ctx.fillText(weave===5?"NOVA STREAK ×5":"WEAVE ×"+weave,weaveX,levelRun?42:74,W*.27);
     ctx.font = "11px Arial";
-    ctx.fillText(lastSide > 0 ? "NEXT  ← LEFT" : "NEXT  RIGHT →", W-22, 87);
+    ctx.fillText(lastSide > 0 ? "NEXT  ← LEFT" : "NEXT  RIGHT →",weaveX,levelRun?57:87,W*.27);
   }
   ctx.restore();
 }
