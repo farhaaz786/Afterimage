@@ -157,3 +157,17 @@ test('local test products are explicitly scoped and no production IDs in scheme'
   const scheme=readFileSync(join(root,'ios/App/App.xcodeproj/xcshareddata/xcschemes/Nova-Local-Test.xcscheme'),'utf8');
   assert.ok(scheme.includes('NOVA_LOCAL_STOREKIT') && scheme.includes('NovaTest.storekit'));
 });
+
+test('Shops catalog keeps stable bundle order and uses only native localized prices', () => {
+  const p=harness.productPrefix;
+  const offers=harness.shopOffers([
+    {id:p+'premium',price:'£4.99'}, {id:p+'noads',price:'£3.99'},
+    {id:p+'coins2500',price:'€2.99'}, {id:p+'coins500',price:'£0.99'},
+    {id:'unapproved.product',price:'£999'}, {id:p+'coins500',price:'£9.99'}
+  ]);
+  assert.deepEqual(offers.map(x=>x.id),['coins500','coins2500','premium','noads'].map(x=>p+x));
+  assert.deepEqual(offers.map(x=>x.price),['£0.99','€2.99','£4.99','£3.99']);
+  assert.equal(offers[0].amount,500);assert.equal(offers[1].amount,2500);
+  assert.deepEqual(harness.shopOffers([{id:p+'coins500',price:''}]),[]);
+  assert.deepEqual(harness.shopOffers(null),[]);
+});

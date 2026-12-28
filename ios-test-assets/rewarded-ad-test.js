@@ -19,6 +19,19 @@
   const productPrefix = 'com.farhaaz.novastreak.localtest.';
   const coinProducts = Object.freeze({[productPrefix+'coins500']: 500, [productPrefix+'coins2500']: 2500});
   const permanentProducts = new Set([productPrefix+'noads', productPrefix+'premium']);
+  const shopCatalog = [
+    {id:productPrefix+'coins500', title:'500 Coins', type:'coins', amount:500, description:'Add 500 coins to your wallet.'},
+    {id:productPrefix+'coins2500', title:'2,500 Coins', type:'coins', amount:2500, description:'Add 2,500 coins to your wallet.'},
+    {id:productPrefix+'premium', title:'Premium cosmetic set', type:'premium', description:'Black Diamond character + Cosmic Glitter trail.'},
+    {id:productPrefix+'noads', title:'Remove forced adverts', type:'noads', description:'No interstitials. Optional rewarded adverts remain.'}
+  ];
+  function shopOffers(products) {
+    if (!Array.isArray(products)) return [];
+    return shopCatalog.flatMap(offer => {
+      const product = products.find(p => p?.id === offer.id && typeof p.price === 'string' && p.price.trim());
+      return product ? [{...offer, price:product.price}] : [];
+    });
+  }
   function creditTestPurchase(wallet, transaction, commit) {
     const id = transaction?.id, amount = coinProducts[transaction?.productId];
     if (typeof id !== 'string' || !/^[0-9]{1,20}$/.test(id) || !Number.isSafeInteger(amount) || amount <= 0) return 'invalid';
@@ -108,7 +121,7 @@
     };
   }
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { createTestAds, createRunLedger, createInterstitialPolicy, createTrialQueue, creditTestPurchase, productPrefix, demoUnit, interstitialUnit };
+    module.exports = { createTestAds, createRunLedger, createInterstitialPolicy, createTrialQueue, creditTestPurchase, shopOffers, productPrefix, demoUnit, interstitialUnit };
     return;
   }
   if (window.Capacitor?.getPlatform?.() !== 'ios') return;
@@ -208,7 +221,7 @@
       status.textContent = result === 'privacy-updated' ? 'Advertising privacy options updated.' : 'Privacy form unavailable. No change made.';
       privacy.disabled = false;
     });
-    section.append(heading, description, button, status); panel.append(section);
+    section.append(heading, description, button, interstitial, privacy, status); panel.append(section);
   }
   function addText(parent, tag, value) {
     const el = document.createElement(tag); el.textContent = value; parent.append(el); return el;
@@ -395,42 +408,115 @@
     }
     return incomplete;
   }
+  // Native-only purchase presentation. The original game's web Locker is unchanged.
+  const style = document.createElement('style');
+  style.textContent = `
+    .nova-four-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+    .nova-four-tabs button{min-width:0;font-size:clamp(10px,2.9vw,14px);letter-spacing:0;padding:12px 2px;white-space:nowrap}
+    .nova-store-content{text-align:left}
+    .nova-store-title{font-size:17px;margin:19px 0 8px;color:#e0f6ff}
+    .nova-store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .nova-product{display:flex;flex-direction:column;gap:6px;min-width:0;padding:9px;border:1px solid #29465b;border-radius:15px;background:linear-gradient(155deg,#122a3c,#0a1524 72%);overflow:hidden}
+    .nova-product h3{font-size:16px;margin:0;text-align:left;color:#e7f7ff;line-height:1.23;letter-spacing:0}
+    .nova-product p{font-size:12px;color:#b4d6e5;margin:0 0 4px;line-height:1.35;flex:1}
+    .nova-product canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:9px;background:radial-gradient(ellipse at center,#193750 0%,#0a1421 75%)}
+    .nova-product.coins canvas{background:radial-gradient(ellipse at center,#45361b 0%,#101b29 72%)}
+    .nova-product.premium canvas{background:radial-gradient(ellipse at center,#392b4e 0%,#101b29 72%)}
+    .nova-product .nova-price{width:100%;margin-top:auto;min-height:43px;padding:9px 4px;font-size:14px;letter-spacing:0;border-radius:10px}
+    .nova-product .nova-price:active:not(:disabled){transform:scale(.97)}
+    .nova-product .nova-price:disabled{opacity:.6}
+    .nova-store-note{color:#aac7d7;font-size:12px;line-height:1.45;margin:9px 0}
+    .nova-store-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .nova-store-tools button{flex:1;min-height:42px;padding:8px 5px;font-size:12px;letter-spacing:0}
+    .nova-store-status{min-height:20px;color:#b7e8ee;font-size:13px;line-height:1.4}
+    @media(prefers-reduced-motion:reduce){.nova-product .nova-price:active{transform:none}}
+  `;
+  document.head.append(style);
+  function drawStoreArt(canvas, offer) {
+    const c = canvas.getContext('2d');
+    if (!c) return;
+    c.clearRect(0,0,320,200);
+    function coin(x,y,r,tilt=0) {
+      c.save(); c.translate(x,y); c.rotate(tilt);
+      c.shadowColor='#ffbb45'; c.shadowBlur=14;
+      c.fillStyle='#b57123'; c.beginPath(); c.ellipse(0,5,r,r*.76,0,0,Math.PI*2); c.fill();
+      const fill=c.createLinearGradient(-r,-r,r,r); fill.addColorStop(0,'#fff5a4');fill.addColorStop(.46,'#ffd05c');fill.addColorStop(1,'#b87420');
+      c.fillStyle=fill;c.beginPath();c.ellipse(0,0,r,r*.76,0,0,Math.PI*2);c.fill();c.shadowBlur=0;
+      c.strokeStyle='#ffeeb0';c.lineWidth=2;c.stroke();
+      c.strokeStyle='#9f651c';c.lineWidth=2;c.beginPath();c.ellipse(0,0,r*.77,r*.56,0,0,Math.PI*2);c.stroke();
+      c.fillStyle='#fff6b2';c.beginPath();c.ellipse(0,0,r*.34,r*.25,0,0,Math.PI*2);c.fill();
+      c.restore();
+    }
+    if (offer.type === 'coins') {
+      const large = offer.amount > 500;
+      const stacks = large ? [[83,142,4],[225,143,5],[159,139,7]] : [[118,140,3],[199,145,2]];
+      for (const [x,y,count] of stacks) for(let i=0;i<count;i++) coin(x,y-i*9,large?43:42);
+      coin(large?163:157,large?64:81,large?43:40,-.25);
+      if(large) coin(244,98,32,.29);
+    } else if (offer.type==='premium') {
+      if (premiumSkin>=0 && premiumTrail>=0) {
+        const item=trailCatalog[premiumTrail];
+        const points=Array.from({length:25},(_,i)=>({x:160+Math.sin(i*.21)*45,y:64+i*4.5,age:i/24*TRAIL_LIFE}));
+        strokeTrail(c,points,item[2],2,item[3]);
+        drawAvatar(c,160,65,premiumSkin,4.2);
+      }
+    } else {
+      c.save();c.translate(160,100);c.shadowColor='#65ecff';c.shadowBlur=22;
+      c.lineWidth=6;c.strokeStyle='#78ecff';c.fillStyle='#123044';
+      c.beginPath();c.moveTo(0,-66);c.lineTo(60,-43);c.lineTo(50,17);c.quadraticCurveTo(35,54,0,70);c.quadraticCurveTo(-35,54,-50,17);c.lineTo(-60,-43);c.closePath();c.fill();c.stroke();
+      c.shadowBlur=0;c.strokeStyle='#d0faff';c.lineWidth=5;c.strokeRect(-30,-20,60,40);c.fillStyle='#d0faff';c.font='bold 20px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('AD',0,1);
+      c.strokeStyle='#ffd578';c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(-36,36);c.lineTo(36,-36);c.stroke();c.restore();
+    }
+  }
   function renderTestStore(section) {
     const old = section.querySelector('.nova-store-content');
     if (old) old.remove();
     const content = document.createElement('div'); content.className = 'nova-store-content';
     section.append(content);
-    addText(content, 'p', 'Test wallet: '+profile.coins+' coins');
+    const note=addText(content,'p','Local StoreKit test only · no real charges. Prices are provisional.');note.className='nova-store-note';
     if (storeSnapshot) {
-      for (const item of storeSnapshot.products) {
-        if (!coinProducts[item.id] && !permanentProducts.has(item.id)) continue;
-        const purchased = storeSnapshot.entitlements.includes(item.id);
-        const btn = addButton(content, purchased ? item.name+' · OWNED' : item.name+' · '+item.price);
-        btn.disabled = purchased || storeBusy;
-        btn.addEventListener('click', () => runStore(async () => {
-          const response = await store.buy({productId:item.id});
-          if (response?.status === 'pending') { storeNotice = 'Test purchase pending; refresh later.'; return; }
-          if (response?.status === 'cancelled') { storeNotice = 'Test purchase cancelled. Nothing awarded.'; return; }
-          if (response?.status !== 'verified') throw Error('Unverified test purchase');
-          // Native refresh includes verified unfinished transactions, including the just-completed one.
-          const incomplete = await refreshStore();
-          storeNotice = incomplete ? 'Some delivery remains pending. Refresh to retry without another purchase.' : 'Verified local test purchase processed.';
-        }));
+      const offers=shopOffers(storeSnapshot.products);
+      for (const [label, list] of [['Coin bundles',offers.filter(o=>o.type==='coins')],['Upgrades & cosmetics',offers.filter(o=>o.type!=='coins')]]) {
+        if(!list.length) continue;
+        const heading=addText(content,'h2',label);heading.className='nova-store-title';
+        const grid=document.createElement('div');grid.className='nova-store-grid';content.append(grid);
+        for (const offer of list) {
+          const owned=storeSnapshot.entitlements.includes(offer.id);
+          const card=document.createElement('article');card.className='nova-product '+offer.type;grid.append(card);
+          const art=document.createElement('canvas');art.width=320;art.height=200;art.setAttribute('aria-hidden','true');card.append(art);
+          drawStoreArt(art,offer);
+          addText(card,'h3',offer.title);
+          addText(card,'p',offer.description);
+          const btn=addButton(card,owned?'OWNED':offer.price);btn.className='nova-price';
+          btn.setAttribute('aria-label',owned?offer.title+' owned':'Buy '+offer.title+' for '+offer.price);
+          btn.disabled=owned||storeBusy;
+          btn.addEventListener('click',()=>runStore(async()=>{
+            const response=await store.buy({productId:offer.id});
+            if(response?.status==='pending'){storeNotice='Test purchase pending; refresh later.';return;}
+            if(response?.status==='cancelled'){storeNotice='Test purchase cancelled. Nothing awarded.';return;}
+            if(response?.status!=='verified')throw Error('Unverified test purchase');
+            const incomplete=await refreshStore();
+            storeNotice=incomplete?'Some delivery remains pending. Refresh to retry without another purchase.':'Verified local test purchase processed.';
+          }));
+          if(offer.type==='premium'&&owned){
+            const equip=addButton(card,premiumEquipped?'UNEQUIP SET':'EQUIP SET');equip.className='nova-price secondary';
+            equip.addEventListener('click',()=>{premiumEquipped=!premiumEquipped;renderTestStore(section);});
+          }
+        }
       }
-      if (!storeSnapshot.products.length) addText(content, 'p', 'No local products loaded. Verify the Nova-Local-Test scheme in Xcode.');
-      if (premiumOwned) addButton(content, premiumEquipped ? 'UNEQUIP PREMIUM SET' : 'EQUIP PREMIUM SET').addEventListener('click', () => {
-        premiumEquipped = !premiumEquipped; renderTestStore(section);
-      });
-      if (removedAds) addText(content, 'p', 'Forced adverts removed. Optional rewarded adverts remain.');
+      if(!offers.length)addText(content,'p','No local products loaded. Verify the Nova-Local-Test scheme in Xcode.');
+    } else {
+      addText(content,'p',storeBusy?'Loading test products…':'Refresh to view local test products.');
     }
-    addButton(content, 'REFRESH LOCAL TEST STORE').addEventListener('click', () => runStore(async () => {
-      const pending = await refreshStore(); storeNotice = pending ? 'Pending delivery; retry refresh.' : 'Local test store refreshed.';
+    const tools=document.createElement('div');tools.className='nova-store-tools';content.append(tools);
+    const refresh=addButton(tools,'REFRESH PRODUCTS');refresh.classList.add('secondary');
+    refresh.addEventListener('click',()=>runStore(async()=>{const pending=await refreshStore();storeNotice=pending?'Pending delivery; retry refresh.':'Local test store refreshed.';}));
+    const restore=addButton(tools,'RESTORE PURCHASES');restore.classList.add('secondary');
+    restore.addEventListener('click',()=>runStore(async()=>{
+      const pending=await refreshStore(true);
+      storeNotice=pending?'Some delivery still pending.':storeSnapshot.entitlements.length?'Eligible permanent test purchases restored.':'No permanent test purchases to restore.';
     }));
-    addButton(content, 'RESTORE TEST PURCHASES').addEventListener('click', () => runStore(async () => {
-      const pending = await refreshStore(true);
-      storeNotice = pending ? 'Some delivery still pending.' : storeSnapshot.entitlements.length ? 'Eligible permanent test purchases restored.' : 'No permanent test purchases to restore.';
-    }));
-    addText(content, 'p', storeNotice).setAttribute('role','status');
+    const status=addText(content,'p',storeNotice);status.className='nova-store-status';status.setAttribute('role','status');
   }
   async function runStore(operation) {
     if (!store || storeBusy || controller.busy || state !== 'menu') return;
@@ -446,13 +532,25 @@
       const wallet = overlay.querySelector('#walletAmount'); if (wallet) wallet.textContent = numberLabel(profile.coins);
     }
   }
-  function mountStore() {
-    if (!store || state !== 'menu' || page !== 'settings' || overlay.querySelector('#nova-store')) return;
-    const section = document.createElement('section'); section.id = 'nova-store'; section.className = 'guideItem';
-    addText(section, 'strong', 'Local StoreKit test shop');
-    addText(section, 'p', 'Xcode local test only. No real charges; do not use production product IDs. Prices are provisional test values.');
-    overlay.querySelector('.panel')?.append(section);
+  function showStorePanel() {
+    if(!store||storeBusy||controller.busy||state!=='menu')return;
+    page='nova-store';overlay.classList.remove('impactReveal');
+    overlay.innerHTML='<div class="panel"><div class="top"><button data-go="back">‹ Back</button><strong>◉ <span id="walletAmount"></span></strong></div><h2>Shops</h2>'+shopTabs('nova-store')+'<section id="nova-store"></section></div>';
+    overlay.querySelector('#walletAmount').textContent=numberLabel(profile.coins);
+    overlay.scrollTop=0;
+    mountStore();
+    const section=overlay.querySelector('#nova-store');
     renderTestStore(section);
+    void runStore(async()=>{const pending=await refreshStore();storeNotice=pending?'Pending delivery; retry refresh.':'';});
+  }
+  function mountStore() {
+    if(!store||state!=='menu'||!['shop','trails','powers','nova-store'].includes(page))return;
+    const tabs=overlay.querySelector('.shopTabs');
+    if(!tabs||tabs.querySelector('#nova-shop-tab'))return;
+    tabs.classList.add('nova-four-tabs');
+    const tab=addButton(tabs,'Shops');tab.id='nova-shop-tab';tab.className=page==='nova-store'?'current':'';
+    if(page==='nova-store')tab.setAttribute('aria-current','page');
+    tab.addEventListener('click',()=>{if(page!=='nova-store')showStorePanel();});
   }
   // Refresh entitlements on return to the app only in the local test scheme.
   document.addEventListener('visibilitychange', () => {
