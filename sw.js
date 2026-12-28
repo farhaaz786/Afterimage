@@ -1,7 +1,7 @@
 // Nova Streak static web build. Each release is cached as one coherent bundle.
-const VERSION="nova-streak-launch-248652e489a0a556";
+const VERSION="nova-streak-launch-0805b52750d85c48";
 const root=new URL(self.registration.scope);
-const core=["index.html","audio-assets.js","app-icon.png","app-icon-192.png","app-icon-512.png","manifest.webmanifest"];
+const core=["index.html","compact-ui.js","audio-assets.js","app-icon.png","app-icon-192.png","app-icon-512.png","manifest.webmanifest"];
 const urlFor=name=>new URL(name,root).href;
 self.addEventListener("install",event=>{
  // Fetch all files fresh. A failed install leaves the previous worker/cache usable.

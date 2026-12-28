@@ -1,0 +1,25 @@
+name: Nova Streak iOS test safety
+on:
+  push:
+    branches: ['dev/nova-streak-ios-admob-test']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-safety:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/content-security.cjs
+      - run: node scripts/cache-version.cjs
+      - run: node tests/offline-cache.cjs
+      - run: npm audit --audit-level=high --ignore-scripts

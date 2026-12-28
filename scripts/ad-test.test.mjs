@@ -9,14 +9,15 @@ import harness from '../ios-test-assets/rewarded-ad-test.js';
 const { createTestAds, demoUnit } = harness;
 const root = fileURLToPath(new URL('../', import.meta.url));
 function mock(consent = { canRequestAds: true }, reward = { amount: 1 }) {
-  const calls = [];
+  const calls = [], listeners = new Map();
   const plugin = {
     requestConsentInfo: async () => { calls.push('consent'); return consent },
     initialize: async opts => { calls.push(['init', opts]); },
-    prepareRewardVideoAd: async opts => { calls.push(['prepare', opts]); },
-    showRewardVideoAd: async () => { calls.push('show'); return reward }
+    prepareRewardVideoAd: async opts => { calls.push(['prepare', opts]); return {adUnitId:opts.adId}; },
+    addListener: async (name,fn) => { listeners.set(name,fn); return {remove:async()=>listeners.delete(name)}; },
+    showRewardVideoAd: async () => { calls.push('show'); queueMicrotask(()=>listeners.get('onRewardedVideoAdDismissed')?.()); return reward }
   };
-  return { calls, plugin };
+  return { calls, plugin, listeners };
 }
 test('no initialization or ad request without consent', async () => {
   const { calls, plugin } = mock({ canRequestAds: false });
@@ -48,7 +49,7 @@ test('test harness is only injected into explicit test build, not source game', 
     writeFileSync(join(temp, 'ios-test-assets/rewarded-ad-test.js'), readFileSync(join(root, 'ios-test-assets/rewarded-ad-test.js')));
     assert.equal(buildWeb(temp, { adTest: true }), assets.length + 1);
     assert.ok(readdirSync(join(temp, 'www')).includes('rewarded-ad-test.js'));
-    assert.equal(readFileSync(join(temp, 'www/index.html'), 'utf8').replace('<script src="rewarded-ad-test.js"></script>\n', ''), isolateTestProfile(readFileSync(join(temp, 'index.html'), 'utf8')));
+    assert.equal(readFileSync(join(temp, 'www/index.html'), 'utf8').replace('<script src="rewarded-ad-test.js"></script>\n', ''), isolateTestProfile(readFileSync(join(temp, 'index.html'), 'utf8')).replace('<script src="compact-ui.js"></script>\n',''));
     buildWeb(temp);
     assert.ok(!readdirSync(join(temp, 'www')).includes('rewarded-ad-test.js'));
   } finally { rmSync(temp, { recursive: true, force: true }); }
@@ -199,4 +200,37 @@ test('each world map has 15 unique serpentine stage positions in ascending play 
     const a=positions[i],b=positions[i+1];
     assert.equal(Math.abs(a.row-b.row)+Math.abs(a.col-b.col),1);
   }
+});
+
+test('rewarded advert waits for actual native dismissal even after earn callback', async () => {
+  const {plugin,listeners}=mock();
+  plugin.showRewardVideoAd=async opts=>{assert.equal(opts.adId,demoUnit);return {amount:1}};
+  const c=createTestAds(plugin);
+  let completed=false;
+  const pending=c.run().then(x=>{completed=true;return x});
+  await new Promise(r=>setImmediate(r));
+  assert.equal(completed,false);assert.equal(c.busy,true);
+  assert.equal(await c.run(),'busy');
+  const dismiss=listeners.get('onRewardedVideoAdDismissed');dismiss();dismiss();
+  assert.equal(await pending,'earned');assert.equal(listeners.size,0);
+});
+test('rewarded advert rejects wrong unit, nonfinite reward and presentation failure', async () => {
+  const wrong=mock();wrong.plugin.prepareRewardVideoAd=async()=>({adUnitId:'wrong'});
+  assert.equal(await createTestAds(wrong.plugin).run(),'unavailable');
+  assert.ok(!wrong.calls.includes('show'));
+  const invalid=mock({canRequestAds:true},{amount:Infinity});
+  assert.equal(await createTestAds(invalid.plugin).run(),'invalid-reward');
+  const failed=mock();failed.plugin.showRewardVideoAd=async()=>{failed.listeners.get('onRewardedVideoAdFailedToShow')();return {amount:1}};
+  assert.equal(await createTestAds(failed.plugin).run(),'invalid-reward');
+});
+test('native test receipt update is a refresh hint; never finishes or grants from notification',()=>{
+  const swift=readFileSync(join(root,'ios/App/App/SceneDelegate.swift'),'utf8');
+  const js=readFileSync(join(root,'ios-test-assets/rewarded-ad-test.js'),'utf8');
+  assert.match(swift,/for await result in StoreKit.Transaction.updates/);
+  assert.match(swift,/transaction.environment == .xcode/);
+  assert.match(swift,/notifyListeners\("localStoreChanged", data: \[:\], retainUntilConsumed: true\)/);
+  const listener=js.slice(js.indexOf("void store.addListener('localStoreChanged'"),js.indexOf('// Refresh entitlements on return'));
+  assert.match(listener,/refreshPendingStore\(\)/);
+  assert.doesNotMatch(listener,/creditTestPurchase|store.finish|profile.coins/);
+  assert.match(js,/if \(!storeRefreshPending \|\| document.hidden \|\| state !== 'menu' \|\| storeBusy \|\| controller.busy\) return/);
 });

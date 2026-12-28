@@ -87,9 +87,20 @@
             timer = setTimeout(() => resolve('unavailable'), 120000);
             return await result;
           }
-          await plugin.prepareRewardVideoAd({ adId: demoUnit, isTesting: true, npa: true });
-          const reward = await plugin.showRewardVideoAd();
-          return typeof reward?.amount === 'number' && reward.amount > 0 ? 'earned' : 'invalid-reward';
+          const loaded = await plugin.prepareRewardVideoAd({ adId: demoUnit, isTesting: true, npa: true });
+          if (loaded?.adUnitId !== demoUnit) return 'unavailable';
+          // This SDK resolves the reward promise before the full-screen ad closes.
+          // Require both the verified native reward callback and dismissal.
+          let close;
+          const closed = new Promise(resolve => { close = resolve; });
+          listeners.push(await plugin.addListener('onRewardedVideoAdDismissed', () => close('dismissed')));
+          listeners.push(await plugin.addListener('onRewardedVideoAdFailedToShow', () => close('unavailable')));
+          const timeout = new Promise(resolve => { timer = setTimeout(() => resolve('unavailable'), 120000); });
+          return await Promise.race([
+            timeout,
+            Promise.all([plugin.showRewardVideoAd({ adId: demoUnit }), closed]).then(([reward, result]) =>
+              result === 'dismissed' && Number.isFinite(reward?.amount) && reward.amount > 0 ? 'earned' : 'invalid-reward')
+          ]);
         } catch (err) {
           return err?.code === 'REWARDED_AD_CANCELLED' ? 'cancelled' : 'unavailable';
         } finally {
@@ -426,6 +437,7 @@
   const store = window.Capacitor?.Plugins?.NovaLocalStore;
   let storeSnapshot = null;
   let storeNotice = '';
+  let storeRefreshPending = false;
   async function deliver(transaction, entitlements) {
     if (coinProducts[transaction?.productId]) {
       if (!ensureProfileReady()) return false;
@@ -774,9 +786,29 @@
     if(page==='nova-store')tab.setAttribute('aria-current','page');
     tab.addEventListener('click',()=>{if(page!=='nova-store')showStorePanel();});
   }
+  // Native updates are hints only. Do not consume anything during gameplay.
+  function refreshPendingStore() {
+    if (!storeRefreshPending || document.hidden || state !== 'menu' || storeBusy || controller.busy) return;
+    storeRefreshPending = false;
+    void runStore(async () => {
+      const incomplete = await refreshStore();
+      storeNotice = incomplete ? 'Pending delivery; retry refresh.' : '';
+    });
+  }
+  if (store?.addListener) {
+    void store.addListener('localStoreChanged', () => {
+      storeRefreshPending = true;
+      // A possible revocation must not leave automatic ads enabled on stale data.
+      policy.enable(false);
+      refreshPendingStore();
+    }).catch(() => {});
+  }
   // Refresh entitlements on return to the app only in the local test scheme.
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && storeSnapshot && state === 'menu' && !storeBusy && !controller.busy) void runStore(async () => { await refreshStore(); });
+    if (!document.hidden) {
+      if (storeSnapshot) storeRefreshPending = true;
+      refreshPendingStore();
+    }
   });
 
   let mapChapter=0, mapSelected=0, powerMode='items';
@@ -991,7 +1023,7 @@
     if(page==='powers'&&panel.querySelector('.powerCard'))renderPowerGrid(panel,true);
     mountCompactResult();
   }
-  function mountAll() { mountGameUI(); mount(); mountDouble(); mountTrial(); mountStore(); }
+  function mountAll() { mountGameUI(); mount(); mountDouble(); mountTrial(); mountStore(); refreshPendingStore(); }
   new MutationObserver(mountAll).observe(overlay, { childList: true, subtree: true });
   mountAll();
 })();

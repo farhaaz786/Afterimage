@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 export const assets = Object.freeze([
-  'index.html', 'audio-assets.js', 'app-icon.png',
+  'index.html', 'compact-ui.js', 'audio-assets.js', 'app-icon.png',
   'app-icon-192.png', 'app-icon-512.png', 'manifest.webmanifest', 'sw.js'
 ]);
 export function isolateTestProfile(html) {
@@ -29,6 +29,9 @@ export function isolateTestProfile(html) {
   const anchor = 'p.starter100Claimed=v.starter100Claimed===true;';
   if (isolated.split(anchor).length !== 2) throw new Error('Unexpected test wallet schema');
   isolated = isolated.replace(anchor, anchor+'p.testPurchaseIDs=Array.isArray(v.testPurchaseIDs)?[...new Set(v.testPurchaseIDs.filter(id=>typeof id==="string"&&/^[0-9]{1,20}$/.test(id)))]:[];');
+  const magnet = 'magnet=magnetDuration=powerValue("magnet");';
+  if (isolated.split(magnet).length !== 2) throw new Error('Unexpected magnet activation');
+  isolated = isolated.replace(magnet, 'magnet=magnetDuration=source==="trial"?30:powerValue("magnet");');
   const hash = x => createHash('sha256').update(x).digest('base64');
   return html.replace("'sha256-"+hash(source)+"'", "'sha256-"+hash(isolated)+"'").replace(source, isolated);
 }
@@ -51,7 +54,21 @@ export function buildWeb(root, { adTest = false } = {}) {
     if (adTest) {
       copyFileSync(join(root, 'ios-test-assets', 'rewarded-ad-test.js'), join(stage, 'rewarded-ad-test.js'));
       if (!html.includes('</body>')) throw new Error('Missing body close tag');
-      writeFileSync(join(stage, 'index.html'), isolateTestProfile(html).replace('</body>', '<script src="rewarded-ad-test.js"></script>\n</body>'));
+      // The device-specific UI supersedes the web overlay; never run both DOM adapters.
+      const compactTag = '<script src="compact-ui.js"></script>\n';
+      if (html.split(compactTag).length !== 2) throw new Error('Unexpected approved UI script');
+      writeFileSync(join(stage, 'index.html'), isolateTestProfile(html).replace(compactTag, '').replace('</body>', '<script src="rewarded-ad-test.js"></script>\n</body>'));
+    }
+    if (adTest) {
+      const workerPath = join(stage, 'sw.js');
+      let worker = readFileSync(workerPath, 'utf8');
+      const match = worker.match(/const core=(\[[^\n]+\]);/);
+      if (!match) throw new Error('Missing cache asset list');
+      const core = [...JSON.parse(match[1]), 'rewarded-ad-test.js'];
+      const digest = createHash('sha256');
+      for (const name of core) { digest.update(name+'\0'); digest.update(readFileSync(join(stage,name))); digest.update('\0'); }
+      worker = worker.replace(match[0], 'const core='+JSON.stringify(core)+';').replace(/const VERSION="[^"]+";/, 'const VERSION="nova-streak-launch-'+digest.digest('hex').slice(0,16)+'";');
+      writeFileSync(workerPath, worker);
     }
     // The native runtime loads local bundled contents, not the live website.
     rmSync(destination, { recursive: true, force: true });

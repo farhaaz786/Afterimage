@@ -60,6 +60,26 @@ final class NovaLocalStorePlugin: CAPPlugin, CAPBridgedPlugin {
     private var enabled: Bool {
         ProcessInfo.processInfo.environment["NOVA_LOCAL_STOREKIT"] == "1"
     }
+    private var transactionUpdates: Task<Void, Never>?
+
+    override func load() {
+        super.load()
+        guard enabled else { return }
+        // A notification is only a refresh hint, never a grant or finish request.
+        transactionUpdates = Task { @MainActor [weak self] in
+            for await result in StoreKit.Transaction.updates {
+                guard !Task.isCancelled, let self = self else { return }
+                guard case .verified(let transaction) = result,
+                      transaction.environment == .xcode,
+                      self.allowed.contains(transaction.productID) else { continue }
+                // Also refresh after a refund/revocation, even though valid() excludes it.
+                self.notifyListeners("localStoreChanged", data: [:], retainUntilConsumed: true)
+            }
+        }
+    }
+
+    deinit { transactionUpdates?.cancel() }
+
     private func valid(_ transaction: StoreKit.Transaction) -> Bool {
         transaction.environment == .xcode && allowed.contains(transaction.productID) && transaction.revocationDate == nil
     }
