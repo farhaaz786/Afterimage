@@ -3,16 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "description": "Native iOS packaging for Nova Streak",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node scripts/build-web.mjs",
-    "test": "node --test scripts/build-web.test.mjs",
+    "test": "node --test scripts/*.test.mjs",
     "ios:init": "node scripts/setup-ios.mjs",
     "ios:sync": "npm run build && cap sync ios",
     "ios:open": "cap open ios"
   },
   "dependencies": {
     "@capacitor/core": "8.7.2",
+    "@capacitor/haptics": "8.0.3",
     "@capacitor/ios": "8.7.2"
   },
   "devDependencies": {

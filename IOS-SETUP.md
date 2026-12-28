@@ -42,3 +42,16 @@ Do not register that identifier or pay for membership until the owner approves.
 - Required privacy manifests, API usage reasons, SDK signatures and other
   compliance statements must be verified before any App Store submission.
 - Do not merge into main, publish, spend money or submit without approval.
+
+## Native haptics update
+
+The pinned Capacitor Haptics 8.0.3 plugin activates the existing in-game haptic setting. On the Mac, stop the current run in Xcode, then run from the existing clone:
+
+```sh
+git pull --ff-only
+npm ci
+npm test
+npm run ios:sync
+```
+
+Rebuild on the iPhone. Test a collision, near miss, power-up, and level finish. Turn Haptic Feedback off in Settings and confirm no feedback. Test backgrounding and offline save retention again. Native compilation and physical haptic feedback remain pending until verified. No gameplay, save format, or audio changes.
