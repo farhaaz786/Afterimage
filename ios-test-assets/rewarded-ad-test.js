@@ -45,6 +45,14 @@
     if (!Number.isSafeInteger(wallet.coins + amount)) return 'invalid';
     return commit(() => { wallet.coins += amount; wallet.testPurchaseIDs = [...ids, id]; }) === true ? 'credited' : 'save-failed';
   }
+  // Capacitor's injected iOS bridge may return a listener handle synchronously,
+  // whereas the web/core API can return a Promise. Neither failure may stop UI mounting.
+  function subscribeStoreUpdates(store, callback) {
+    try {
+      const handle = store?.addListener?.('localStoreChanged', callback);
+      Promise.resolve(handle).catch(() => {});
+    } catch {}
+  }
   function createTrialQueue() {
     let queued = null;
     return {
@@ -140,7 +148,7 @@
     };
   }
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { createTestAds, createRunLedger, createInterstitialPolicy, createTrialQueue, creditTestPurchase, shopOffers, levelMapPosition, productPrefix, demoUnit, interstitialUnit };
+    module.exports = { createTestAds, createRunLedger, createInterstitialPolicy, createTrialQueue, subscribeStoreUpdates, creditTestPurchase, shopOffers, levelMapPosition, productPrefix, demoUnit, interstitialUnit };
     return;
   }
   if (window.Capacitor?.getPlatform?.() !== 'ios') return;
@@ -795,14 +803,12 @@
       storeNotice = incomplete ? 'Pending delivery; retry refresh.' : '';
     });
   }
-  if (store?.addListener) {
-    void store.addListener('localStoreChanged', () => {
-      storeRefreshPending = true;
-      // A possible revocation must not leave automatic ads enabled on stale data.
-      policy.enable(false);
-      refreshPendingStore();
-    }).catch(() => {});
-  }
+  subscribeStoreUpdates(store, () => {
+    storeRefreshPending = true;
+    // A possible revocation must not leave automatic ads enabled on stale data.
+    policy.enable(false);
+    refreshPendingStore();
+  });
   // Refresh entitlements on return to the app only in the local test scheme.
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
@@ -948,9 +954,12 @@
     overlay.scrollTop=0;
   }
   function mountCompactHome(panel){
-    if(state!=='menu'||page||!panel.querySelector('#homeNav')||panel.classList.contains('nova-home'))return;
+    if(state!=='menu'||page||!panel.querySelector('#homeNav'))return;
+    const nav=panel.querySelector('#homeNav');
+    if(nav.querySelector('.nova-home-nav'))return;
     panel.classList.add('nova-home');
-    const nav=panel.querySelector('#homeNav'),buttons=[...nav.querySelectorAll('button[data-go]')];
+    panel.querySelector('.nova-home-header')?.remove();
+    const buttons=[...nav.querySelectorAll('button[data-go]')];
     const grid=document.createElement('div');grid.className='nova-home-nav';
     for(const btn of buttons){
       const action=btn.dataset.go;

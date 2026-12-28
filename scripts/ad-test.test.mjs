@@ -229,8 +229,20 @@ test('native test receipt update is a refresh hint; never finishes or grants fro
   assert.match(swift,/for await result in StoreKit.Transaction.updates/);
   assert.match(swift,/transaction.environment == .xcode/);
   assert.match(swift,/notifyListeners\("localStoreChanged", data: \[:\], retainUntilConsumed: true\)/);
-  const listener=js.slice(js.indexOf("void store.addListener('localStoreChanged'"),js.indexOf('// Refresh entitlements on return'));
+  const listener=js.slice(js.indexOf("subscribeStoreUpdates(store, () =>"),js.indexOf('// Refresh entitlements on return'));
   assert.match(listener,/refreshPendingStore\(\)/);
   assert.doesNotMatch(listener,/creditTestPurchase|store.finish|profile.coins/);
   assert.match(js,/if \(!storeRefreshPending \|\| document.hidden \|\| state !== 'menu' \|\| storeBusy \|\| controller.busy\) return/);
+});
+
+test('native StoreKit listener registration accepts synchronous Capacitor handles and cannot abort UI',async()=>{
+ let count=0;
+ const callback=()=>count++;
+ const handle={remove:async()=>{}};
+ assert.doesNotThrow(()=>harness.subscribeStoreUpdates({addListener:(name,fn)=>{assert.equal(name,'localStoreChanged');fn();return handle}},callback));
+ assert.equal(count,1);
+ assert.doesNotThrow(()=>harness.subscribeStoreUpdates({addListener:()=>{throw Error('unavailable')}},callback));
+ assert.doesNotThrow(()=>harness.subscribeStoreUpdates({addListener:()=>Promise.reject(Error('unavailable'))},callback));
+ assert.doesNotThrow(()=>harness.subscribeStoreUpdates(undefined,callback));
+ await new Promise(resolve=>setImmediate(resolve));
 });
