@@ -119,16 +119,31 @@ test('interstitial disabled by default, minimum 15s, three eligible results, 120
 test('interstitial waits for dismissal, uses only demo unit and unregisters listeners', async () => {
   const {calls,plugin}=mock();
   const listeners=new Map();
-  plugin.prepareInterstitial=async opts=>calls.push(['interstitial',opts]);
+  plugin.prepareInterstitial=async opts=>{
+    calls.push(['interstitial',opts]);
+    // Model the pinned native plugin's isTesting=true ID override.
+    return {adUnitId:opts.isTesting?'ca-app-pub-3940256099942544/1033173712':opts.adId};
+  };
   plugin.addListener=async (event,callback)=>{listeners.set(event,callback);return {remove:async()=>listeners.delete(event)}};
-  plugin.showInterstitial=async ()=>{};
+  plugin.showInterstitial=async opts=>calls.push(['showInterstitial',opts]);
   const c=createTestAds(plugin);
   const pending=c.run('interstitial');
   await new Promise(r=>setImmediate(r));
   assert.equal(c.busy,true); assert.equal(await c.run(),'busy');
   listeners.get('interstitialAdDismissed')();
   assert.equal(await pending,'dismissed'); assert.equal(c.busy,false); assert.equal(listeners.size,0);
-  assert.deepEqual(calls[2],['interstitial',{adId:harness.interstitialUnit,isTesting:true,npa:true}]);
+  assert.deepEqual(calls[2],['interstitial',{adId:harness.interstitialUnit,isTesting:false,npa:true}]);
+  assert.deepEqual(calls[3],['showInterstitial',{adId:harness.interstitialUnit}]);
+});
+test('interstitial refuses to show a mismatched prepared unit', async () => {
+  const {plugin}=mock();
+  let shown=false;
+  plugin.prepareInterstitial=async()=>({adUnitId:'unexpected-demo-unit'});
+  plugin.showInterstitial=async()=>{shown=true};
+  const c=createTestAds(plugin);
+  assert.equal(await c.run('interstitial'),'unavailable');
+  assert.equal(shown,false);
+  assert.equal(c.busy,false);
 });
 test('verified test transaction IDs and coin credits committed together; replay and failures safe', () => {
   const wallet={coins:100};

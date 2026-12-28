@@ -74,7 +74,10 @@
             initialized = true;
           }
           if (kind === 'interstitial') {
-            await plugin.prepareInterstitial({ adId: interstitialUnit, isTesting: true, npa: true });
+            // The native plugin substitutes its own (Android) demo unit when isTesting=true.
+            // Use Google's explicit iOS demo unit instead; this is still a test advert.
+            const loaded = await plugin.prepareInterstitial({ adId: interstitialUnit, isTesting: false, npa: true });
+            if (loaded?.adUnitId !== interstitialUnit) return 'unavailable';
             let resolve;
             const result = new Promise(r => { resolve = r; });
             listeners.push(await plugin.addListener('interstitialAdDismissed', () => resolve('dismissed')));
@@ -218,6 +221,15 @@
       interstitial.textContent = policy.enabled ? 'TURN OFF TEST INTERSTITIALS' : 'ENABLE TEST INTERSTITIALS';
       status.textContent = removedAds ? 'Forced adverts removed by test purchase.' : 'Test interstitials ' + (policy.enabled ? 'on: 3 eligible runs, 15 seconds minimum, 2-minute cooldown.' : 'off.');
     });
+    const demo = addButton(section, 'WATCH TEST INTERSTITIAL');
+    demo.addEventListener('click', async () => {
+      if (controller.busy || storeBusy) return;
+      demo.disabled = true;
+      status.textContent = 'Checking consent and loading full-screen demo advert…';
+      const result = await controller.run('interstitial');
+      status.textContent = result === 'dismissed' ? 'Test interstitial dismissed. No reward granted.' : (messages[result] || 'Test interstitial unavailable.');
+      demo.disabled = false;
+    });
     const privacy = addButton(section, 'ADVERTISING PRIVACY OPTIONS');
     privacy.addEventListener('click', async () => {
       if (controller.busy) return;
@@ -226,7 +238,7 @@
       status.textContent = result === 'privacy-updated' ? 'Advertising privacy options updated.' : 'Privacy form unavailable. No change made.';
       privacy.disabled = false;
     });
-    section.append(heading, description, button, interstitial, privacy, status); panel.append(section);
+    section.append(heading, description, button, interstitial, demo, privacy, status); panel.append(section);
   }
   function addText(parent, tag, value) {
     const el = document.createElement(tag); el.textContent = value; parent.append(el); return el;
