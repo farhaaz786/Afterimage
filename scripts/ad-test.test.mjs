@@ -171,3 +171,17 @@ test('Shops catalog keeps stable bundle order and uses only native localized pri
   assert.deepEqual(harness.shopOffers([{id:p+'coins500',price:''}]),[]);
   assert.deepEqual(harness.shopOffers(null),[]);
 });
+
+test('each world map has 15 unique serpentine stage positions in ascending play order', () => {
+  const positions=Array.from({length:15},(_,i)=>harness.levelMapPosition(i));
+  assert.equal(new Set(positions.map(p=>p.row+':'+p.col)).size,15);
+  assert.deepEqual(positions[0],{row:1,col:1,link:'right'});
+  assert.deepEqual(positions[2],{row:1,col:3,link:'down'});
+  assert.deepEqual(positions[3],{row:2,col:3,link:'left'});
+  assert.deepEqual(positions[14],{row:5,col:3,link:'none'});
+  assert.equal(harness.levelMapPosition(15),null);
+  for(let i=0;i<14;i++){
+    const a=positions[i],b=positions[i+1];
+    assert.equal(Math.abs(a.row-b.row)+Math.abs(a.col-b.col),1);
+  }
+});
