@@ -94,3 +94,66 @@ test('demo wallet, settings, scores and lock namespace are separate; CSP is vali
   const inline = [...output.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)][0][1];
   assert.ok(output.includes("'sha256-"+createHash('sha256').update(inline).digest('base64')+"'"));
 });
+
+test('one queued trial applies only to next Endless run, not campaign, and never stacks', () => {
+  const t = harness.createTrialQueue(), shield = {kind:'shield',seconds:5};
+  assert.equal(t.queue(shield),true); assert.equal(t.queue({kind:'skin',index:1}),false);
+  assert.equal(t.consume(false),null); assert.equal(t.pending,shield);
+  assert.equal(t.consume(true),shield); assert.equal(t.consume(true),null);
+  assert.equal(t.queue({kind:'trail',index:3}),true); t.clear(); assert.equal(t.pending,null);
+});
+test('interstitial disabled by default, minimum 15s, three eligible results, 120s cap and no-ads purchase', () => {
+  let now=0; const p=harness.createInterstitialPolicy(()=>now);
+  for(let i=0;i<3;i++)p.record(20,false);
+  assert.equal(p.take(20,false,false),false);
+  p.enable(true);
+  p.record(14,false); p.record(60,true); p.record(15,false); p.record(20,false);
+  assert.equal(p.take(20,false,false),false);
+  p.record(20,false);
+  assert.equal(p.take(10,false,false),false); assert.equal(p.take(20,true,false),false); assert.equal(p.take(20,false,true),false);
+  assert.equal(p.take(20,false,false),true);
+  for(let i=0;i<3;i++)p.record(20,false);
+  now=119999; assert.equal(p.take(20,false,false),false);
+  now=120000; assert.equal(p.take(20,false,false),true);
+});
+test('interstitial waits for dismissal, uses only demo unit and unregisters listeners', async () => {
+  const {calls,plugin}=mock();
+  const listeners=new Map();
+  plugin.prepareInterstitial=async opts=>calls.push(['interstitial',opts]);
+  plugin.addListener=async (event,callback)=>{listeners.set(event,callback);return {remove:async()=>listeners.delete(event)}};
+  plugin.showInterstitial=async ()=>{};
+  const c=createTestAds(plugin);
+  const pending=c.run('interstitial');
+  await new Promise(r=>setImmediate(r));
+  assert.equal(c.busy,true); assert.equal(await c.run(),'busy');
+  listeners.get('interstitialAdDismissed')();
+  assert.equal(await pending,'dismissed'); assert.equal(c.busy,false); assert.equal(listeners.size,0);
+  assert.deepEqual(calls[2],['interstitial',{adId:harness.interstitialUnit,isTesting:true,npa:true}]);
+});
+test('verified test transaction IDs and coin credits committed together; replay and failures safe', () => {
+  const wallet={coins:100};
+  const tx={id:'12345678901234',productId:harness.productPrefix+'coins500'};
+  let writes=0;
+  assert.equal(harness.creditTestPurchase(wallet,tx,()=>false),'save-failed');
+  assert.equal(wallet.coins,100);
+  const commit=fn=>{fn();writes++;return true};
+  assert.equal(harness.creditTestPurchase(wallet,tx,commit),'credited');
+  assert.equal(wallet.coins,600); assert.deepEqual(wallet.testPurchaseIDs,[tx.id]);
+  const reloaded=JSON.parse(JSON.stringify(wallet));
+  assert.equal(harness.creditTestPurchase(reloaded,tx,commit),'already');
+  assert.equal(harness.creditTestPurchase(wallet,{id:'new',productId:tx.productId},commit),'invalid');
+  assert.equal(harness.creditTestPurchase(wallet,{id:'42',productId:'not-allowed'},commit),'invalid');
+  assert.equal(writes,1);
+});
+test('local test products are explicitly scoped and no production IDs in scheme', () => {
+  const cfg=JSON.parse(readFileSync(join(root,'ios/App/NovaTest.storekit'),'utf8'));
+  assert.equal(cfg.products.length,4);
+  assert.equal(cfg.products.filter(p=>p.type==='Consumable').length,2);
+  assert.equal(cfg.products.filter(p=>p.type==='NonConsumable').length,2);
+  assert.ok(cfg.products.every(p=>p.productID.startsWith(harness.productPrefix)));
+  const swift=readFileSync(join(root,'ios/App/App/SceneDelegate.swift'),'utf8');
+  assert.ok(swift.includes('transaction.environment == .xcode') && swift.includes('#if !DEBUG'));
+  assert.ok(cfg.products.every(p=>swift.includes(p.productID)));
+  const scheme=readFileSync(join(root,'ios/App/App.xcodeproj/xcshareddata/xcschemes/Nova-Local-Test.xcscheme'),'utf8');
+  assert.ok(scheme.includes('NOVA_LOCAL_STOREKIT') && scheme.includes('NovaTest.storekit'));
+});

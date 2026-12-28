@@ -1,0 +1,80 @@
+{
+  "identifier": "06c10c6d-5a8f-4ea8-8bcc-799535314738",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "3.99",
+      "familyShareable": false,
+      "internalID": "4d756280-c1c6-4c13-a850-8e389f379564",
+      "localizations": [
+        {
+          "description": "No interstitial adverts. Optional rewarded adverts remain.",
+          "displayName": "Remove forced adverts (test)",
+          "locale": "en_GB"
+        }
+      ],
+      "productID": "com.farhaaz.novastreak.localtest.noads",
+      "referenceName": "Remove forced adverts (test)",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "0ad00ffa-4d10-4fac-8461-6028f577c70f",
+      "localizations": [
+        {
+          "description": "Adds 500 coins to the isolated test wallet.",
+          "displayName": "500 test coins",
+          "locale": "en_GB"
+        }
+      ],
+      "productID": "com.farhaaz.novastreak.localtest.coins500",
+      "referenceName": "500 test coins",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "b085d549-e459-4071-ab63-167e13ce1e47",
+      "localizations": [
+        {
+          "description": "Adds 2,500 coins to the isolated test wallet.",
+          "displayName": "2,500 test coins",
+          "locale": "en_GB"
+        }
+      ],
+      "productID": "com.farhaaz.novastreak.localtest.coins2500",
+      "referenceName": "2,500 test coins",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "24df2a8c-12b3-4b96-89da-d4379a52d5b6",
+      "localizations": [
+        {
+          "description": "Black Diamond character and Cosmic Glitter trail.",
+          "displayName": "Premium cosmetic set (test)",
+          "locale": "en_GB"
+        }
+      ],
+      "productID": "com.farhaaz.novastreak.localtest.premium",
+      "referenceName": "Premium cosmetic set (test)",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "",
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_lastSynchronizedDate": 0,
+    "_locale": "en_GB",
+    "_storefront": "GBR",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

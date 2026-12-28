@@ -22,6 +22,13 @@ export function isolateTestProfile(html) {
     if (isolated.split('"'+from+'"').length !== 2) throw new Error('Unexpected storage key: '+from);
     isolated = isolated.replace('"'+from+'"', '"'+to+'"');
   }
+  // Purchase IDs are kept in the same checksummed, atomic test-wallet record.
+  const init = 'const p={coins:0,total:0,';
+  if (isolated.split(init).length !== 2) throw new Error('Unexpected test profile initialization');
+  isolated = isolated.replace(init, 'const p={testPurchaseIDs:[],coins:0,total:0,');
+  const anchor = 'p.starter100Claimed=v.starter100Claimed===true;';
+  if (isolated.split(anchor).length !== 2) throw new Error('Unexpected test wallet schema');
+  isolated = isolated.replace(anchor, anchor+'p.testPurchaseIDs=Array.isArray(v.testPurchaseIDs)?[...new Set(v.testPurchaseIDs.filter(id=>typeof id==="string"&&/^[0-9]{1,20}$/.test(id)))]:[];');
   const hash = x => createHash('sha256').update(x).digest('base64');
   return html.replace("'sha256-"+hash(source)+"'", "'sha256-"+hash(isolated)+"'").replace(source, isolated);
 }
