@@ -139,4 +139,5 @@ Legal scope must be checked against actual launch markets and data/age practices
 ## PostgreSQL sandbox follow-up
 - [x] Isolated transactional PostgreSQL ledger core and accompanying automated test scenarios implemented; see [scope and release gates](IOS-POSTGRES-SERVICE.md).
 - [ ] **High:** independently verify the PostgreSQL branch and CI, complete production HTTP integration with trusted verification, authorized data migration, production database access controls, real Apple Sandbox and native testing.
-- [ ] **High:** perform crash/restart recovery, backup/restore and load tests for the PostgreSQL service, establish reconciliation and refund review procedures. No live activation.
+- [x] Abrupt PostgreSQL sandbox restart rehearsal passed on standalone 16.16: committed balances retained, uncommitted refund rolled back, replay reconciled once. CI repeat added; independent verification still pending.
+- [ ] **High:** PostgreSQL encrypted backup/restore and disaster recovery, load testing, reconciliation and refund review procedures. No live activation.

@@ -57,3 +57,34 @@ jobs:
         env:
           NOVA_PG_REAL_TEST: '1'
           NOVA_PG_FIXTURE_PASSWORD: nova_fixture_only_NOT_A_SECRET
+      - name: Crash and restart disposable PostgreSQL service
+        env:
+          NOVA_PG_REAL_TEST: '1'
+          NOVA_PG_RESTART_TEST: '1'
+          NOVA_PG_FIXTURE_PASSWORD: nova_fixture_only_NOT_A_SECRET
+          FIXTURE_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          state_dir=$(mktemp -d)
+          state="$state_dir/state.json"
+          worker=''
+          trap 'if [ -n "$worker" ]; then kill "$worker" 2>/dev/null || true; fi; rm -rf "$state_dir"' EXIT
+          test -n "$FIXTURE_CONTAINER"
+          node payment-backend/postgres-service/restart-rehearsal.mjs seed "$state" &
+          worker=$!
+          for i in $(seq 1 100); do
+            test -s "$state" && break
+            kill -0 "$worker"
+            sleep 0.1
+          done
+          test -s "$state"
+          docker kill --signal=KILL "$FIXTURE_CONTAINER"
+          wait "$worker"
+          worker=''
+          docker start "$FIXTURE_CONTAINER"
+          for i in $(seq 1 30); do
+            if docker exec "$FIXTURE_CONTAINER" pg_isready -U nova_fixture -d nova_payment_fixture; then break; fi
+            sleep 1
+          done
+          docker exec "$FIXTURE_CONTAINER" pg_isready -U nova_fixture -d nova_payment_fixture
+          node payment-backend/postgres-service/restart-rehearsal.mjs verify "$state"
