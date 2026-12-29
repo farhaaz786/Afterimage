@@ -147,14 +147,38 @@
       }
     };
   }
+  // Scale hazard variety with the existing wave-based difficulty curve.
+  // These values describe complexity relative to the number of encounters,
+  // never wall-clock time. The gradual weighting avoids forced sequences.
+  const endlessIntroductions = Object.freeze({
+    triangle:0, spinner:2, twister:3, zigzag:4, wall:6, pair:7,
+    mixed:9, switchback:10, sweepgate:11, minefield:12,
+    bladebank:14, cascade:15, gauntlet:17, trigate:18,
+    laserSweep:20, closingGate:21, orbitalBlades:23, pulseMine:24,
+    crossfire:25, splittingShards:27, phantomTrail:28, projectileLock:30
+  });
+  function pacedEndlessWeights(patterns, weights, waves) {
+    const progress=Number.isFinite(waves)?Math.max(0,waves):0;
+    return patterns.map((pattern,i)=>{
+      if(pattern==='triangle')return weights[i];
+      const introduction=endlessIntroductions[pattern]??32;
+      const t=Math.max(0,Math.min(1,(progress-introduction)/8));
+      return weights[i]*t*t*(3-2*t);
+    });
+  }
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { createTestAds, createRunLedger, createInterstitialPolicy, createTrialQueue, subscribeStoreUpdates, creditTestPurchase, shopOffers, levelMapPosition, productPrefix, demoUnit, interstitialUnit };
+    module.exports = { pacedEndlessWeights, endlessIntroductions, createTestAds, createRunLedger, createInterstitialPolicy, createTrialQueue, subscribeStoreUpdates, creditTestPurchase, shopOffers, levelMapPosition, productPrefix, demoUnit, interstitialUnit };
     return;
   }
   if (window.Capacitor?.getPlatform?.() !== 'ios') return;
   const overlay = document.getElementById('overlay');
   const plugin = window.Capacitor?.Plugins?.AdMob;
   if (!overlay || !plugin) return;
+  const originalPatternWeights=patternWeights;
+  patternWeights=function(){
+    const weights=originalPatternWeights();
+    return levelRun?weights:pacedEndlessWeights(PATTERNS,weights,spawnedWaves);
+  };
   const controller = createTestAds(plugin);
   const ledger = createRunLedger(controller);
   const trial = createTrialQueue(), policy = createInterstitialPolicy();
@@ -748,6 +772,113 @@
     #overlay .profileTabs button{background:none;border:none;border-radius:0;border-bottom:2px solid #ffffff20}
     #overlay .profileTabs button.current{border-color:#74edff}
     #overlay .nova-home .nova-home-nav button:active{background:#85eaff14}
+    /* Unified arcade art direction. The active game retains its hazard colours. */
+    #overlay{--paper:#f8f2e6;--muted:#c4bdb4;--orange:#ff8057;--ink:#1b181a;--surface:#252123;--edge:#484043;color:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    #overlay:has(.panel){background:#151315}
+    #overlay .panel{max-width:430px;color:var(--paper)}
+    #overlay :is(h1,h2,h3,strong){color:inherit}
+    #overlay .panel>.top+h2{font-weight:850;letter-spacing:-1.1px;font-size:32px;margin:0 0 18px;color:var(--paper)}
+    #overlay .panel .top button{background:none;border:none;box-shadow:none;color:var(--paper);font-weight:650}
+    #overlay button{border-radius:7px;font-weight:750;color:#21191a;background:#f3e7ce;border:1px solid #f3e7ce;box-shadow:0 3px #8a7c6b}
+    #overlay button:disabled{opacity:.65;box-shadow:none}
+    #overlay :is(button.secondary,.secondary){background:#262224;border-color:#514749;color:var(--paper);box-shadow:none}
+    #overlay button:focus-visible,#overlay summary:focus-visible,#overlay select:focus-visible{outline:2px solid #ffb293;outline-offset:3px}
+    #overlay .panel .top strong,#overlay .wallet{color:#f4c677}
+    #overlay .nova-home{padding-bottom:6px}
+    #overlay .nova-home-header{margin-bottom:12px;gap:16px}
+    #overlay .nova-home .nova-home-header .rankTop span{color:var(--muted);font-size:11px}
+    #overlay .nova-home .nova-home-header .rankCard{background:none;border:0}
+    #overlay .nova-power-switch{background:none;padding:0;border-radius:0}
+        #overlay .nova-map-cell:not(.cleared)::after{background:#63514b}
+    #bootSplash{background:#151315}
+    #bootSplash .bootWord{color:#f3e7ce;letter-spacing:-.03em;font-weight:850}
+    #bootSplash .bootMark:before{border-top-color:#ff8057}
+    #overlay .nova-map-cell button.boss{border-radius:12px}
+    #overlay #nova-trial small{color:#c4bdb4}
+    #overlay .nova-home .nova-home-nav button[data-go="tasks"] span{overflow-wrap:anywhere}
+    #overlay .nova-home .nova-home-header .wallet{color:#f6d593;background:none;border:0;border-radius:0;padding:4px 0;font-size:14px}
+    #overlay progress,#overlay progress::-webkit-progress-bar{background:#403537}
+    #overlay progress::-webkit-progress-value{background:#ff8057}
+    #overlay .nova-home .sky{height:clamp(150px,25vh,228px);margin-bottom:0;overflow:hidden;border-radius:8px;background:#252022;display:block;isolation:isolate}
+    #overlay .nova-home .sky>.orbit-art{width:100%;height:100%;max-height:none;object-fit:cover;position:absolute;inset:0;mask-image:none;-webkit-mask-image:none}
+    #overlay .nova-home .sky #homeAvatar{position:absolute;right:3%;top:12%;width:43%;height:78%;max-height:none;object-fit:contain;filter:none}
+    #overlay .nova-home .sky .homeBrand{position:absolute;z-index:2;top:50%;left:5%;transform:translateY(-50%);text-align:left;font-size:clamp(36px,12vw,51px);line-height:.91;letter-spacing:-.085em!important;font-weight:950;color:#fff2da;text-shadow:none;font-style:normal;margin:0;pointer-events:none}
+    #overlay .nova-home .sky .homeBrand span{display:block;color:#ff8057}
+    #overlay .nova-home .modeButtons{grid-template-columns:1.12fr 1fr;gap:9px;margin:12px 0 0}
+    #overlay .nova-home .modeButtons button{min-height:100px;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:3px;text-align:left;padding:10px 12px;overflow:hidden;border-radius:8px}
+    #overlay .nova-home #startButton{background:#ff8057;color:#201518;border:1px solid #ff8057;box-shadow:0 4px #b74731}
+    #overlay .nova-home .modeButtons .secondary{background:#f0e5ce;color:#241d20;border:1px solid #f0e5ce;box-shadow:0 4px #9b8a74}
+    #overlay .nova-home .modeButtons strong{font-size:clamp(17px,5vw,23px);letter-spacing:-.6px}
+    #overlay .nova-home .modeButtons button span{font-size:11px;opacity:1;white-space:normal;color:inherit;font-weight:500}
+    #overlay .nova-home .modeButtons .orbit-icon{position:absolute;right:9px;top:8px;width:31px;height:31px;filter:none}
+    #overlay .nova-home #menuBest{display:none}
+    #overlay .nova-home #nova-trial{margin:15px 0 10px;text-align:left;padding:0}
+    #overlay .nova-home #nova-trial button{background:none;color:#e5d9c4;border:0;border-bottom:1px solid #625453;border-radius:0;text-align:left;padding:8px 0;box-shadow:none;min-height:40px}
+    #overlay .nova-home #nova-trial small{color:var(--muted);display:block;text-align:left;font-size:11px;margin:3px 0}
+    #overlay .nova-home .nova-home-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:8px;border-top:1px solid #494043;padding-top:8px}
+    #overlay .nova-home .nova-home-nav button{border:0;box-shadow:none;border-radius:5px;background:none;color:var(--paper);font-size:11px;min-height:60px;padding:4px 1px}
+    #overlay .nova-home .nova-home-nav button .orbit-icon{height:24px;width:24px;filter:none}
+    #overlay .nova-home .nova-home-nav button:is([data-go="guide"],[data-go="settings"]){grid-column:span 2;min-height:44px;flex-direction:row;gap:7px;color:var(--muted);font-size:12px}
+    #overlay .nova-home .nova-home-nav button:is([data-go="guide"],[data-go="settings"]) .orbit-icon{width:18px;height:18px}
+    #overlay .nova-home .nova-home-nav button:active{background:#403335}
+    #overlay :is(.shopTabs,.missions,.profileTabs){border-bottom-color:#54494b;gap:0}
+    #overlay :is(.shopTabs,.missions,.profileTabs) button{background:none;box-shadow:none;border-color:transparent;color:#c4bdb4;border-radius:0}
+    #overlay :is(.shopTabs,.missions,.profileTabs) button:is(.current,[aria-pressed=true]){color:#ffac89;border-color:#ff8057;background:none}
+    #overlay .picker select{background:#292326;border:1px solid #5a4c4c;color:var(--paper);border-radius:6px}
+    #overlay .picker .dailyOffer{color:#f6c980;box-shadow:none;border:0}
+    #overlay .lockerPreview{background:#2b2426;border:1px solid #4c4044;border-radius:9px}
+    #overlay .previewName{color:var(--paper)}
+    #overlay .previewName small{color:#d0c4b7}
+    #overlay .tiles .tile{background:#292325;border:1px solid #4d4143;border-radius:8px;color:var(--paper);box-shadow:none}
+    #overlay .tiles .tile.selected{border:2px solid #ff8057;background:#372b2a}
+    #overlay .nova-product{background:#292325;border:1px solid #4a4041;border-radius:8px;color:var(--paper);box-shadow:none}
+    #overlay .nova-product:not(.nova-power-card){border-color:#554648;border-radius:8px;background:#292325}
+    #overlay .nova-product :is(h3,p),#overlay .nova-product:not(.nova-power-card) :is(h3,p){color:var(--paper)}
+    #overlay .nova-product :is(p,small){color:var(--muted)}
+    #overlay .nova-product canvas,#overlay .nova-product.coins canvas,#overlay .nova-product.premium canvas{background:#211d20;border-radius:5px}
+    #overlay .nova-product .nova-price,#overlay .nova-product:not(.nova-power-card) .nova-price{background:#f3e7ce;color:#251c1c;border-radius:6px;box-shadow:0 2px #9a8974}
+    #overlay .nova-product .nova-price:disabled,#overlay .nova-product:not(.nova-power-card) .nova-price:disabled{background:#312b2d;color:#c3b8ae;box-shadow:none}
+    #overlay .nova-product .nova-price.secondary,#overlay .nova-product:not(.nova-power-card) .nova-price.secondary{background:#383033;color:var(--paper);box-shadow:none}
+    #overlay .nova-store-note,#overlay .nova-store-tools button.secondary{color:var(--muted)}
+    #overlay .nova-power-switch button,#overlay .nova-chapters button{background:#292325;color:var(--paper);border:1px solid #4a4143;border-radius:6px;box-shadow:none}
+    #overlay :is(.nova-power-switch,.nova-chapters) button.current{background:#ff8057;color:#221719;border-color:#ff8057}
+    #overlay .challengeTask{border-bottom-color:#4b4143;color:var(--paper)}
+    #overlay .challengeTask small{color:var(--muted)}
+    #overlay .challengeTask button:disabled{color:#f2cc8b}
+    #overlay .claimable button{background:#ff8057;color:#251c1d;border:0;border-radius:6px;box-shadow:0 2px #9e4331}
+    #overlay .challengeReset,#overlay .challengeReset strong{color:var(--muted)}
+    #overlay .lesson .orbit-art{background:#262123;border-radius:8px;mask-image:none;-webkit-mask-image:none}
+    #overlay .lesson small,#overlay .lesson p{color:var(--muted)}
+    #overlay .steps button:first-child{background:#332b2d;color:var(--paper);box-shadow:none;border-color:#544548}
+    #overlay .nova-map-header strong{color:#ffac89}
+    #overlay .nova-map-path{background:#241f21;border-radius:9px}
+    #overlay .nova-map-path>.orbit-art{opacity:.25}
+    #overlay .nova-map-cell button{border-radius:50%;background:#31282b;color:var(--paper);border-color:#675153;box-shadow:none}
+    #overlay .nova-map-cell button:disabled{background:#292325;color:#c5b9b0}
+    #overlay .nova-map-cell button.current:not(:disabled){background:#ff8057;border-color:#ff8057;color:#251c1d;box-shadow:none}
+    #overlay .nova-map-cell button.current:not(:disabled) .node-stars{color:#351f25}
+    #overlay .nova-map-cell button.boss{border-radius:12px;border-color:#e4aa85;color:#efcfb7}
+    #overlay :is(.nova-map-detail,.rankCard,.loginDay,.settingRow,.guideItem,.statTile){background:#262123;border:1px solid #493e41;border-radius:8px}
+    #overlay .statTile{background:none;border:0}
+    #overlay .statTile strong{color:#ffe8c9}
+    #overlay .loginDay.current{background:#533328;border-color:#ff8057;box-shadow:none}
+    #overlay .loginDay.grand{background:#43362c}
+    #overlay .settingRow button{border-radius:6px}
+    #overlay .nova-result h1,#overlay .nova-result .bigScore,#overlay .nova-countdown{text-shadow:none;color:#ffb393;font-style:normal}
+    #overlay .nova-result .resultHero>.orbit-art{opacity:.28}
+    #overlay .nova-result .nova-result-head button{background:none;border:0;color:var(--paper);box-shadow:none}
+    #overlay .nova-revive-icon{color:#ff8057;text-shadow:none}
+    #overlay .nova-revive button,#overlay .nova-result .resultActions button{border-radius:7px}
+    #overlay .nova-result details{border-bottom-color:#544649}
+    #overlay :is(#nova-trial,#nova-double-test) button{background:#31292b;color:#f2dcbf;border:1px solid #625453;border-radius:7px;box-shadow:none}
+    #overlay .nova-home #nova-trial button{background:none;border:0;border-bottom:1px solid #625453;border-radius:0}
+    #overlay .panel :is(.mini,.volumeRow label,.volumeRow span,.loginDay small,.nova-map-detail p,.nova-map-detail summary,.nova-map-header span){color:#c4bdb4}
+    #overlay .loginDay strong{color:#f4c677}
+    #overlay input[type=range]{accent-color:#ff8057}
+    #overlay #nova-ad-test summary{color:#f2dcbf}
+    #overlay .nova-revive p,#overlay .nova-result .nova-result-stats span{color:var(--muted)}
+    @media(max-height:700px){#overlay .nova-home .sky{height:144px}#overlay .nova-home .modeButtons button{min-height:87px}#overlay .nova-home .nova-home-nav button{min-height:54px}}
+
 
   `;
   document.head.append(style);
@@ -1038,6 +1169,8 @@
     const avatar=panel.querySelector('#homeAvatar');
     if(avatar&&!avatar.closest('.sky')){
       const sky=document.createElement('div');sky.className='sky';avatar.before(sky);sky.append(avatar);orbit(sky);
+      const brand=panel.querySelector('.homeBrand');
+      if(brand){brand.replaceChildren(document.createTextNode('NOVA'));addText(brand,'span','STREAK');sky.append(brand);}
     }
     panel.querySelector('.nova-home-header')?.remove();
     const buttons=[...nav.querySelectorAll('button[data-go]')];
@@ -1049,12 +1182,13 @@
       btn.replaceChildren();emblem(btn,action);addText(btn,'span',label);grid.append(btn);
     }
     nav.querySelectorAll('.nav').forEach(el=>el.remove());
+    for(const action of ['shop','tasks','rewards','profile','guide','settings']){const chosen=grid.querySelector('[data-go="'+action+'"]');if(chosen)grid.append(chosen);}
     nav.append(grid);
     const header=document.createElement('div');header.className='nova-home-header';panel.prepend(header);
     const rank=nav.querySelector('.rankCard'),wallet=nav.querySelector('.wallet');if(rank)header.append(rank);if(wallet)header.append(wallet);
     const start=panel.querySelector('#startButton'),levelsButton=panel.querySelector('[data-go="levels"]');
-    if(start){start.replaceChildren();addText(start,'strong','Play Endless');addText(start,'span','Beat your best');}
-    if(levelsButton){levelsButton.replaceChildren();addText(levelsButton,'strong','Campaign');addText(levelsButton,'span',profile.clearedLevels+' / '+levels.length+' levels');}
+    if(start){start.replaceChildren();emblem(start,'speed');addText(start,'strong','Endless');addText(start,'span','Best '+numberLabel(best));}
+    if(levelsButton){levelsButton.replaceChildren();emblem(levelsButton,'route');addText(levelsButton,'strong','Campaign');addText(levelsButton,'span',profile.clearedLevels+' / '+levels.length+' levels');}
     const bestNode=panel.querySelector('#menuBest');if(bestNode)bestNode.textContent='Best score  '+numberLabel(best);
   }
   // Decorative art only. All buttons still dispatch the original game actions.
@@ -1068,12 +1202,12 @@
       settings:'M4 9H10M16 9H28M4 23H17M23 23H28M10 9A3 3 0 1 0 16 9A3 3 0 1 0 10 9M17 23A3 3 0 1 0 23 23A3 3 0 1 0 17 23',
       spark:'M16 2Q17 15 30 16Q17 17 16 30Q15 17 2 16Q15 15 16 2Z',
       coin:'M4 16A12 12 0 1 0 28 16A12 12 0 1 0 4 16M16 10V22',
-      speed:'M4 22L16 10L28 22M7 12L16 3L25 12'
+      speed:'M4 22L16 10L28 22M7 12L16 3L25 12', route:'M5 26L5 6H14V18H26V6 M22 10L26 6L30 10'
     };
     const art=document.createElement('canvas');art.width=art.height=96;art.setAttribute('aria-hidden','true');
     art.className='orbit-icon';parent.prepend(art);
     const g=art.getContext('2d');g.scale(3,3);g.lineJoin=g.lineCap='round';g.lineWidth=2.2;
-    g.strokeStyle=({tasks:'#ffcd65',coin:'#ffcf56',shop:'#bc9eff',rewards:'#ff96ba',speed:'#8ef5bf',settings:'#add2ff'})[kind]||'#66ebff';
+    g.strokeStyle=parent.closest('.modeButtons')?'#2c2325':kind==='coin'?'#edbc75':kind==='tasks'?'#ff8057':'#e9dac4';
     g.stroke(new Path2D(paths[kind]||paths.spark));
   }
 
@@ -1081,22 +1215,34 @@
     const art=document.createElement('canvas');art.width=720;art.height=432;
     art.className='orbit-art';art.setAttribute('aria-hidden','true');parent.prepend(art);
     const g=art.getContext('2d');g.scale(2,2);
-    const light=g.createRadialGradient(180,104,2,180,104,175);
-    light.addColorStop(0,'#124e75');light.addColorStop(.56,'#19275587');light.addColorStop(1,'#12193500');
-    g.fillStyle=light;g.fillRect(0,0,360,216);
-    for(let i=1;i<116;i++){
-      g.fillStyle=i%6?'#92caff66':'#fff';g.beginPath();g.arc((i*173)%354,(i*i*47)%206+5,i%5*.26,0,7);g.fill();
+    g.fillStyle='#252022';g.fillRect(0,0,360,216);
+    g.save();
+    g.translate(245,108);g.rotate(-.42);
+    for(let j=0;j<10;j++){
+      g.strokeStyle=j%3===0?'#b85a40':'#65463e';
+      g.lineWidth=j%3===0?2.2:1;
+      g.beginPath();g.ellipse(0,0,44+j*15,31+j*10,0,0,Math.PI*2);g.stroke();
     }
-    for(const radius of [96,128,161]){
-      g.strokeStyle='#86bfff40';g.beginPath();g.ellipse(180,108,radius,radius*.36,-.35,0,7);g.stroke();
+    g.restore();
+    for(let i=1;i<900;i++){
+      g.fillStyle=i%7===0?'#fae0bc38':'#c88d6e13';
+      g.fillRect((i*173)%360,(i*i*47+i*31)%216,i%4===0?1.5:1,1);
     }
-    if(!step)return;
+    if(!step){
+      // A stylised flight path echoes the orb and trail from the game.
+      g.save();g.strokeStyle='#fd8159';g.lineWidth=4;
+      g.stroke(new Path2D('M155 239 C168 181 299 180 280 96'));
+      g.strokeStyle='#f6dfba';g.lineWidth=1.5;
+      g.stroke(new Path2D('M150 224 C165 168 286 176 280 96'));
+      g.restore();
+      return;
+    }
     function dot(x,y,r,c){
-      g.shadowBlur=26;g.shadowColor=c;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+      g.shadowBlur=12;g.shadowColor=c;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();
       g.strokeStyle='#fffe';g.lineWidth=2;g.stroke();g.shadowBlur=0;
     }
     if(step===2)for(const [x,y] of [[120,82],[238,149],[272,54]]){
-      g.fillStyle=g.shadowColor='#ff486a';g.shadowBlur=20;g.beginPath();g.moveTo(x,y-15);g.lineTo(x+14,y+12);g.lineTo(x-14,y+12);g.fill();g.shadowBlur=0;
+      g.fillStyle=g.shadowColor='#ff486a';g.shadowBlur=5;g.beginPath();g.moveTo(x,y-15);g.lineTo(x+14,y+12);g.lineTo(x-14,y+12);g.fill();g.shadowBlur=0;
     }
     if(step===3)for(let i=0;i<5;i++)dot(207+i*24,82-36*Math.sin(i*.6),8,i===3?'#57baff':'#ffbd32');
     if(step===4){

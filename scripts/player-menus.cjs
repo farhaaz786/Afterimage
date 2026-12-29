@@ -25,9 +25,27 @@ async function check(browser,width,height){
   const go=key=>find('[data-go="'+key+'"]').first().click();
   async function fit(name){
     assert.ok(await tab.evaluate(()=>overlay.scrollWidth<=overlay.clientWidth+1),name+' overflows at '+width);
-    if(process.env.NOVA_SHOTS)await tab.screenshot({path:path.join(process.env.NOVA_SHOTS,width+'-'+name+'.png')});
+    if(process.env.NOVA_SHOTS){await tab.waitForTimeout(280);await tab.screenshot({path:path.join(process.env.NOVA_SHOTS,width+'-'+name+'.png')});}
   }
-  await find('.sky').waitFor();await fit('home');
+  await find('.sky').waitFor();await find('#bootSplash').waitFor({state:'hidden'});await fit('home');
+  // Confirm the installed iOS wrapper really invokes the wave-based weights.
+  await find('#startButton').click();
+  const pacing=await tab.evaluate(()=>{
+    pauseGame();
+    spawnedWaves=0;elapsed=0;const early=Array.from({length:30},()=>chooseHazardPattern());
+    elapsed=120;const stillEarly=Array.from({length:30},()=>chooseHazardPattern());
+    spawnedWaves=60;elapsed=0;const late=patternWeights();
+    showHome();
+    startLevel(0);pauseGame();
+    elapsed=0;const campaignEarly=patternWeights();
+    elapsed=120;const campaignLate=patternWeights();
+    showHome();
+    return {early,stillEarly,late,campaignEarly,campaignLate};
+  });
+  assert.ok(pacing.early.every(p=>p==='triangle'));
+  assert.ok(pacing.stillEarly.every(p=>p==='triangle'));
+  assert.ok(pacing.late.every(w=>w>0));
+  assert.deepEqual(pacing.campaignEarly,pacing.campaignLate);
   await go('tasks');
   const reward=await tab.evaluate(()=>{
     const goal=dailyDefinitions(profile.daily.day)[0];
@@ -52,6 +70,10 @@ async function check(browser,width,height){
   await find('.picker select').selectOption({label:'Owned'});
   assert.equal(await tab.evaluate(()=>skinFilter),'Owned');
   await go('trails');await fit('trails');
+  await go('powers');await fit('powers');
+  assert.equal(await find('.nova-power-grid button').count(),5);
+  await find('.nova-power-switch button').last().click();await fit('upgrades');
+  assert.equal(await find('.nova-power-grid button[data-go^="upgrade-"]').count(),5);
   await find('#nova-shop-tab').click();
   await find('.nova-product.noads').waitFor();await fit('store');
   assert.equal(await find('.nova-product.noads button').textContent(),'£3.99');
