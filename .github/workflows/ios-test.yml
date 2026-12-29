@@ -23,3 +23,6 @@ jobs:
       - run: node scripts/cache-version.cjs
       - run: node tests/offline-cache.cjs
       - run: npm audit --audit-level=high --ignore-scripts
+      - run: npm ci --prefix payment-backend --ignore-scripts
+      - run: npm test --prefix payment-backend
+      - run: npm audit --prefix payment-backend --audit-level=high --ignore-scripts

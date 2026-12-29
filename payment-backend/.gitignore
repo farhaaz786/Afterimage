@@ -1,0 +1,15 @@
+.env*
+state/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.cer
+*.pem
+*.p8
+*.p12
+node_modules/
+*.key
+*.der
+*.crt
+*.jks

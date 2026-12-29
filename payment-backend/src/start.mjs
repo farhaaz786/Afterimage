@@ -1,0 +1,13 @@
+import {configuration,loadAppleRoots} from './config.mjs';
+import {createAppleVerifier} from './apple-verifier.mjs';
+import {openLedger} from './ledger.mjs';
+import {createHttpService} from './http.mjs';
+import {createAppleIdentityVerifier} from './identity.mjs';
+process.umask(0o077);
+const config=configuration();
+const verifier=createAppleVerifier(loadAppleRoots(process.env.NOVA_SANDBOX_APPLE_ROOTS));
+const ledger=openLedger(config.db);
+const identityVerifier=process.env.NOVA_SANDBOX_SIGN_IN==='1'?createAppleIdentityVerifier():null;
+const server=createHttpService({ledger,verifier,identityVerifier});
+server.listen(config.port,'127.0.0.1',()=>console.log('Sandbox-only backend listening on loopback:',server.address().port));
+for(const sig of ['SIGTERM','SIGINT'])process.once(sig,()=>server.close(()=>ledger.close()));

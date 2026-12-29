@@ -97,7 +97,7 @@ Prior observed successes (not final-build sign-off): installation/launch, four l
 
 ## Release priority / App Store checklist
 
-- [ ] **Critical:** Approved revenue model and production payment ledger/restore/refund/reconciliation; no real purchases before verified.
+- [ ] **Critical:** Paid-coin revenue model approved for isolated backend development (29 December). The [sandbox backend](payment-backend/README.md) now has 15 passing local automated tests. Genuine Apple Sandbox, native integration, hosted production ledger, identity recovery, refund/reconciliation and independent review are still required; no real purchases before verified.
 - [ ] **Critical:** Clean native release target, production signing and build guard review; remove test assets, debug controls, demo IDs and local purchase bridge. No live ads without founder approval.
 - [ ] **High:** Resolve issue #13 via gameplay workflow, independent security review, full CI pass including browser/historical secret scan and no required checks bypassed.
 - [ ] **High:** Device matrix, Xcode test/Sandbox purchase matrix, regression sign-off and archive checks.

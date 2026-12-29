@@ -1,11 +1,11 @@
-# Nova Streak real purchase architecture — decision required, not activated
+# Nova Streak real purchase architecture — sandbox development approved, not activated
 
-29 December 2026. The founder has approved investigation and offline test work, not paid infrastructure, production payment activation, final product prices, a mandatory account, or deployment. This document proposes designs; none of them is a production implementation.
+29 December 2026. The founder has approved the secure paid-coin backend and isolated development work, not paid infrastructure, production payment activation, final product prices, a mandatory account, or deployment. This document proposes designs; none of them is a production implementation.
 
 ## Recommendation
 - Start with permanent products (ad removal and exclusive cosmetics) only if the production StoreKit 2 integration, verification, purchase/restore/revocation and device tests pass. These can use native verified current entitlements without a dedicated paid currency backend; do not keep an editable JS ownership flag as proof. Product IDs and actual release app account have yet to be configured; test purchases will not carry over.
 - To offer paid coins, implement a trusted, recoverable server-authoritative currency ledger and spending pipeline. Avoid simply adding paid coins to the local wallet. Since the game permits offline play, keep earned offline progress separate from paid balances (or provisional pending server validation). Do not silently merge unverifiable earned coins into a valuable economy. The choice affects offline shop UX, recoverability and potential login/account friction. A secure paid purchase can be pending while offline; normal game must remain playable.
-- Do not activate real payments while this decision is unresolved. An offline-first release with permanent products only is less costly and simpler, but delays coin revenue. A completely free/no-monetisation launch is an additional option if all applicable release gates pass; not the current approved launch plan.
+- Do not activate real payments while the implementation and production approval gates are unresolved. An offline-first release with permanent products only is less costly and simpler, but delays coin revenue. A completely free/no-monetisation launch is an additional option if all applicable release gates pass; not the current approved launch plan.
 
 ## Production architecture proposal, provider-neutral
 1. Native StoreKit 2 catalog with release-only IDs and localized Apple prices; bind transaction to authenticated recoverable account through a server-issued appAccountToken. This is a new design requirement, not currently available. Consider sign-in with Apple/recovery design, deletion and necessary data retention; do not collect unnecessary identity information.
@@ -19,11 +19,14 @@
 ## Offline model evidence, not proof of production readiness
 The repository contains tests/payment-ledger-model.mjs using Node SQLite and a test-only fixture verifier. This is not a production Apple signature verifier, hosted service, account system, or deployable payment implementation. It accepts only synthetic IDs/environment and is excluded from game assets. Tests cover: duplicate receipt and relaunch, malformed/tampered fixture, wrong environment/bundle/product/account, amount derived from catalog, account/product conflict, rollback/retry on simulated interruption, refund before grant, repeated refund, spent balance/overspend and duplicate spend prevention. No external infrastructure provisioned. Native Apple Sandbox, actual multiworker concurrency, network authentication, Google signatures, real refunds, recoverability, and production database durability must still be tested.
 
+## Sandbox backend implementation (29 December 2026)
+The new [payment-backend](payment-backend/README.md) is separate from the game: official Apple signed transaction and notification verification, sandbox-only receipt binding, atomic durable SQLite ledger, authenticated balance recovery, optional Apple identity verification with one-time nonce, refund/reversal and spend controls. Fifteen isolated automated tests passed locally; successful transaction events and identity keys are controlled fixtures, not actual Apple Sandbox purchases. No native or web wallet changes, hosting, production credentials or live payments. Production PostgreSQL, native integration, genuine Apple Sandbox verification, reconciliation, operational and legal gates remain incomplete.
+
 ## Cost decision and trade-offs
 - Permanent-only: no separate paid-coin server needed for native entitlement design; Apple membership and standard business/support costs remain. It still requires a production native implementation and verification prior to enabling payments.
 - Paid coins: example Supabase Free for isolated prototype (inactivity pause makes it inappropriate as a guaranteed production payment ledger). Their Pro database-only baseline is USD 25/month before tax, additional usage, monitoring/functions, extra projects, backups or support costs. Actual sterling charge and full implementation cost to be checked before approval. Separate environments can increase costs. No account or provisioning authorized.
 - Provider choice not locked in; PostgreSQL, server verification and secure authentication can be hosted elsewhere. Paid-coin ledger and account/recovery add ongoing operational/incident responsibilities; no real-money launch until verified end-to-end.
-- Founder must explicitly decide whether to defer paid coins or proceed with approved backend and identity/recovery workflow. Do not turn a test wallet into production. No launch pricing selected here.
+- Founder approved the paid-coin backend and isolated development; production hosting, pricing, final identity UX and activation remain separately gated. Do not turn a test wallet into production. No launch pricing selected here.
 
 ## Sources
 - Apple StoreKit finish: https://developer.apple.com/documentation/storekit/transaction/finish()
