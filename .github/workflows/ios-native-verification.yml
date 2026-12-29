@@ -1,0 +1,72 @@
+name: Nova Streak native compile and simulator smoke
+on:
+  push:
+    branches: ['dev/nova-streak-ios-native-verification']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nova-native-verification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-debug:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify runner and prepare test assets
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun simctl list devices available
+          npm ci --ignore-scripts
+          npm run ios:sync
+      - name: Compile ordinary founder Debug (no payment experiment)
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme Nova-Local-Test -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/nova-normal" CODE_SIGNING_ALLOWED=NO build
+      - name: Compile explicitly opted-in sandbox Debug (no StoreKit purchase)
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme Nova-Local-Test -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/nova-optin" CODE_SIGNING_ALLOWED=NO 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG NOVA_SANDBOX_PAYMENT_TEST' build
+      - name: Verify simulator binary isolation
+        run: |
+          set -euo pipefail
+          for variant in normal optin; do
+            app="$RUNNER_TEMP/nova-$variant/Build/Products/Debug-iphonesimulator/App.app"
+            test -d "$app"
+            xcrun nm -j "$app/App" > "$RUNNER_TEMP/nova-$variant.symbols"
+            if [ -f "$app/App.debug.dylib" ]; then
+              xcrun nm -j "$app/App.debug.dylib" >> "$RUNNER_TEMP/nova-$variant.symbols"
+            fi
+          done
+          if grep -q NovaSandboxPaymentViewController "$RUNNER_TEMP/nova-normal.symbols"; then
+            echo "Sandbox UI unexpectedly compiled into default build"
+            exit 1
+          fi
+          grep -q NovaSandboxPaymentViewController "$RUNNER_TEMP/nova-optin.symbols"
+      - name: Simulator launch smoke (no purchase, no credentials)
+        run: |
+          set -euo pipefail
+          udid="$(xcrun simctl list devices available -j | python3 -c 'import sys,json; ds=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in sorted(ds, reverse=True) if "iOS" in runtime for d in ds[runtime] if d["isAvailable"] and d["name"].startswith("iPhone")))')"
+          xcrun simctl boot "$udid" || true
+          xcrun simctl bootstatus "$udid" -b
+          trap 'xcrun simctl shutdown "$udid" || true' EXIT
+          for variant in normal optin; do
+            xcrun simctl install "$udid" "$RUNNER_TEMP/nova-$variant/Build/Products/Debug-iphonesimulator/App.app"
+            if [ "$variant" = optin ]; then
+              SIMCTL_CHILD_NOVA_SANDBOX_STOREKIT=1 SIMCTL_CHILD_NOVA_SANDBOX_ALLOW_PURCHASE=0 SIMCTL_CHILD_NOVA_LOCAL_STOREKIT=0 xcrun simctl launch "$udid" com.farhaaz.novastreak
+            else
+              SIMCTL_CHILD_NOVA_SANDBOX_STOREKIT=0 SIMCTL_CHILD_NOVA_SANDBOX_ALLOW_PURCHASE=0 SIMCTL_CHILD_NOVA_LOCAL_STOREKIT=0 xcrun simctl launch "$udid" com.farhaaz.novastreak
+            fi
+            sleep 8
+            xcrun simctl spawn "$udid" launchctl list > "$RUNNER_TEMP/nova-$variant.processes"
+            grep -F com.farhaaz.novastreak "$RUNNER_TEMP/nova-$variant.processes"
+            xcrun simctl terminate "$udid" com.farhaaz.novastreak
+            xcrun simctl uninstall "$udid" com.farhaaz.novastreak
+          done
