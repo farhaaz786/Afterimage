@@ -21,6 +21,8 @@ Production inspected at `5b2025f738c7b0dca9c1912d09bcdd212d18e4b8` (PR #12); ini
 
 ## Evidence and gaps
 
+- 29 December: signed-transaction verification follow-up: official Apple Server Library verified a locally generated certificate chain and signed purchase/refund notifications through actual loopback HTTP; reject tampering and wrong trust context, 51 backend tests passed. Synthetic certificates/fixture OCSP disabled only in tests, production factory unchanged. No genuine Apple Sandbox, native compile or device pass. Previous operations-hardening CI both successful; macOS rerun cancelled without compile logs. See IOS-REMOTE-OPERATIONS.md.
+
 - 29 December: [remote operations hardening](IOS-REMOTE-OPERATIONS.md) and [compliance worksheet](IOS-COMPLIANCE-WORKSHEET.md) completed in an isolated dev branch. 117 Node tests passed locally (68 root + 49 backend), both audits 0 known vulnerabilities. Certificate fingerprint pinning, session revocation, local backup recovery, Postgres shadow migration and fixture-only ad signature verification tested. No physical, production, compliance publication or independent sign-off inferred.
 
 - 29 December: isolated [native sandbox integration and updated device matrix](IOS-SANDBOX-INTEGRATION.md). 68 root + 38 backend tests passed (106 total); asset/CSP/cache/offline/audits and three browser viewport checks passed. New loopback HTTP disconnect/replay evidence and accelerated browser repeated-run/audio simulation are recorded, including uneven frame timing. No new physical rows closed; native Swift compile, actual Apple Sandbox and final performance/compliance gates still open. No gameplay/UI changes, no hosting, no live ads/payments.
