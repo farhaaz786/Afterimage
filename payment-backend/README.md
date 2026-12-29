@@ -20,3 +20,6 @@ Before live payments: PostgreSQL transactional implementation and migration, HTT
 Additional isolated operations security and migration/ad verification rehearsals: [remote operations evidence](../IOS-REMOTE-OPERATIONS.md). The PGlite package is for development tests only; the shadow importer has no production or network route. No actual production deployment or cryptographic dependency replacement.
 
 The signed-JWS chain tests use OpenSSL-created ephemeral fixture certificates and the actual Apple verification library with online checking disabled only for those synthetic fixtures. The real verifier is unchanged; genuine Apple trust and network validation remain unverified.
+
+### Isolated PostgreSQL core
+The experimental `postgres-service/` implementation uses transactional SQL and separate test adapters. It is not wired into the existing SQLite HTTP service or game. See [scope, repeatable tests and outstanding gates](../IOS-POSTGRES-SERVICE.md).

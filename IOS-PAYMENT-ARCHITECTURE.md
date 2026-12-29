@@ -45,3 +45,6 @@ See [remote operations evidence](IOS-REMOTE-OPERATIONS.md) for pinned Apple root
 - Apple App Store Server Library: https://developer.apple.com/documentation/appstoreserverapi/simplifying-your-implementation-by-using-the-app-store-server-library
 - Google SSV: https://developers.google.com/admob/ios/ssv
 - Example cost: https://supabase.com/kb/faqs/platform/database-only-cost
+
+## Transactional PostgreSQL follow-up (29 December 2026)
+See [PostgreSQL sandbox payment core](IOS-POSTGRES-SERVICE.md). This separate core exercises transactional receipt accounting and concurrent spending/refunds on PostgreSQL, preserving the existing SQLite service. The test database is disposable. Production HTTP integration, authorized migration, verification, operations and native sign-off remain open.

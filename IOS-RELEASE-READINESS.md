@@ -135,3 +135,8 @@ Prior observed successes (not final-build sign-off): installation/launch, four l
 - Supabase cost https://supabase.com/kb/faqs/platform/database-only-cost
 
 Legal scope must be checked against actual launch markets and data/age practices; this is a release engineering checklist, not legal certification.
+
+## PostgreSQL sandbox follow-up
+- [x] Isolated transactional PostgreSQL ledger core and accompanying automated test scenarios implemented; see [scope and release gates](IOS-POSTGRES-SERVICE.md).
+- [ ] **High:** independently verify the PostgreSQL branch and CI, complete HTTP integration with trusted verification, authorized data migration, production database access controls, real Apple Sandbox and native testing.
+- [ ] **High:** perform crash/restart recovery, backup/restore and load tests for the PostgreSQL service, establish reconciliation and refund review procedures. No live activation.

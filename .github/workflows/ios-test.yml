@@ -1,7 +1,7 @@
 name: Nova Streak iOS test safety
 on:
   push:
-    branches: ['dev/nova-streak-ios-admob-test', 'dev/nova-streak-ios-refund-reconciliation', 'dev/nova-streak-ios-sandbox-integration', 'dev/nova-streak-ios-operations-hardening', 'dev/nova-streak-ios-signed-verification']
+    branches: ['dev/nova-streak-ios-admob-test', 'dev/nova-streak-ios-refund-reconciliation', 'dev/nova-streak-ios-sandbox-integration', 'dev/nova-streak-ios-operations-hardening', 'dev/nova-streak-ios-signed-verification', 'dev/nova-streak-ios-postgres-service']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,3 +26,34 @@ jobs:
       - run: npm ci --prefix payment-backend --ignore-scripts
       - run: npm test --prefix payment-backend
       - run: npm audit --prefix payment-backend --audit-level=high --ignore-scripts
+
+  postgres-concurrency:
+    if: github.ref == 'refs/heads/dev/nova-streak-ios-postgres-service'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16.16
+        env:
+          POSTGRES_USER: nova_fixture
+          POSTGRES_DB: nova_payment_fixture
+          POSTGRES_PASSWORD: nova_fixture_only_NOT_A_SECRET
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U nova_fixture -d nova_payment_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --prefix payment-backend --ignore-scripts
+      - run: node --test payment-backend/test/postgres-service.test.mjs
+        env:
+          NOVA_PG_REAL_TEST: '1'
+          NOVA_PG_FIXTURE_PASSWORD: nova_fixture_only_NOT_A_SECRET
