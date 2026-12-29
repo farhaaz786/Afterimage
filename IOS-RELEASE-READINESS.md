@@ -33,7 +33,7 @@ Production inspected at `5b2025f738c7b0dca9c1912d09bcdd212d18e4b8` (PR #12); ini
 Choose business design BEFORE building a paid wallet. Recommended: start non-consumable no-ads and cosmetics using verified StoreKit 2 entitlements (native, restore/updates/revocation handling; no local claimed Boolean as authority). Defer paid coins unless backend approved. Alternatives: all paid coins + earned coins in server-authoritative ledger; offline earned progress remains provisional and cannot mint trusted paid currency. Authenticated recovery identity (account or recoverable pseudonymous identifier, user deletion and privacy), appAccountToken binding, unique transaction ID + immutable events, verify Apple JWS server-side (bundle ID, environment, product, transaction and account), atomic database credit and receipt insert, idempotent retry; finish only after durable acknowledgement. Use Notifications V2 refunds/revocations, reconciliation/history for outages, no automatic re-grant of spent coin packs, transparent refund/negative-balance handling with support. Secret signing keys stay backend only; sandbox and production separated. For economy-affecting ads, use signed Google SSV callbacks and unique reward IDs with per-player/run binding and replay defense. No server provisioning authorized. Supabase example free prototype then $25/month Pro database baseline before usage, taxes, backups/monitoring and operational expenses; no promise of fixed cost. No backend currently.
 
 ## Physical and simulated tests — record device, build, time, result and notes
-No rows are marked passed on this new build. Prior founder reports cover installation, basic gameplay, haptics, sound, local shop purchases, test rewarded/interstitials and no-forced-ads. Do not erase the founder's actual progress to test recovery; use separate test device/profile/backup.
+Only individually evidenced granular rows below may be marked passed; remaining aggregate cases stay pending. Prior founder reports cover installation, basic gameplay, haptics, sound, local shop purchases, test rewarded/interstitials and no-forced-ads. Do not erase the founder's actual progress to test recovery; use separate test device/profile/backup.
 
 | Scope | Test and expected result | Status |
 |---|---|---|
@@ -60,9 +60,9 @@ Prior observed successes (not final-build sign-off): installation/launch, four l
 
 | ID | Local Xcode/device test | Expected behavior | Status |
 |---|---|---|---|
-| P01 | Cancel purchase sheet on coin pack | No coins added, no successful transaction, UI recovers | Next |
+| P01 | Cancel purchase sheet on coin pack | No coins added, no successful transaction, UI recovers | PASS — founder reported successful cancellation on iPhone, 29 Dec 2026; exact balance, iOS version and native transaction log not supplied |
 | P02 | Complete 500 and 2,500 coin purchases | Exact one-time credit, immediate balance, correct localized price | Prior success; retest |
-| P03 | Interrupt purchase / complete after relaunch | Recover verified unfinished purchase, no loss/duplicate | Pending |
+| P03 | Interrupt purchase / complete after relaunch | Recover verified unfinished purchase, no loss/duplicate | Next |
 | P04 | Ask to Buy / pending and later approval/decline | Nothing credited while pending, exactly one grant if approved | Pending |
 | P05 | Repeat/duplicate callback, repeated refresh and finish retry | Durable transaction dedup; no extra coins | Mock passed; native pending |
 | P06 | Restore permanent purchases, repeat restore | Eligible no-ads and cosmetics restored; no consumable mint | Pending |
