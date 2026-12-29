@@ -85,11 +85,30 @@ async function check(browser,width,height){
     return {state,elapsed,score,magnet};
   });
   assert.equal(frozen.state,'paused');assert.equal(frozen.magnet,8);
+  // Pause controls must sit in the middle of the usable screen at every size.
+  await find('.nova-pause').waitFor();
+  await tab.waitForTimeout(250);
+  const pauseLayout=await tab.evaluate(()=>{
+    const panel=document.querySelector('.nova-pause').getBoundingClientRect();
+    const resume=document.querySelector('[data-go=resume]').getBoundingClientRect();
+    const settings=document.querySelector('[data-go=settings]').getBoundingClientRect();
+    const exit=document.querySelector('[data-go=end-run]').getBoundingClientRect();
+    return {centered:Math.abs(panel.top+panel.height/2-innerHeight/2)<30,reachable:resume.top+resume.height/2>innerHeight*.40&&resume.top+resume.height/2<innerHeight*.76,
+      fits:panel.top>=0&&panel.bottom<=innerHeight&&panel.left>=0&&panel.right<=innerWidth,
+      secondaryRow:Math.abs(settings.top-exit.top)<2&&settings.right<=exit.left&&settings.top>=resume.bottom,
+      touchTargets:[resume,settings,exit].every(r=>r.height>=44&&r.width>=44)};
+  });
+  assert.deepEqual(pauseLayout,{centered:true,reachable:true,fits:true,secondaryRow:true,touchTargets:true});
+  if(process.env.NOVA_PAUSE_SHOTS)await tab.screenshot({path:path.join(process.env.NOVA_PAUSE_SHOTS,width+'-pause.png'),timeout:15000});
+
   await tab.waitForTimeout(350);
   assert.deepEqual(await tab.evaluate(()=>({state,elapsed,score,magnet})),frozen);
   assert.equal(await tab.evaluate(()=>resumeGame()),false);
   await tab.evaluate(()=>window.dispatchEvent(new Event('novaSceneActive')));
   assert.equal(await tab.evaluate(()=>state),'paused');
+  await find('.nova-pause [data-go=settings]').click();
+  await find('[data-go=pause-back]').click();
+  await find('.nova-pause').waitFor();
   await find('[data-go="resume"]').click();
   assert.equal(await tab.evaluate(()=>state),'playing');
   await tab.evaluate(()=>{window.dispatchEvent(new Event('blur'));});

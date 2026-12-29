@@ -855,6 +855,21 @@
     #overlay .nova-result .resultActions .secondary,#overlay .nova-revive button.secondary{background:#14253b;border:1px solid #3c5671;color:#e3f0ff;box-shadow:none}
     #overlay .nova-result .bigScore{text-shadow:0 0 15px #4ecbff40}
     #overlay button:focus-visible,#overlay summary:focus-visible,#overlay select:focus-visible{outline:2px solid #c6f7ff;outline-offset:3px}
+    /* Pause is an in-game overlay, not a scrolling menu page. */
+    #overlay:has(>.nova-pause){padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));background:rgba(3,8,17,.72);backdrop-filter:blur(3px);scroll-padding-top:0}
+    #overlay>.panel.nova-pause{box-sizing:border-box;width:100%;max-width:340px;margin:auto;padding:25px 18px 20px;border:1px solid #54768b;border-radius:24px;background:radial-gradient(ellipse at top,#243e56 0%,#14243a 45%,#101b2d 95%);box-shadow:0 20px 54px #0009;text-align:center}
+    #overlay .nova-pause .pause-mark{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:7px;background:#172e45;border:1px solid #79bdcc;box-shadow:0 0 25px #61d1ef24}
+    #overlay .nova-pause .pause-mark::before,#overlay .nova-pause .pause-mark::after{content:'';display:block;width:8px;height:26px;border-radius:3px;background:#9feaf7;box-shadow:0 0 12px #7bdbf663}
+    #overlay .nova-pause h1{font-size:clamp(27px,8vw,34px);letter-spacing:-.6px;margin:0 0 22px;color:#f2f7ff;text-shadow:none;font-weight:850}
+    #overlay .nova-pause .resultActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    #overlay .nova-pause .resultActions button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;margin:0;border-radius:12px;font-size:15px;font-weight:700;line-height:1.2;padding:10px 6px}
+    #overlay .nova-pause .resultActions [data-go=resume]{grid-column:1/-1;min-height:62px;background:#85e8f6;color:#071725;border:1px solid #b5f4fc;font-size:21px;font-weight:850;box-shadow:0 4px #35738f}
+    #overlay .nova-pause .resultActions [data-go=settings]{background:#1a2e45;color:#e1ecfa;border:1px solid #405b72;min-height:50px}
+    #overlay .nova-pause .resultActions [data-go=end-run]{background:#1d273b;color:#f2bec0;border:1px solid #664653;min-height:50px}
+    #overlay .nova-pause .resultActions .orbit-icon{width:22px;height:22px;flex:0 0 22px;filter:none}
+    #overlay .nova-pause .stop-icon{display:block;width:12px;height:12px;border:2px solid currentColor;border-radius:3px;flex:0 0 12px}
+    #overlay .nova-pause .resultActions [data-go=resume]:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px #35738f}
+    @media(max-height:420px){#overlay>.panel.nova-pause{padding:14px 14px 12px}#overlay .nova-pause .pause-mark{width:44px;height:44px;margin-bottom:6px}#overlay .nova-pause h1{margin-bottom:12px}}
     #overlay .nova-home .nova-home-header button.wallet{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 8px 7px 10px;letter-spacing:0;font-size:clamp(12px,3.7vw,15px);box-shadow:none}
     #overlay .nova-home .nova-home-header .wallet .coin-plus{display:grid;place-items:center;width:24px;height:24px;background:#efcd83;color:#322314;border-radius:7px;font-size:21px;line-height:1;font-weight:800}
     #overlay .nova-home .nova-home-header button.wallet:active{background:#26374b;transform:translateY(1px)}
@@ -1432,8 +1447,22 @@
     if(page==='profile'||page==='rewards')polishProgress(panel);
     if(page==='shop'||page==='trails')gallery(panel);
     if(state==='paused'&&page==='pause'){
+      panel.classList.add('nova-pause');
       panel.querySelector('.description')?.remove();
-      for(const btn of panel.querySelectorAll('button[data-go]'))btn.textContent=({resume:'Resume',settings:'Settings','end-run':'End run'})[btn.dataset.go]||btn.textContent;
+      const heading=panel.querySelector('h1');
+      if(heading){
+        heading.textContent='Paused';
+        const mark=document.createElement('div');mark.className='pause-mark';mark.setAttribute('aria-hidden','true');heading.before(mark);
+      }
+      for(const btn of panel.querySelectorAll('button[data-go]')){
+        const action=btn.dataset.go;
+        const label=({resume:'Resume',settings:'Settings','end-run':'End run'})[action];
+        if(!label)continue;
+        btn.replaceChildren();
+        if(action==='resume'||action==='settings')emblem(btn,action==='resume'?'play':'settings');
+        else{const stop=document.createElement('span');stop.className='stop-icon';stop.setAttribute('aria-hidden','true');btn.append(stop);}
+        addText(btn,'span',label);
+      }
     }
     if(page==='shop'||page==='trails'){
       const buy=panel.querySelector('.shopAction');
