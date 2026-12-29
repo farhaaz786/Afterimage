@@ -8,7 +8,7 @@ import { assets, buildWeb, isolateTestProfile } from './build-web.mjs';
 import harness from '../ios-test-assets/rewarded-ad-test.js';
 const { createTestAds, demoUnit } = harness;
 const root = fileURLToPath(new URL('../', import.meta.url));
-function mock(consent = { canRequestAds: true }, reward = { amount: 1 }) {
+function mock(consent = { status: "NOT_REQUIRED", canRequestAds: true }, reward = { amount: 1 }) {
   const calls = [], listeners = new Map();
   const plugin = {
     requestConsentInfo: async () => { calls.push('consent'); return consent },
@@ -218,7 +218,7 @@ test('rewarded advert rejects wrong unit, nonfinite reward and presentation fail
   const wrong=mock();wrong.plugin.prepareRewardVideoAd=async()=>({adUnitId:'wrong'});
   assert.equal(await createTestAds(wrong.plugin).run(),'unavailable');
   assert.ok(!wrong.calls.includes('show'));
-  const invalid=mock({canRequestAds:true},{amount:Infinity});
+  const invalid=mock({status:"OBTAINED",canRequestAds:true},{amount:Infinity});
   assert.equal(await createTestAds(invalid.plugin).run(),'invalid-reward');
   const failed=mock();failed.plugin.showRewardVideoAd=async()=>{failed.listeners.get('onRewardedVideoAdFailedToShow')();return {amount:1}};
   assert.equal(await createTestAds(failed.plugin).run(),'invalid-reward');
@@ -245,4 +245,47 @@ test('native StoreKit listener registration accepts synchronous Capacitor handle
  assert.doesNotThrow(()=>harness.subscribeStoreUpdates({addListener:()=>Promise.reject(Error('unavailable'))},callback));
  assert.doesNotThrow(()=>harness.subscribeStoreUpdates(undefined,callback));
  await new Promise(resolve=>setImmediate(resolve));
+});
+
+
+test('unresolved or contradictory consent never initializes or requests an ad', async () => {
+  for (const status of ['REQUIRED', 'UNKNOWN', undefined, 'unexpected']) {
+    for (const kind of ['rewarded', 'interstitial']) {
+      const {calls, plugin} = mock({status, canRequestAds:true, isConsentFormAvailable:false});
+      assert.equal(await createTestAds(plugin).run(kind),'consent-blocked');
+      assert.deepEqual(calls,['consent']);
+    }
+  }
+});
+test('required consent must resolve before requesting a demo ad', async () => {
+  for (const status of ['REQUIRED', 'UNKNOWN', 'OBTAINED', 'NOT_REQUIRED']) {
+    const {calls, plugin}=mock({status:'REQUIRED',canRequestAds:true,isConsentFormAvailable:true});
+    plugin.showConsentForm=async()=>{calls.push('form');return {status,canRequestAds:true}};
+    const result=await createTestAds(plugin).run();
+    assert.equal(result, ['OBTAINED','NOT_REQUIRED'].includes(status)?'earned':'consent-blocked');
+    assert.deepEqual(calls.slice(0,2),['consent','form']);
+    if(result==='consent-blocked') assert.equal(calls.length,2);
+  }
+});
+test('consent refresh errors or denied permission cannot use a previously initialized SDK',async()=>{
+  const {calls,plugin}=mock();
+  const controller=createTestAds(plugin);
+  assert.equal(await controller.run(),'earned');
+  calls.length=0;
+  plugin.requestConsentInfo=async()=>{calls.push('consent');throw Error('offline')};
+  assert.equal(await controller.run(),'unavailable');
+  assert.deepEqual(calls,['consent']);
+  plugin.requestConsentInfo=async()=>{calls.push('consent');return {status:'OBTAINED',canRequestAds:false}};
+  assert.equal(await controller.run(),'consent-blocked');
+  assert.deepEqual(calls,['consent','consent']);
+  assert.equal(controller.busy,false);
+});
+test('privacy options remain accessible while ads are blocked and do not initialize the SDK',async()=>{
+  const {calls,plugin}=mock({status:'OBTAINED',canRequestAds:false});
+  plugin.showPrivacyOptionsForm=async()=>{calls.push('privacy')};
+  const controller=createTestAds(plugin);
+  assert.equal(await controller.run('privacy'),'privacy-updated');
+  assert.deepEqual(calls,['consent','privacy']);
+  assert.equal(await controller.run(),'consent-blocked');
+  assert.deepEqual(calls,['consent','privacy','consent']);
 });

@@ -75,7 +75,11 @@
         try {
           let consent = await plugin.requestConsentInfo();
           if (consent?.status === 'REQUIRED' && consent.isConsentFormAvailable) consent = await plugin.showConsentForm();
-          if (kind !== 'privacy' && consent?.canRequestAds !== true) return 'consent-blocked';
+          // Fail closed if the bridge reports unresolved, unknown or missing consent,
+          // even if a stale SDK canRequestAds flag is true. A resolved UMP status
+          // is not a tracking authorization or a substitute for production compliance.
+          if (kind !== 'privacy' && (consent?.canRequestAds !== true ||
+              !['OBTAINED', 'NOT_REQUIRED'].includes(consent?.status))) return 'consent-blocked';
           if (kind === 'privacy') { await plugin.showPrivacyOptionsForm(); return 'privacy-updated'; }
           if (!initialized) {
             await plugin.initialize({ initializeForTesting: true, maxAdContentRating: 'General' });
