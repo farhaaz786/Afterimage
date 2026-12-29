@@ -772,112 +772,65 @@
     #overlay .profileTabs button{background:none;border:none;border-radius:0;border-bottom:2px solid #ffffff20}
     #overlay .profileTabs button.current{border-color:#74edff}
     #overlay .nova-home .nova-home-nav button:active{background:#85eaff14}
-    /* Unified arcade art direction. The active game retains its hazard colours. */
-    #overlay{--paper:#f8f2e6;--muted:#c4bdb4;--orange:#ff8057;--ink:#1b181a;--surface:#252123;--edge:#484043;color:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    #overlay:has(.panel){background:#151315}
-    #overlay .panel{max-width:430px;color:var(--paper)}
-    #overlay :is(h1,h2,h3,strong){color:inherit}
-    #overlay .panel>.top+h2{font-weight:850;letter-spacing:-1.1px;font-size:32px;margin:0 0 18px;color:var(--paper)}
-    #overlay .panel .top button{background:none;border:none;box-shadow:none;color:var(--paper);font-weight:650}
-    #overlay button{border-radius:7px;font-weight:750;color:#21191a;background:#f3e7ce;border:1px solid #f3e7ce;box-shadow:0 3px #8a7c6b}
-    #overlay button:disabled{opacity:.65;box-shadow:none}
-    #overlay :is(button.secondary,.secondary){background:#262224;border-color:#514749;color:var(--paper);box-shadow:none}
-    #overlay button:focus-visible,#overlay summary:focus-visible,#overlay select:focus-visible{outline:2px solid #ffb293;outline-offset:3px}
-    #overlay .panel .top strong,#overlay .wallet{color:#f4c677}
-    #overlay .nova-home{padding-bottom:6px}
-    #overlay .nova-home-header{margin-bottom:12px;gap:16px}
-    #overlay .nova-home .nova-home-header .rankTop span{color:var(--muted);font-size:11px}
-    #overlay .nova-home .nova-home-header .rankCard{background:none;border:0}
-    #overlay .nova-power-switch{background:none;padding:0;border-radius:0}
-        #overlay .nova-map-cell:not(.cleared)::after{background:#63514b}
-    #bootSplash{background:#151315}
-    #bootSplash .bootWord{color:#f3e7ce;letter-spacing:-.03em;font-weight:850}
-    #bootSplash .bootMark:before{border-top-color:#ff8057}
-    #overlay .nova-map-cell button.boss{border-radius:12px}
-    #overlay #nova-trial small{color:#c4bdb4}
-    #overlay .nova-home .nova-home-nav button[data-go="tasks"] span{overflow-wrap:anywhere}
-    #overlay .nova-home .nova-home-header .wallet{color:#f6d593;background:none;border:0;border-radius:0;padding:4px 0;font-size:14px}
-    #overlay progress,#overlay progress::-webkit-progress-bar{background:#403537}
-    #overlay progress::-webkit-progress-value{background:#ff8057}
-    #overlay .nova-home .sky{height:clamp(150px,25vh,228px);margin-bottom:0;overflow:hidden;border-radius:8px;background:#252022;display:block;isolation:isolate}
-    #overlay .nova-home .sky>.orbit-art{width:100%;height:100%;max-height:none;object-fit:cover;position:absolute;inset:0;mask-image:none;-webkit-mask-image:none}
-    #overlay .nova-home .sky #homeAvatar{position:absolute;right:3%;top:12%;width:43%;height:78%;max-height:none;object-fit:contain;filter:none}
-    #overlay .nova-home .sky .homeBrand{position:absolute;z-index:2;top:50%;left:5%;transform:translateY(-50%);text-align:left;font-size:clamp(36px,12vw,51px);line-height:.91;letter-spacing:-.085em!important;font-weight:950;color:#fff2da;text-shadow:none;font-style:normal;margin:0;pointer-events:none}
-    #overlay .nova-home .sky .homeBrand span{display:block;color:#ff8057}
-    #overlay .nova-home .modeButtons{grid-template-columns:1.12fr 1fr;gap:9px;margin:12px 0 0}
-    #overlay .nova-home .modeButtons button{min-height:100px;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:3px;text-align:left;padding:10px 12px;overflow:hidden;border-radius:8px}
-    #overlay .nova-home #startButton{background:#ff8057;color:#201518;border:1px solid #ff8057;box-shadow:0 4px #b74731}
-    #overlay .nova-home .modeButtons .secondary{background:#f0e5ce;color:#241d20;border:1px solid #f0e5ce;box-shadow:0 4px #9b8a74}
-    #overlay .nova-home .modeButtons strong{font-size:clamp(17px,5vw,23px);letter-spacing:-.6px}
-    #overlay .nova-home .modeButtons button span{font-size:11px;opacity:1;white-space:normal;color:inherit;font-weight:500}
-    #overlay .nova-home .modeButtons .orbit-icon{position:absolute;right:9px;top:8px;width:31px;height:31px;filter:none}
-    #overlay .nova-home #menuBest{display:none}
-    #overlay .nova-home #nova-trial{margin:15px 0 10px;text-align:left;padding:0}
-    #overlay .nova-home #nova-trial button{background:none;color:#e5d9c4;border:0;border-bottom:1px solid #625453;border-radius:0;text-align:left;padding:8px 0;box-shadow:none;min-height:40px}
-    #overlay .nova-home #nova-trial small{color:var(--muted);display:block;text-align:left;font-size:11px;margin:3px 0}
-    #overlay .nova-home .nova-home-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:8px;border-top:1px solid #494043;padding-top:8px}
-    #overlay .nova-home .nova-home-nav button{border:0;box-shadow:none;border-radius:5px;background:none;color:var(--paper);font-size:11px;min-height:60px;padding:4px 1px}
-    #overlay .nova-home .nova-home-nav button .orbit-icon{height:24px;width:24px;filter:none}
-    #overlay .nova-home .nova-home-nav button:is([data-go="guide"],[data-go="settings"]){grid-column:span 2;min-height:44px;flex-direction:row;gap:7px;color:var(--muted);font-size:12px}
-    #overlay .nova-home .nova-home-nav button:is([data-go="guide"],[data-go="settings"]) .orbit-icon{width:18px;height:18px}
-    #overlay .nova-home .nova-home-nav button:active{background:#403335}
-    #overlay :is(.shopTabs,.missions,.profileTabs){border-bottom-color:#54494b;gap:0}
-    #overlay :is(.shopTabs,.missions,.profileTabs) button{background:none;box-shadow:none;border-color:transparent;color:#c4bdb4;border-radius:0}
-    #overlay :is(.shopTabs,.missions,.profileTabs) button:is(.current,[aria-pressed=true]){color:#ffac89;border-color:#ff8057;background:none}
-    #overlay .picker select{background:#292326;border:1px solid #5a4c4c;color:var(--paper);border-radius:6px}
-    #overlay .picker .dailyOffer{color:#f6c980;box-shadow:none;border:0}
-    #overlay .lockerPreview{background:#2b2426;border:1px solid #4c4044;border-radius:9px}
-    #overlay .previewName{color:var(--paper)}
-    #overlay .previewName small{color:#d0c4b7}
-    #overlay .tiles .tile{background:#292325;border:1px solid #4d4143;border-radius:8px;color:var(--paper);box-shadow:none}
-    #overlay .tiles .tile.selected{border:2px solid #ff8057;background:#372b2a}
-    #overlay .nova-product{background:#292325;border:1px solid #4a4041;border-radius:8px;color:var(--paper);box-shadow:none}
-    #overlay .nova-product:not(.nova-power-card){border-color:#554648;border-radius:8px;background:#292325}
-    #overlay .nova-product :is(h3,p),#overlay .nova-product:not(.nova-power-card) :is(h3,p){color:var(--paper)}
-    #overlay .nova-product :is(p,small){color:var(--muted)}
-    #overlay .nova-product canvas,#overlay .nova-product.coins canvas,#overlay .nova-product.premium canvas{background:#211d20;border-radius:5px}
-    #overlay .nova-product .nova-price,#overlay .nova-product:not(.nova-power-card) .nova-price{background:#f3e7ce;color:#251c1c;border-radius:6px;box-shadow:0 2px #9a8974}
-    #overlay .nova-product .nova-price:disabled,#overlay .nova-product:not(.nova-power-card) .nova-price:disabled{background:#312b2d;color:#c3b8ae;box-shadow:none}
-    #overlay .nova-product .nova-price.secondary,#overlay .nova-product:not(.nova-power-card) .nova-price.secondary{background:#383033;color:var(--paper);box-shadow:none}
-    #overlay .nova-store-note,#overlay .nova-store-tools button.secondary{color:var(--muted)}
-    #overlay .nova-power-switch button,#overlay .nova-chapters button{background:#292325;color:var(--paper);border:1px solid #4a4143;border-radius:6px;box-shadow:none}
-    #overlay :is(.nova-power-switch,.nova-chapters) button.current{background:#ff8057;color:#221719;border-color:#ff8057}
-    #overlay .challengeTask{border-bottom-color:#4b4143;color:var(--paper)}
-    #overlay .challengeTask small{color:var(--muted)}
-    #overlay .challengeTask button:disabled{color:#f2cc8b}
-    #overlay .claimable button{background:#ff8057;color:#251c1d;border:0;border-radius:6px;box-shadow:0 2px #9e4331}
-    #overlay .challengeReset,#overlay .challengeReset strong{color:var(--muted)}
-    #overlay .lesson .orbit-art{background:#262123;border-radius:8px;mask-image:none;-webkit-mask-image:none}
-    #overlay .lesson small,#overlay .lesson p{color:var(--muted)}
-    #overlay .steps button:first-child{background:#332b2d;color:var(--paper);box-shadow:none;border-color:#544548}
-    #overlay .nova-map-header strong{color:#ffac89}
-    #overlay .nova-map-path{background:#241f21;border-radius:9px}
-    #overlay .nova-map-path>.orbit-art{opacity:.25}
-    #overlay .nova-map-cell button{border-radius:50%;background:#31282b;color:var(--paper);border-color:#675153;box-shadow:none}
-    #overlay .nova-map-cell button:disabled{background:#292325;color:#c5b9b0}
-    #overlay .nova-map-cell button.current:not(:disabled){background:#ff8057;border-color:#ff8057;color:#251c1d;box-shadow:none}
-    #overlay .nova-map-cell button.current:not(:disabled) .node-stars{color:#351f25}
-    #overlay .nova-map-cell button.boss{border-radius:12px;border-color:#e4aa85;color:#efcfb7}
-    #overlay :is(.nova-map-detail,.rankCard,.loginDay,.settingRow,.guideItem,.statTile){background:#262123;border:1px solid #493e41;border-radius:8px}
-    #overlay .statTile{background:none;border:0}
-    #overlay .statTile strong{color:#ffe8c9}
-    #overlay .loginDay.current{background:#533328;border-color:#ff8057;box-shadow:none}
-    #overlay .loginDay.grand{background:#43362c}
-    #overlay .settingRow button{border-radius:6px}
-    #overlay .nova-result h1,#overlay .nova-result .bigScore,#overlay .nova-countdown{text-shadow:none;color:#ffb393;font-style:normal}
-    #overlay .nova-result .resultHero>.orbit-art{opacity:.28}
-    #overlay .nova-result .nova-result-head button{background:none;border:0;color:var(--paper);box-shadow:none}
-    #overlay .nova-revive-icon{color:#ff8057;text-shadow:none}
-    #overlay .nova-revive button,#overlay .nova-result .resultActions button{border-radius:7px}
-    #overlay .nova-result details{border-bottom-color:#544649}
-    #overlay :is(#nova-trial,#nova-double-test) button{background:#31292b;color:#f2dcbf;border:1px solid #625453;border-radius:7px;box-shadow:none}
-    #overlay .nova-home #nova-trial button{background:none;border:0;border-bottom:1px solid #625453;border-radius:0}
-    #overlay .panel :is(.mini,.volumeRow label,.volumeRow span,.loginDay small,.nova-map-detail p,.nova-map-detail summary,.nova-map-header span){color:#c4bdb4}
-    #overlay .loginDay strong{color:#f4c677}
-    #overlay input[type=range]{accent-color:#ff8057}
-    #overlay #nova-ad-test summary{color:#f2dcbf}
-    #overlay .nova-revive p,#overlay .nova-result .nova-result-stats span{color:var(--muted)}
-    @media(max-height:700px){#overlay .nova-home .sky{height:144px}#overlay .nova-home .modeButtons button{min-height:87px}#overlay .nova-home .nova-home-nav button{min-height:54px}}
+    /* Keep the established menu structure and space artwork. A restrained,
+       consistent blue palette and tactile action styling replace the gradients. */
+    #overlay{--nova-bg:#070d18;--nova-surface:#101d30;--nova-edge:#2c415a;--nova-ink:#f2f7ff;--nova-muted:#b6c7da;--nova-accent:#82e8f6;color:var(--nova-ink)}
+    #overlay:has([data-nova-surface]){background:radial-gradient(ellipse at 50% 21%,#152b45 0%,#0a1527 42%,#070d18 78%)}
+    #overlay .panel{color:var(--nova-ink)}
+    #overlay .panel>.top+h2{font-weight:800;letter-spacing:-.75px;color:var(--nova-ink)}
+    #overlay .panel .top button{color:#e1ecfa}
+    #overlay .nova-home-header{margin-bottom:8px;gap:12px}
+    #overlay .nova-home .nova-home-header .rankTop span{color:var(--nova-muted)}
+    #overlay .nova-home .nova-home-header .wallet{background:#132033;border:1px solid #3b4854;color:#ffdc8e;border-radius:11px}
+    #overlay progress,#overlay progress::-webkit-progress-bar{background:#26364b}
+    #overlay progress::-webkit-progress-value{background:#82e8f6}
+    #overlay .sky{height:clamp(105px,22vh,206px);isolation:isolate}
+    #overlay .sky #homeAvatar{width:132px;height:110px;z-index:1}
+    #overlay .nova-home .homeBrand{font-size:clamp(30px,9.8vw,42px);font-weight:900;letter-spacing:-.045em!important;font-style:italic;text-shadow:0 2px 0 #32506b,0 0 18px #65c6ff35;margin:4px 0 16px;color:#f0f6ff}
+    #overlay .nova-home .modeButtons{grid-template-columns:1fr;gap:10px;margin:12px 0 9px}
+    #overlay .nova-home .modeButtons button{position:relative;display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:61px;gap:10px;padding:11px 14px;border-radius:12px;box-shadow:0 3px 0 #385477}
+    #overlay .nova-home #startButton{background:#85e8f6;border:1px solid #a5f3ff;color:#071725;box-shadow:0 4px 0 #35738f}
+    #overlay .nova-home .modeButtons .secondary{background:#182b43;border:1px solid #3d5875;color:#f1f6ff;box-shadow:0 3px 0 #0a1425}
+    #overlay .nova-home .modeButtons strong{font-size:clamp(16px,4.6vw,21px);letter-spacing:-.35px;font-weight:800}
+    #overlay .nova-home .modeButtons button span{margin-left:auto;color:inherit;font-size:11px;opacity:.92;font-weight:600}
+    #overlay .nova-home .modeButtons .mode-icon{width:26px;height:26px;flex:0 0 26px;filter:none}
+    #overlay .nova-home .modeButtons button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+    #overlay .nova-home #nova-trial{margin:9px 0 5px;padding:0;border:none}
+    #overlay #nova-trial button,#overlay #nova-double-test button{background:#111e30;border:1px solid #3c5875;color:#bfe8f3;border-radius:10px;box-shadow:none}
+    #overlay .nova-home #nova-trial button{width:100%;font-size:13px;min-height:44px}
+    #overlay #nova-trial small,#overlay #nova-double-test small{color:var(--nova-muted);font-size:11px}
+    #overlay .nova-home .best{font-size:12px;letter-spacing:.02em;color:#c4d3e4;margin:12px 0 8px}
+    #overlay .nova-home .nova-home-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 0;padding:8px 0 0;border-top:1px solid #ffffff16}
+    #overlay .nova-home .nova-home-nav button{color:#e1ebfc;background:transparent;border:none;border-radius:10px;gap:6px;font-size:12px;min-height:58px;box-shadow:none}
+    #overlay .nova-home .nova-home-nav button:active{background:#203752}
+    #overlay .nova-home .nova-home-nav .orbit-icon{filter:none;width:26px;height:26px}
+    #overlay :is(.shopTabs,.missions,.profileTabs) button{color:#b8c8dc;background:transparent}
+    #overlay :is(.shopTabs,.missions,.profileTabs) button:is(.current,[aria-pressed=true]){background:transparent;color:#95effb;border-color:#82e8f6}
+    #overlay .picker select{background:#101d30;border-color:#354962;color:#e9f2ff;border-radius:10px}
+    #overlay .lockerPreview{background:#101d30;border:1px solid #304660;border-radius:13px}
+    #overlay .tiles .tile{background:#121f32;border:1px solid #293e56;border-radius:12px;box-shadow:none}
+    #overlay .tiles .tile.selected{background:#1a3249;border-color:#91edf8}
+    #overlay .nova-product:not(.nova-power-card),#overlay .nova-product.nova-power-card{background:#121f32;border:1px solid #2b415a;border-radius:12px}
+    #overlay #nova-store .nova-product:not(.coins){background:#142338;border:1px solid #2b415a;border-radius:12px}
+    #overlay .nova-product canvas,#overlay .nova-product.coins canvas,#overlay .nova-product.premium canvas{background:#0b1627;border-radius:9px}
+    #overlay .nova-product .nova-price,#overlay .nova-product:not(.nova-power-card) .nova-price{background:#85e8f6;border:1px solid #a0eff8;color:#071725;border-radius:9px;font-weight:800;box-shadow:0 2px #3c8399}
+    #overlay .nova-product .nova-price:disabled,#overlay .nova-product:not(.nova-power-card) .nova-price:disabled{background:#182c41;color:#b5c7d9;border:1px solid #3b536d;box-shadow:none;opacity:.8}
+    #overlay .nova-product .nova-price.secondary,#overlay .nova-product:not(.nova-power-card) .nova-price.secondary{background:#1a3046;color:#ccebf7;border-color:#3f5870;box-shadow:none}
+    #overlay .nova-store-tools button.secondary{background:#15263c;color:#d4e7f6;border:1px solid #3b536d;border-radius:9px;box-shadow:none}
+    #overlay .nova-power-switch{background:#0d1929;border:1px solid #2b405a;border-radius:10px}
+    #overlay .nova-power-switch button{background:transparent;color:#c4d4e8;border-radius:7px}
+    #overlay .nova-power-switch button.current{background:#2b485f;color:#d6f9ff}
+    #overlay .claimable button{background:#f4cf83;color:#2c2515;box-shadow:0 2px #ac8246;border-radius:9px}
+    #overlay .challengeTask{border-bottom-color:#ffffff16}
+    #overlay .nova-map-cell button.current:not(:disabled){box-shadow:0 0 10px #7bf3ff55;border:2px solid #8ceef8}
+    #overlay .nova-map-detail{background:#111e30;border-color:#30455d;border-radius:12px}
+    #overlay .loginDay.current{background:#293449;border:1px solid #efc77f;box-shadow:none}
+    #overlay .loginDay.grand{background:#1a2c44}
+    #overlay .nova-result .resultActions button,#overlay .nova-revive button,#overlay .lesson .steps button:last-child{background:#85e8f6;border:1px solid #9febf8;color:#071725;border-radius:10px;box-shadow:0 3px #376a85}
+    #overlay .nova-result .resultActions .secondary,#overlay .nova-revive button.secondary{background:#14253b;border:1px solid #3c5671;color:#e3f0ff;box-shadow:none}
+    #overlay .nova-result .bigScore{text-shadow:0 0 15px #4ecbff40}
+    #overlay button:focus-visible,#overlay summary:focus-visible,#overlay select:focus-visible{outline:2px solid #c6f7ff;outline-offset:3px}
+    @media(max-height:700px){#overlay .sky{height:110px}#overlay .nova-home #homeAvatar{width:100px;height:84px}#overlay .nova-home .modeButtons button{min-height:52px;padding:9px 11px}#overlay .nova-home .nova-home-nav button{min-height:51px}}
 
 
   `;
@@ -1169,8 +1122,6 @@
     const avatar=panel.querySelector('#homeAvatar');
     if(avatar&&!avatar.closest('.sky')){
       const sky=document.createElement('div');sky.className='sky';avatar.before(sky);sky.append(avatar);orbit(sky);
-      const brand=panel.querySelector('.homeBrand');
-      if(brand){brand.replaceChildren(document.createTextNode('NOVA'));addText(brand,'span','STREAK');sky.append(brand);}
     }
     panel.querySelector('.nova-home-header')?.remove();
     const buttons=[...nav.querySelectorAll('button[data-go]')];
@@ -1182,12 +1133,11 @@
       btn.replaceChildren();emblem(btn,action);addText(btn,'span',label);grid.append(btn);
     }
     nav.querySelectorAll('.nav').forEach(el=>el.remove());
-    for(const action of ['shop','tasks','rewards','profile','guide','settings']){const chosen=grid.querySelector('[data-go="'+action+'"]');if(chosen)grid.append(chosen);}
     nav.append(grid);
     const header=document.createElement('div');header.className='nova-home-header';panel.prepend(header);
     const rank=nav.querySelector('.rankCard'),wallet=nav.querySelector('.wallet');if(rank)header.append(rank);if(wallet)header.append(wallet);
     const start=panel.querySelector('#startButton'),levelsButton=panel.querySelector('[data-go="levels"]');
-    if(start){start.replaceChildren();emblem(start,'speed');addText(start,'strong','Endless');addText(start,'span','Best '+numberLabel(best));}
+    if(start){start.replaceChildren();emblem(start,'play');addText(start,'strong','Play Endless');addText(start,'span','Beat your best');}
     if(levelsButton){levelsButton.replaceChildren();emblem(levelsButton,'route');addText(levelsButton,'strong','Campaign');addText(levelsButton,'span',profile.clearedLevels+' / '+levels.length+' levels');}
     const bestNode=panel.querySelector('#menuBest');if(bestNode)bestNode.textContent='Best score  '+numberLabel(best);
   }
@@ -1202,47 +1152,37 @@
       settings:'M4 9H10M16 9H28M4 23H17M23 23H28M10 9A3 3 0 1 0 16 9A3 3 0 1 0 10 9M17 23A3 3 0 1 0 23 23A3 3 0 1 0 17 23',
       spark:'M16 2Q17 15 30 16Q17 17 16 30Q15 17 2 16Q15 15 16 2Z',
       coin:'M4 16A12 12 0 1 0 28 16A12 12 0 1 0 4 16M16 10V22',
-      speed:'M4 22L16 10L28 22M7 12L16 3L25 12', route:'M5 26L5 6H14V18H26V6 M22 10L26 6L30 10'
+      speed:'M4 22L16 10L28 22M7 12L16 3L25 12', play:'M10 5L27 16L10 27Z', route:'M6 25V7H15V21H26V7 M22 11L26 7L30 11'
     };
     const art=document.createElement('canvas');art.width=art.height=96;art.setAttribute('aria-hidden','true');
     art.className='orbit-icon';parent.prepend(art);
     const g=art.getContext('2d');g.scale(3,3);g.lineJoin=g.lineCap='round';g.lineWidth=2.2;
-    g.strokeStyle=parent.closest('.modeButtons')?'#2c2325':kind==='coin'?'#edbc75':kind==='tasks'?'#ff8057':'#e9dac4';
-    g.stroke(new Path2D(paths[kind]||paths.spark));
+    g.strokeStyle=({tasks:'#ffcf83',coin:'#ffcf83',rewards:'#ffcf83',shop:'#a5dbf8',profile:'#a5dbf8',guide:'#a5dbf8',settings:'#a5dbf8',route:'#9ce8f5'})[kind]||'#82e8f6';
+    if(kind==='play'||kind==='route'){art.classList.add('mode-icon');}
+    if(kind==='play'){g.fillStyle='#11283b';g.fill(new Path2D(paths.play));}
+    else g.stroke(new Path2D(paths[kind]||paths.spark));
   }
 
   function orbit(parent,step=0){
     const art=document.createElement('canvas');art.width=720;art.height=432;
     art.className='orbit-art';art.setAttribute('aria-hidden','true');parent.prepend(art);
     const g=art.getContext('2d');g.scale(2,2);
-    g.fillStyle='#252022';g.fillRect(0,0,360,216);
-    g.save();
-    g.translate(245,108);g.rotate(-.42);
-    for(let j=0;j<10;j++){
-      g.strokeStyle=j%3===0?'#b85a40':'#65463e';
-      g.lineWidth=j%3===0?2.2:1;
-      g.beginPath();g.ellipse(0,0,44+j*15,31+j*10,0,0,Math.PI*2);g.stroke();
+    const light=g.createRadialGradient(180,104,2,180,104,175);
+    light.addColorStop(0,'#144b70aa');light.addColorStop(.55,'#122a4990');light.addColorStop(1,'#0c192700');
+    g.fillStyle=light;g.fillRect(0,0,360,216);
+    for(let i=1;i<78;i++){
+      g.fillStyle=i%6?'#a8c4eb55':'#eaf4ff';g.beginPath();g.arc((i*173)%354,(i*i*47)%206+5,i%5*.26,0,7);g.fill();
     }
-    g.restore();
-    for(let i=1;i<900;i++){
-      g.fillStyle=i%7===0?'#fae0bc38':'#c88d6e13';
-      g.fillRect((i*173)%360,(i*i*47+i*31)%216,i%4===0?1.5:1,1);
+    for(const radius of [96,128,161]){
+      g.strokeStyle='#91b9e735';g.beginPath();g.ellipse(180,108,radius,radius*.36,-.35,0,7);g.stroke();
     }
-    if(!step){
-      // A stylised flight path echoes the orb and trail from the game.
-      g.save();g.strokeStyle='#fd8159';g.lineWidth=4;
-      g.stroke(new Path2D('M155 239 C168 181 299 180 280 96'));
-      g.strokeStyle='#f6dfba';g.lineWidth=1.5;
-      g.stroke(new Path2D('M150 224 C165 168 286 176 280 96'));
-      g.restore();
-      return;
-    }
+    if(!step)return;
     function dot(x,y,r,c){
-      g.shadowBlur=12;g.shadowColor=c;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+      g.shadowBlur=26;g.shadowColor=c;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();
       g.strokeStyle='#fffe';g.lineWidth=2;g.stroke();g.shadowBlur=0;
     }
     if(step===2)for(const [x,y] of [[120,82],[238,149],[272,54]]){
-      g.fillStyle=g.shadowColor='#ff486a';g.shadowBlur=5;g.beginPath();g.moveTo(x,y-15);g.lineTo(x+14,y+12);g.lineTo(x-14,y+12);g.fill();g.shadowBlur=0;
+      g.fillStyle=g.shadowColor='#ff486a';g.shadowBlur=20;g.beginPath();g.moveTo(x,y-15);g.lineTo(x+14,y+12);g.lineTo(x-14,y+12);g.fill();g.shadowBlur=0;
     }
     if(step===3)for(let i=0;i<5;i++)dot(207+i*24,82-36*Math.sin(i*.6),8,i===3?'#57baff':'#ffbd32');
     if(step===4){

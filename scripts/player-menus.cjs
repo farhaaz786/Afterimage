@@ -28,6 +28,17 @@ async function check(browser,width,height){
     if(process.env.NOVA_SHOTS){await tab.waitForTimeout(280);await tab.screenshot({path:path.join(process.env.NOVA_SHOTS,width+'-'+name+'.png')});}
   }
   await find('.sky').waitFor();await find('#bootSplash').waitFor({state:'hidden'});await fit('home');
+  const preferredLayout=await tab.evaluate(()=>{
+    const play=document.querySelector('#startButton').getBoundingClientRect();
+    const campaign=document.querySelector('[data-go="levels"]').getBoundingClientRect();
+    const hero=document.querySelector('.sky').getBoundingClientRect();
+    const brand=document.querySelector('.homeBrand').getBoundingClientRect();
+    return {stacked:campaign.top>=play.bottom,fullWidth:Math.abs(campaign.width-play.width)<2,
+      centered:Math.abs(hero.x+hero.width/2-brand.x-brand.width/2)<3,
+      nav:document.querySelectorAll('.nova-home-nav button').length,
+      columns:getComputedStyle(document.querySelector('.nova-home-nav')).gridTemplateColumns.split(' ').length};
+  });
+  assert.deepEqual(preferredLayout,{stacked:true,fullWidth:true,centered:true,nav:6,columns:3});
   // Confirm the installed iOS wrapper really invokes the wave-based weights.
   await find('#startButton').click();
   const pacing=await tab.evaluate(()=>{
