@@ -172,6 +172,28 @@
   }
   if (window.Capacitor?.getPlatform?.() !== 'ios') return;
   const overlay = document.getElementById('overlay');
+  // Native lifecycle notifications cover system overlays that do not change
+  // document.hidden. Regaining focus must never automatically resume a run.
+  let nativeSceneInactive = false;
+  function pauseForInterruption() {
+    if (state === 'playing') pauseGame();
+    else if (state === 'paused' && page === 'revive-countdown') showPausePanel();
+  }
+  function sceneInactive() {
+    nativeSceneInactive = true;
+    pauseForInterruption();
+  }
+  function sceneActive() {
+    nativeSceneInactive = false;
+  }
+  window.addEventListener('novaSceneInactive', sceneInactive);
+  window.addEventListener('novaSceneActive', sceneActive);
+  window.addEventListener('blur', pauseForInterruption);
+  const originalResume = resumeGame;
+  resumeGame = function (...args) {
+    if (nativeSceneInactive || document.hidden) return false;
+    return originalResume.apply(this, args);
+  };
   const plugin = window.Capacitor?.Plugins?.AdMob;
   if (!overlay || !plugin) return;
   const originalPatternWeights=patternWeights;
@@ -299,10 +321,11 @@
     page='revive-countdown';
     let timer, remaining=3;
     const current=()=>state==='paused'&&page==='revive-countdown'&&ledger.current===run&&panel.isConnected;
-    const stop=()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);};
+    const inactive=()=>document.hidden||nativeSceneInactive;
+    const stop=()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('novaSceneActive',visibility);window.removeEventListener('novaSceneInactive',visibility);};
     function tick(){
       if(!current()){stop();return;}
-      if(document.hidden)return;
+      if(inactive())return;
       remaining--;
       if(remaining>0){counter.textContent=String(remaining);timer=setTimeout(tick,1000);return;}
       stop();
@@ -312,10 +335,12 @@
       clearTimeout(timer);
       if(!current()){stop();return;}
       remaining=3;counter.textContent='3';
-      if(!document.hidden)timer=setTimeout(tick,1000);
+      if(!inactive())timer=setTimeout(tick,1000);
     }
     document.addEventListener('visibilitychange',visibility);
-    if(!document.hidden)timer=setTimeout(tick,1000);
+    window.addEventListener('novaSceneActive',visibility);
+    window.addEventListener('novaSceneInactive',visibility);
+    if(!inactive())timer=setTimeout(tick,1000);
   }
   function renderRevive(run) {
     overlay.replaceChildren();
@@ -358,7 +383,7 @@
   }
   const originalReset = resetGame;
   resetGame = function (...args) {
-    if (controller.busy || storeBusy) return false;
+    if (controller.busy || storeBusy || nativeSceneInactive || document.hidden) return false;
     const ok = originalReset.apply(this, args);
     if (ok) {
       ledger.reset(); countedRun = false;

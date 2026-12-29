@@ -76,6 +76,27 @@ async function check(browser,width,height){
   await find('#nova-coin-shop').waitFor({state:'detached'});
   assert.equal(await tab.evaluate(()=>state),'menu');
   assert.equal(await find('#nova-coin-trigger').getAttribute('aria-expanded'),'false');
+  // Exercise the actual lifecycle listeners with the running game; the native
+  // UIKit event itself must still be verified on an iPhone.
+  await find('#startButton').click();
+  const frozen=await tab.evaluate(()=>{
+    magnet=8;
+    window.dispatchEvent(new Event('novaSceneInactive'));
+    return {state,elapsed,score,magnet};
+  });
+  assert.equal(frozen.state,'paused');assert.equal(frozen.magnet,8);
+  await tab.waitForTimeout(350);
+  assert.deepEqual(await tab.evaluate(()=>({state,elapsed,score,magnet})),frozen);
+  assert.equal(await tab.evaluate(()=>resumeGame()),false);
+  await tab.evaluate(()=>window.dispatchEvent(new Event('novaSceneActive')));
+  assert.equal(await tab.evaluate(()=>state),'paused');
+  await find('[data-go="resume"]').click();
+  assert.equal(await tab.evaluate(()=>state),'playing');
+  await tab.evaluate(()=>{window.dispatchEvent(new Event('blur'));});
+  assert.equal(await tab.evaluate(()=>state),'paused');
+  await tab.evaluate(()=>{showHome();startLevel(0);window.dispatchEvent(new Event('novaSceneInactive'));});
+  assert.equal(await tab.evaluate(()=>state),'paused');
+  await tab.evaluate(()=>{window.dispatchEvent(new Event('novaSceneActive'));showHome();});
   // Confirm the installed iOS wrapper really invokes the wave-based weights.
   await find('#startButton').click();
   const pacing=await tab.evaluate(()=>{

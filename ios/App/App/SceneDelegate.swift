@@ -19,6 +19,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
+    // Notification Centre / Control Centre can deactivate a scene without
+    // hiding the WKWebView document. Forward the actual UIKit lifecycle.
+    func sceneWillResignActive(_ scene: UIScene) {
+        (window?.rootViewController as? NovaTestViewController)?.bridge?.triggerWindowJSEvent(eventName: "novaSceneInactive")
+    }
+
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        (window?.rootViewController as? NovaTestViewController)?.bridge?.triggerWindowJSEvent(eventName: "novaSceneInactive")
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        (window?.rootViewController as? NovaTestViewController)?.bridge?.triggerWindowJSEvent(eventName: "novaSceneActive")
+    }
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }

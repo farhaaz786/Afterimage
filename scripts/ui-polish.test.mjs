@@ -25,16 +25,17 @@ test('normal and Rush/Hyperdrive paths use one attraction helper and retain cont
  assert.equal(paid,2);assert.equal(c.loot.length,0);assert.ok(saves>=1&&visuals>=1);
  assert.ok(extract(html,'function tickLoot(','function drawCoinGlyph(').includes('advanceMagnetCoin(d,dt,speed,playerX(),player.y,W,magnet>0)'));
 });
-function countdown(){
- let count=0,now=0,next=1,resumes=0;const queue=new Map(),vis=new Map();
+function countdown(nativeInactive=false){
+ let count=0,now=0,next=1,resumes=0;const queue=new Map(),vis=new Map(),native=new Map();
  const document={hidden:false,createElement:()=>({isConnected:true,append(){}}),addEventListener:(name,fn)=>vis.set(name,fn),removeEventListener:name=>vis.delete(name)};
  const run={},overlay={replaceChildren(){},append(){},classList:{remove(){}},scrollTop:0};
- const c=vm.createContext({document,overlay,ledger:{current:run},state:'paused',page:'pause',setTimeout:(fn,delay)=>{const id=next++;queue.set(id,{at:now+delay,fn});return id},clearTimeout:id=>queue.delete(id),addText:(parent,tag,value)=>{const el={textContent:value,setAttribute(){}};if(value==='3')c.counter=el;return el},resumeGame:()=>{resumes++;c.state='playing';return true},showPausePanel:()=>{count++}});
+ const c=vm.createContext({document,window:{addEventListener:(name,fn)=>native.set(name,fn),removeEventListener:name=>native.delete(name)},nativeSceneInactive:nativeInactive,overlay,ledger:{current:run},state:'paused',page:'pause',setTimeout:(fn,delay)=>{const id=next++;queue.set(id,{at:now+delay,fn});return id},clearTimeout:id=>queue.delete(id),addText:(parent,tag,value)=>{const el={textContent:value,setAttribute(){}};if(value==='3')c.counter=el;return el},resumeGame:()=>{resumes++;c.state='playing';return true},showPausePanel:()=>{count++}});
  vm.runInContext(extract(harness,'  function startReviveCountdown(run) {','  function renderRevive(run) {'),c);
  c.startReviveCountdown(run);
  function time(ms){const end=now+ms;while(true){const item=[...queue.entries()].sort((a,b)=>a[1].at-b[1].at)[0];if(!item||item[1].at>end)break;now=item[1].at;queue.delete(item[0]);item[1].fn();}now=end;}
  function hidden(v){document.hidden=v;vis.get('visibilitychange')?.();}
- return {c,time,hidden,get resumes(){return resumes},get fallback(){return count}};
+ function foreground(){c.nativeSceneInactive=false;native.get('novaSceneActive')?.();}
+ return {c,time,hidden,foreground,get resumes(){return resumes},get fallback(){return count}};
 }
 test('revive shows 3, 2, 1 then automatically resumes once after three visible seconds',()=>{
  const a=countdown();assert.equal(a.c.counter.textContent,'3');a.time(1000);assert.equal(a.c.counter.textContent,'2');a.time(1000);assert.equal(a.c.counter.textContent,'1');a.time(999);assert.equal(a.resumes,0);a.time(1);assert.equal(a.resumes,1);a.time(10000);assert.equal(a.resumes,1);
@@ -42,6 +43,9 @@ test('revive shows 3, 2, 1 then automatically resumes once after three visible s
 test('revive stays frozen in background and cancels on a stale run',()=>{
  const a=countdown();a.time(1000);a.hidden(true);a.time(10000);assert.equal(a.resumes,0);a.hidden(false);assert.equal(a.c.counter.textContent,'3');a.time(3000);assert.equal(a.resumes,1);
  const b=countdown();b.c.ledger.current={};b.time(10000);assert.equal(b.resumes,0);
+});
+test('revive earned while the native scene is inactive waits for foreground and a full countdown',()=>{
+ const a=countdown(true);a.time(10000);assert.equal(a.resumes,0);a.foreground();a.time(2999);assert.equal(a.resumes,0);a.time(1);assert.equal(a.resumes,1);
 });
 test('five power-ups include full-width final score card, and original consent and purchase rules remain',()=>{
  assert.match(harness,/if\(kind==='doubleScore'\)card.classList.add\('nova-power-wide'\)/);
