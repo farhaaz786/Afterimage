@@ -1,0 +1,41 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const native=read('ios/App/App/NovaSandboxPayments.swift');
+const scene=read('ios/App/App/SceneDelegate.swift');
+const project=read('ios/App/App.xcodeproj/project.pbxproj');
+test('native preview is simulator Debug + explicit compile and runtime opt-in, not normal app',()=>{
+ assert.match(native,/^#if DEBUG && targetEnvironment\(simulator\) && NOVA_SANDBOX_PAYMENT_TEST$/m);
+ assert.match(scene,/#if DEBUG && targetEnvironment\(simulator\) && NOVA_SANDBOX_PAYMENT_TEST/);
+ assert.match(scene,/NOVA_SANDBOX_STOREKIT"\] == "1"/);
+ assert.match(scene,/NOVA_LOCAL_STOREKIT"\] != "1"/);
+ assert.doesNotMatch(project,/SWIFT_ACTIVE_COMPILATION_CONDITIONS[^;]*NOVA_SANDBOX_PAYMENT_TEST/);
+ assert.match(scene,/#error\("Founder-only AdMob demo branch must not be distributed."\)/);
+ assert.match(project,/NovaSandboxPayments.swift in Sources/);
+ assert.match(native,/NOVA_SANDBOX_ALLOW_PURCHASE"\] == "1"/);
+ assert.match(native,/app.environment == .sandbox/);
+});
+test('native source contract verifies account and required delivery before finish; no JS or editable game wallet',()=>{
+ assert.match(native,/\.appAccountToken\(account\)/);
+ assert.match(native,/result.jwsRepresentation/);
+ assert.match(native,/transaction.environment == .sandbox/);
+ assert.match(native,/transaction.appAccountToken == account/);
+ assert.match(native,/ack.transactionId == String\(transaction.id\)/);
+ assert.match(native,/ack.productId == transaction.productID/);
+ assert.match(native,/ack.appAccountToken == account, ack.environment == "Sandbox"/);
+ assert.match(native,/!reply.wallet.underReview, let ack = reply.ack/);
+ assert.ok(native.indexOf('ack.transactionId')<native.indexOf('await transaction.finish()'));
+ assert.equal((native.match(/transaction.finish\(\)/g)||[]).length,1);
+ assert.match(native,/Transaction.unfinished/);
+ assert.match(native,/Transaction.updates/);
+ assert.doesNotMatch(native,/CAPPlugin|UserDefaults|localStorage|evaluateJavaScript|print\(/);
+});
+test('native transport uses only fixed loopback, bounded receipt, no redirects or persistent session; no new ATS exceptions',()=>{
+ assert.match(native,/http:\/\/127\.0\.0\.1:8787/);
+ assert.match(native,/completionHandler\(nil\)/);
+ assert.match(native,/URLSessionConfiguration.ephemeral/);
+ assert.match(native,/jws.utf8.count <= 120000/);
+ assert.doesNotMatch(read('ios/App/App/Info.plist'),/NSAllowsArbitraryLoads/);
+ assert.doesNotMatch(native,/https:\/\//);
+});

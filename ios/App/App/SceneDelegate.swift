@@ -13,7 +13,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
+        #if DEBUG && targetEnvironment(simulator) && NOVA_SANDBOX_PAYMENT_TEST
+        if #available(iOS 16.0, *),
+           ProcessInfo.processInfo.environment["NOVA_SANDBOX_STOREKIT"] == "1",
+           ProcessInfo.processInfo.environment["NOVA_LOCAL_STOREKIT"] != "1" {
+            window?.rootViewController = NovaSandboxPaymentViewController()
+        } else {
+            window?.rootViewController = NovaTestViewController()
+        }
+        #else
         window?.rootViewController = NovaTestViewController()
+        #endif
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)

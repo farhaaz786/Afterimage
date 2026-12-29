@@ -21,6 +21,8 @@ Production inspected at `5b2025f738c7b0dca9c1912d09bcdd212d18e4b8` (PR #12); ini
 
 ## Evidence and gaps
 
+- 29 December: isolated [native sandbox integration and updated device matrix](IOS-SANDBOX-INTEGRATION.md). 68 root + 38 backend tests passed (106 total); asset/CSP/cache/offline/audits and three browser viewport checks passed. New loopback HTTP disconnect/replay evidence and accelerated browser repeated-run/audio simulation are recorded, including uneven frame timing. No new physical rows closed; native Swift compile, actual Apple Sandbox and final performance/compliance gates still open. No gameplay/UI changes, no hosting, no live ads/payments.
+
 - 29 December: completed provider-neutral [production payment architecture](IOS-PAYMENT-ARCHITECTURE.md) proposal and isolated offline ledger model tests, plus [launch pack](IOS-LAUNCH-PACK.md) with asset inventory, listing draft, SDK and device gates. 65/65 local automated tests, asset build, CSP/cache/offline checks and npm audit (0 known vulnerabilities) passed. Model is not real StoreKit/Apple JWS verification or real backend. No new physical pass, publication, production activation or paid service. Prior ad-consent checkpoint passed both GitHub workflows; new CI pending.
 
 - 29 December: hardened founder test ad consent checks to reject unresolved or unrecognised status even if the SDK permission flag says true. Four new consent regression groups passed; 54/54 Node tests locally. Detailed [advertising privacy release gate](IOS-AD-PRIVACY-READINESS.md) records actual code evidence and remaining native/production tests, including child-access, SDK privacy manifests and ATT where applicable. No live ads enabled and no physical checklist rows closed.

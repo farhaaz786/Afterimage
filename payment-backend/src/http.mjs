@@ -67,7 +67,11 @@ export function createHttpService({ledger,verifier,identityVerifier=null}){
         const {signedTransaction}=await body(req,['signedTransaction']);
         const t=await verify('transaction',signedTransaction);
         const result=ledger.submit(t,account);
-        return send(res,200,result);
+        // A native client can finish only a receipt that the durable ledger
+        // has granted to this exact account. Review/revocation is NOT delivery.
+        const ack=['granted','already-granted'].includes(result.result)&&!result.wallet.underReview
+          ?{transactionId:t.transactionId,productId:t.productId,appAccountToken:account,environment:'Sandbox'}:null;
+        return send(res,200,{...result,ack});
       }
       if(req.method==='POST'&&req.url==='/v1/spend'){
         const {actionId,item}=await body(req,['actionId','item']);

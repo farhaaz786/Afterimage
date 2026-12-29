@@ -1,7 +1,7 @@
 name: Nova Streak iOS test safety
 on:
   push:
-    branches: ['dev/nova-streak-ios-admob-test', 'dev/nova-streak-ios-refund-reconciliation']
+    branches: ['dev/nova-streak-ios-admob-test', 'dev/nova-streak-ios-refund-reconciliation', 'dev/nova-streak-ios-sandbox-integration']
   workflow_dispatch:
 permissions:
   contents: read

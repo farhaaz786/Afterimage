@@ -25,6 +25,9 @@ The new [payment-backend](payment-backend/README.md) is separate from the game: 
 ## Refund reconciliation follow-up (29 December 2026)
 The independent auditor identified and we reproduced a high-severity future-payment defect where a partial-refund review flag caused a later full refund to skip deduction. An isolated review branch now separates actual posted credits/debits, target percentage, restrictions and signed snapshot time, with v1 journal migration and verified replay. Original 15 tests plus 18 new regressions passed locally. See [refund security review](payment-backend/REFUND-SECURITY-REVIEW.md) for evidence, rounding/hold assumptions, legacy reconciliation and the deprecated jsrsasign dependency. Independent review, genuine Sandbox and production reconciliation remain release gates.
 
+## Native sandbox integration follow-up (29 December 2026)
+A simulator-only, opt-in Swift experiment and an account/transaction-bound durable backend acknowledgement are available for independent review. See [native integration and evidence](IOS-SANDBOX-INTEGRATION.md). No production or founder game wallet changes. Native compilation and genuine Sandbox transactions have not been performed; all production requirements remain open.
+
 ## Cost decision and trade-offs
 - Permanent-only: no separate paid-coin server needed for native entitlement design; Apple membership and standard business/support costs remain. It still requires a production native implementation and verification prior to enabling payments.
 - Paid coins: example Supabase Free for isolated prototype (inactivity pause makes it inappropriate as a guaranteed production payment ledger). Their Pro database-only baseline is USD 25/month before tax, additional usage, monitoring/functions, extra projects, backups or support costs. Actual sterling charge and full implementation cost to be checked before approval. Separate environments can increase costs. No account or provisioning authorized.
