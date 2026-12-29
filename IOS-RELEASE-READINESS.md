@@ -1,6 +1,19 @@
-# Nova Streak: iOS security and release gates (28 December 2026)
+# Nova Streak: iOS security and release gates (updated 29 December 2026)
 
 Status: **founder-only Debug, NOT cleared for TestFlight or App Store.** No live ad IDs, production IAPs, subscriptions, backend provisioning, payments or submission authorized. Preserve the verified working test build.
+
+## Current stop/go gate — 29 December 2026
+
+**STOP: stay in direct Xcode/physical iPhone testing.** Do not move to TestFlight distribution, enable real payments/live ads, or submit the app until the founder has explicitly approved the relevant gate. A passing JS regression suite, an approved UI, or a successful local purchase does not demonstrate device or production readiness.
+
+Order of work:
+1. Complete the device and local StoreKit/advertising failure-path matrix below, including performance and resilience. Record evidence for every case.
+2. Resolve defects, repeat affected tests, reconcile the independent auditor and QA findings, verify the production merge state.
+3. Complete the applicable privacy, consumer, business, age, asset-rights and release architecture gates. Decide and approve the trusted paid-wallet architecture and test/sandbox separation. No real-money or live-ad identifiers.
+4. Only after these gates are reviewed, plan a separate clean, distributable build and verify the native archive; explicitly obtain founder approval before TestFlight upload/distribution. Production sandbox and distribution-dependent checks can only be signed off when the corresponding environment exists; do not claim they passed in Xcode local StoreKit.
+5. Obtain separate approval for production monetisation and final App Store submission after all required production and distribution checks pass.
+
+Evidence fields for each run: date/time (UK), device/model and iOS version, exact build/commit, scheme, initial balance/progress, action, expected/observed results, screenshot/log if relevant, pass/fail/blocked, retest needed. No checklist item can be closed on a promise or mock alone.
 
 ## Version and scope
 
@@ -8,7 +21,8 @@ Production inspected at `5b2025f738c7b0dca9c1912d09bcdd212d18e4b8` (PR #12); ini
 
 ## Evidence and gaps
 
-- 34 Node tests passed locally; CSP and cache fingerprint checks and offline VM test passed; npm audit (online) reported zero known npm vulnerabilities. Selected changed/native configuration files scanned with repository credential patterns: zero hits; full Git-history scan and browser suite require CI. Native compilation, real SDK binaries and signatures, simulator, device and Apple distribution checks remain unverified.
+- Latest code checkpoint: `7ab191a9819173b59ec58b8771b9c1128151476f` on `dev/nova-streak-ios-admob-test`. Production main verified at `5b2025f738c7b0dca9c1912d09bcdd212d18e4b8`. 42 Node tests passed locally on 29 December; GitHub Nova Streak iOS test safety and Nova Streak quality both completed successfully for this checkpoint. Browser player-menu/interaction tests passed at 320×640, 390×844 and 430×932 simulated viewports; no physical device size equivalence. A pause-overlay screenshot at 320px was visually inspected; larger screenshots timed out; layout assertions passed on rerun. Browser StoreKit mocks covered cancellation, pending, verified grant and repeated unfinished receipt, while ad mocks cover consent, callback sequencing, frequency and duplicate prevention. UIKit interruption events were simulated, and founder showed the pause screen on iPhone and approved its revised layout; the full interruption matrix remains open.
+- Historical baseline: 34 Node tests passed locally; CSP and cache fingerprint checks and offline VM test passed; npm audit (online) reported zero known npm vulnerabilities. Selected changed/native configuration files scanned with repository credential patterns: zero hits; full Git-history scan and browser suite require CI. Native compilation, real SDK binaries and signatures, simulator, device and Apple distribution checks remain unverified.
 - Local StoreKit: explicit Xcode environment, allowlisted local-only IDs, verified transaction objects, cancel/pending response, current nonconsumable entitlements and unfinished transactions, checksummed wallet saves and same-record ID dedup, finish after recorded delivery. Added transaction update listener: verified refresh hint only, no grant or finish from event; menu refresh only. Native compilation/behaviour not yet verified. Finished consumables cannot be restored as unspent balances from the local ledger; local test currency may be lost after uninstall and is not authoritative. Refunds require trusted reconciliation. Test progress must never migrate to production wallet.
 - Test ads: Google's demo IDs only, consent gate, non-personalised requests, no automatic ads during play, optional reward one per run, interstitial policy (3 eligible runs, each >=15s, 120s in-session cooldown; disabled by default; no forced ads entitlement disables them). Reward must now await both native earned callback and dismissal. Callback is NOT cryptographic server-side verification. Direct developer test button is founder-only. On a local transaction update interstitial testing is disabled conservatively; re-enable after refresh if testing.
 - Clean packaged JS excludes simulated purchase wallet and trial grants. Source test UI and private keys must never ship in release. Existing native scheme explicitly disallows archiving and Swift prevents Release build. Release project must be independently constructed/verified; a clean HTML bundle alone is not a distributable native release.
@@ -40,6 +54,42 @@ No rows are marked passed on this new build. Prior founder reports cover install
 | Xcode Archive | Correct Release scheme, version/build, distribution signing, embedded assets, no test symbols/IDs/wallet/debug menu, archive validation | Blocked |
 | Sandbox/TestFlight | External/internal install, transaction environment separation, device recovery, no real money in test | Blocked |
 
+### Granular founder-device sign-off (all remain open until individually evidenced)
+
+Prior observed successes (not final-build sign-off): installation/launch, four local StoreKit products, rewarded and interstitial ads, ad-removal test purchase, sound restored, newer Endless feel, and centred pause UI. Earlier image showed the local transaction manager; no final-build balance/receipt evidence for cancellation or recovery. Do not reset or uninstall the founder's existing save as a shortcut.
+
+| ID | Local Xcode/device test | Expected behavior | Status |
+|---|---|---|---|
+| P01 | Cancel purchase sheet on coin pack | No coins added, no successful transaction, UI recovers | Next |
+| P02 | Complete 500 and 2,500 coin purchases | Exact one-time credit, immediate balance, correct localized price | Prior success; retest |
+| P03 | Interrupt purchase / complete after relaunch | Recover verified unfinished purchase, no loss/duplicate | Pending |
+| P04 | Ask to Buy / pending and later approval/decline | Nothing credited while pending, exactly one grant if approved | Pending |
+| P05 | Repeat/duplicate callback, repeated refresh and finish retry | Durable transaction dedup; no extra coins | Mock passed; native pending |
+| P06 | Restore permanent purchases, repeat restore | Eligible no-ads and cosmetics restored; no consumable mint | Pending |
+| P07 | Simulate refund/revocation | Remove affected permanent entitlement and reconcile consumable test behavior; no stale state | Pending |
+| P08 | Network change/disconnection during purchase | Recover safely; local StoreKit is not an internet-dependent live purchase; repeat with Apple Sandbox later | Pending |
+| P09 | Reinstall/cross-device, fresh test profile/backup only | Entitlements recover; no automatic consumable regrant; paid balance recovery is production architecture blocker | Blocked pending environment/design |
+| A01 | Rewarded revive | Earn after completion and dismissal; one revive, visible 3-2-1, shield; no manual resume in uninterrupted flow | Mock passed; current device pending |
+| A02 | Watch ad for 30-second magnet | Applies next Endless only, correct duration, no duplicate/stack | Mock passed; current device pending |
+| A03 | Double coin reward | Exact bonus once, no fake physical coin/stat inflation | Mock passed; current device pending |
+| A04 | Cancel ad / load or presentation failure / disconnect | No reward; no frozen controls or run lost unexpectedly | Mock passed; current device pending |
+| A05 | Interstitial cadence | At least three eligible runs, each >=15s, >=120s between attempts; never active gameplay | Prior three-run success; full matrix pending |
+| A06 | Remove ads entitlement | No forced ads, optional rewards remain; restore/revoke behavior | Prior success; full matrix pending |
+| A07 | Decline consent, change privacy choice, decline tracking if applicable | Play accessible; ad requests only when allowed; no inappropriate ads | Mock consent gate passed; device pending |
+| D01 | Install/update, cold launch, launch in airplane mode | Stable boot, same test save/settings, offline play; no compulsory shop/ad | Prior install success; full matrix pending |
+| D02 | Save persistence and sudden termination | No corrupt save, double rewards or unintended lost progress | Pending |
+| D03 | Notification/Control Centre, lock, switch apps, phone call and interrupted revive | Pause during loss of control; resume intentionally; timer freezes | UI approved + simulated events; full device matrix pending |
+| D04 | Offline/online transition, poor connectivity | Normal play remains available and state remains valid | Pending |
+| U01 | Smaller and larger iPhones, display/safe areas | No clipping, overlays overlap no controls, readable/tappable UI | Browser passed; device/simulator pending |
+| U02 | Campaign, Locker, power-ups, challenges, shop and results | Functional navigation, affordability, unlocks/stars, no dead ends | Automated checks; physical sign-off pending |
+| U03 | Accessibility and reduced motion, touch target sizes, contrast | Legible/spoken labels, usable navigation and motion option | Partial; device pending |
+| F01 | Sustained 15–30 minute play and repeated mode/retry/ad transitions | No crash, hang, escalating memory or progressive slow-down | Pending |
+| F02 | Instruments frame rate, frame time and memory | Record device-specific baseline and review spikes/leaks; no invented pass threshold | Pending |
+| F03 | Battery, temperature, background CPU/activity | Record 15–30 minute measurement and investigate unexpected drain/thermal issues | Pending |
+| F04 | Audio interruptions, headphones/Bluetooth, silent mode; haptics off | Recover cleanly, no overlapping or unwanted audio and respect settings | Prior sound success; full device matrix pending |
+| R01 | Clean archive/native signing and final binary inspection | No test IDs, debug menus, cheats, private keys or fake-wallet routes | Blocked; current debug guard intentional |
+| R02 | Actual Apple Sandbox + distribution/recovery tests | Distinct environment, trusted verification and lifecycle; no real charges in test | Blocked until configured and approved |
+
 ## Release priority / App Store checklist
 
 - [ ] **Critical:** Approved revenue model and production payment ledger/restore/refund/reconciliation; no real purchases before verified.
@@ -49,6 +99,7 @@ No rows are marked passed on this new build. Prior founder reports cover install
 - [ ] **High:** Privacy inventory of SDKs and backend, data minimisation, lawful consent (UK PECR/GDPR; EEA GDPR/ePrivacy as applicable), child-access assessment and applicable age controls (UK Children's Code, US COPPA if applicable). Non-personalised is not a substitute for consent. ATT required if tracking, do not track or restrict play when declined; verify actual SDK behaviour. Google UMP messages, privacy options and age-restricted treatment configuration pending; General ad rating alone is insufficient.
 - [ ] **High:** Verify merged privacy manifest and required API reasons/signatures in archive. Capacitor and AdMob plugin manifests found in dependencies; Google binary manifests/signatures, resolved Swift lock and SDK data collection unverified. No unnecessary native permissions; inspect final binary.
 - [ ] **High:** Draft then publish accurate privacy policy URL in app and App Store Connect, support page and monitored support email, retention/deletion and consent withdrawal/contact procedures. No existing published URLs verified. Terms/refund and consumer disclosures as appropriate. Accurate App Store privacy labels including SDKs, age questionnaire, ads and in-app purchase descriptions, accessible purchases/restore.
+- [ ] **High:** Check ICO fee/registration applicability, controller identity/contact information, record data retention, processor arrangements, privacy rights/request handling and territorial requirements; verify business address and EU trader disclosure before launch.
 - [ ] **High:** Commercial rights/provenance for art, fonts, sounds, music and libraries; verify licences and notices before sale.
 - [ ] **High:** Price transparency/localized real-money amounts and clear optional ads/IAPs, no manipulative child-directed sales prompts; EU virtual currency rules if distributing there; review territories and trader requirements.
 - [ ] **Medium:** Build/version number, bundle registration, Apple Developer membership, agreements/tax/banking if monetised, screenshots from actual release UI, description, category, metadata and review notes. Check Apple current submission requirements before uploading.
