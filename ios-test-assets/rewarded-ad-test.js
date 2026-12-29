@@ -830,6 +830,30 @@
     #overlay .nova-result .resultActions .secondary,#overlay .nova-revive button.secondary{background:#14253b;border:1px solid #3c5671;color:#e3f0ff;box-shadow:none}
     #overlay .nova-result .bigScore{text-shadow:0 0 15px #4ecbff40}
     #overlay button:focus-visible,#overlay summary:focus-visible,#overlay select:focus-visible{outline:2px solid #c6f7ff;outline-offset:3px}
+    #overlay .nova-home .nova-home-header button.wallet{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 8px 7px 10px;letter-spacing:0;font-size:clamp(12px,3.7vw,15px);box-shadow:none}
+    #overlay .nova-home .nova-home-header .wallet .coin-plus{display:grid;place-items:center;width:24px;height:24px;background:#efcd83;color:#322314;border-radius:7px;font-size:21px;line-height:1;font-weight:800}
+    #overlay .nova-home .nova-home-header button.wallet:active{background:#26374b;transform:translateY(1px)}
+    #nova-coin-shop{box-sizing:border-box;position:fixed;inset:0 0 auto;margin:clamp(18px,12vh,110px) auto 0;width:min(calc(100% - 28px),410px);max-height:calc(100% - max(34px,18vh));overflow:auto;padding:18px 15px 12px;border:1px solid #8a7048;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#46351d 0%,#17243a 40%,#101a2b 85%);color:#f5f1e5;text-align:center;box-shadow:0 16px 45px #000a}
+    #nova-coin-shop[open]{animation:novaCoinDrop .22s ease-out both}
+    #nova-coin-shop::backdrop{background:#030711b8;backdrop-filter:blur(4px)}
+    @keyframes novaCoinDrop{from{opacity:0;transform:translateY(-12px) scale(.97)}to{opacity:1;transform:none}}
+    #nova-coin-shop .coin-shop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    #nova-coin-shop h2{font-size:24px;color:#ffdf96;margin:0;text-align:left;letter-spacing:-.6px;font-weight:850}
+    #nova-coin-shop .coin-shop-balance{color:#f9d58d;font-weight:700;font-size:13px;text-align:left;margin:3px 0 0}
+    #nova-coin-shop .coin-close{flex:0 0 44px;width:44px;min-height:44px;margin:0;padding:0;border-radius:50%;border:1px solid #ffffff35;background:#1b2637;color:#fff;box-shadow:none;font-size:26px;line-height:1}
+    #nova-coin-shop .coin-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 8px}
+    #nova-coin-shop .coin-offers article{min-width:0;display:flex;flex-direction:column;align-items:center;padding:6px 8px 10px;overflow:hidden;border:1px solid #8b744b;border-radius:15px;background:radial-gradient(ellipse at 50% 35%,#5c4525 0%,#2a2a30 52%,#182337 95%)}
+    #nova-coin-shop .coin-offers canvas{width:100%;height:auto;aspect-ratio:16/10;display:block}
+    #nova-coin-shop .coin-offers h3{margin:0;color:#ffe3a3;font-size:clamp(20px,6vw,27px);letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+    #nova-coin-shop .coin-offers small{color:#e1d7bc;font-size:12px;margin:0 0 10px}
+    #nova-coin-shop .coin-buy{width:100%;min-height:44px;margin:0;padding:8px 2px;border-radius:10px;color:#292012;background:linear-gradient(#ffe8a9,#eac16b);border:1px solid #ffe5aa;font-size:16px;font-weight:850;letter-spacing:0;box-shadow:0 3px #9b712c}
+    #nova-coin-shop .coin-buy:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+    #nova-coin-shop .coin-buy:disabled{opacity:.55}
+    #nova-coin-shop .coin-test-note{margin:12px 0 2px;font-size:11px;color:#c6c7cf}
+    #nova-coin-shop .coin-status{margin:6px 0;font-size:13px;color:#d4e5f3;line-height:1.35}
+    #nova-coin-shop .coin-status:empty{display:none}
+    #nova-coin-shop .coin-retry{background:#21334a;color:#f1f5ff;border:1px solid #667d95;box-shadow:none;min-height:44px;font-size:14px;margin:8px 0}
+    @media(prefers-reduced-motion:reduce){#nova-coin-shop[open]{animation:none}}
     @media(max-height:700px){#overlay .sky{height:110px}#overlay .nova-home #homeAvatar{width:100px;height:84px}#overlay .nova-home .modeButtons button{min-height:52px;padding:9px 11px}#overlay .nova-home .nova-home-nav button{min-height:51px}}
 
 
@@ -871,6 +895,66 @@
       c.strokeStyle='#ffd578';c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(-36,36);c.lineTo(36,-36);c.stroke();c.restore();
     }
   }
+  // Both shop entrances use exactly the same native verification and delivery path.
+  function buyTestOffer(offer) {
+    return runStore(async()=>{
+      const response=await store.buy({productId:offer.id});
+      if(response?.status==='pending'){storeNotice='Purchase pending. Check again later.';return;}
+      if(response?.status==='cancelled'){storeNotice='Purchase cancelled.';return;}
+      if(response?.status!=='verified')throw Error('Unverified test purchase');
+      const incomplete=await refreshStore();
+      storeNotice=incomplete?'Delivery pending. Refresh to retry.':'Test purchase complete.';
+    });
+  }
+  function renderCoinShop(dialog) {
+    dialog.querySelector('.coin-shop-balance').textContent='◉ '+numberLabel(profile.coins)+' coins';
+    const content=dialog.querySelector('.coin-shop-content');content.replaceChildren();
+    const offers=shopOffers(storeSnapshot?.products).filter(offer=>offer.type==='coins');
+    if(offers.length){
+      const grid=document.createElement('div');grid.className='coin-offers';content.append(grid);
+      for(const offer of offers){
+        const card=document.createElement('article');grid.append(card);
+        const art=document.createElement('canvas');art.width=320;art.height=200;art.setAttribute('aria-hidden','true');card.append(art);drawStoreArt(art,offer);
+        addText(card,'h3',numberLabel(offer.amount));addText(card,'small','Coins');
+        const buy=addButton(card,offer.price);buy.className='coin-buy';buy.disabled=storeBusy;
+        buy.setAttribute('aria-label','Buy '+offer.title+' for '+offer.price);
+        buy.addEventListener('click',()=>buyTestOffer(offer));
+      }
+    }else addText(content,'p',storeBusy?'Loading coins…':'Coins unavailable right now.').className='coin-status';
+    if(!storeBusy&&(!offers.length||/pending|unavailable/i.test(storeNotice))){
+      const retry=addButton(content,'Refresh');retry.className='coin-retry';
+      retry.addEventListener('click',()=>runStore(async()=>{storeNotice=await refreshStore()?'Delivery pending. Refresh to retry.':'';}));
+    }
+    const status=addText(content,'p',storeNotice.startsWith('Shop unavailable.')?'Shop unavailable. Please refresh.':storeNotice);status.className='coin-status';status.setAttribute('role','status');
+  }
+  window.addEventListener('keydown', event=>{
+    const dialog=overlay.querySelector('#nova-coin-shop[open]');
+    if(dialog&&!dialog.contains(event.target)){event.stopImmediatePropagation();if(event.key===' ')event.preventDefault();}
+  },true);
+  function openCoinShop(trigger) {
+    if(!store||storeBusy||controller.busy||state!=='menu'||page||overlay.querySelector('#nova-coin-shop'))return;
+    const dialog=document.createElement('dialog');dialog.id='nova-coin-shop';dialog.setAttribute('aria-labelledby','nova-coin-title');
+    const header=document.createElement('div');header.className='coin-shop-head';dialog.append(header);
+    const title=document.createElement('div');header.append(title);
+    addText(title,'h2','Get coins').id='nova-coin-title';addText(title,'p','').className='coin-shop-balance';
+    const close=addButton(header,'×');close.className='coin-close';close.setAttribute('aria-label','Close coin shop');
+    const content=document.createElement('div');content.className='coin-shop-content';dialog.append(content);
+    addText(dialog,'p','Test purchases · No real charges').className='coin-test-note';
+    const dismiss=()=>{if(!storeBusy)dialog.close();};
+    close.addEventListener('click',dismiss);
+    dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+    dialog.addEventListener('click',event=>{
+      if(event.target!==dialog)return;
+      const r=dialog.getBoundingClientRect();
+      if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dismiss();
+    });
+    dialog.addEventListener('close',()=>{dialog.remove();trigger.setAttribute('aria-expanded','false');if(trigger.isConnected)trigger.focus({preventScroll:true});});
+    // Never let the base game's keyboard shortcuts start a run behind the shop.
+    dialog.addEventListener('keydown',event=>event.stopPropagation());
+    overlay.append(dialog);trigger.setAttribute('aria-expanded','true');dialog.showModal();
+    storeNotice='';renderCoinShop(dialog);close.focus({preventScroll:true});
+    void runStore(async()=>{storeNotice=await refreshStore()?'Delivery pending. Refresh to retry.':'';});
+  }
   function renderTestStore(section) {
     const old = section.querySelector('.nova-store-content');
     if (old) old.remove();
@@ -893,14 +977,7 @@
           const btn=addButton(card,owned?'✓ Owned':offer.price);btn.className='nova-price';
           btn.setAttribute('aria-label',owned?offer.title+' owned':'Buy '+offer.title+' for '+offer.price);
           btn.disabled=owned||storeBusy;
-          btn.addEventListener('click',()=>runStore(async()=>{
-            const response=await store.buy({productId:offer.id});
-            if(response?.status==='pending'){storeNotice='Test purchase pending; refresh later.';return;}
-            if(response?.status==='cancelled'){storeNotice='Purchase cancelled.';return;}
-            if(response?.status!=='verified')throw Error('Unverified test purchase');
-            const incomplete=await refreshStore();
-            storeNotice=incomplete?'Some delivery remains pending. Refresh to retry without another purchase.':'Test purchase complete.';
-          }));
+          btn.addEventListener('click',()=>buyTestOffer(offer));
           if(offer.type==='premium'&&owned){
             const equip=addButton(card,premiumEquipped?'UNEQUIP SET':'EQUIP SET');equip.className='nova-price secondary';
             equip.addEventListener('click',()=>{premiumEquipped=!premiumEquipped;renderTestStore(section);});
@@ -926,13 +1003,17 @@
     storeBusy = true;
     const controls = [...overlay.querySelectorAll('button')].map(b => [b,b.disabled]);
     for (const [b] of controls) b.disabled = true;
+    const activeCoinShop=overlay.querySelector('#nova-coin-shop[open]');
+    if(activeCoinShop){activeCoinShop.setAttribute('aria-busy','true');renderCoinShop(activeCoinShop);}
     try { await operation(); }
-    catch { policy.enable(false); storeNotice = 'Shop unavailable. Run Nova-Local-Test in Xcode and refresh.'; }
+    catch { policy.enable(false); storeNotice = 'Shop unavailable. Run Nova-Local-Test in Xcode and refresh.'; storeSnapshot = null; }
     finally {
       storeBusy = false;
       for (const [b, disabled] of controls) if (b.isConnected) b.disabled = disabled;
       const panel = overlay.querySelector('#nova-store'); if (panel) renderTestStore(panel);
       const wallet = overlay.querySelector('#walletAmount'); if (wallet) wallet.textContent = numberLabel(profile.coins);
+      const coinTrigger=overlay.querySelector('#nova-coin-trigger'); if(coinTrigger)coinTrigger.setAttribute('aria-label','Get coins, balance '+numberLabel(profile.coins));
+      const coinDialog=overlay.querySelector('#nova-coin-shop[open]'); if(coinDialog){coinDialog.removeAttribute('aria-busy');renderCoinShop(coinDialog);}
     }
   }
   function showStorePanel() {
@@ -1135,7 +1216,14 @@
     nav.querySelectorAll('.nav').forEach(el=>el.remove());
     nav.append(grid);
     const header=document.createElement('div');header.className='nova-home-header';panel.prepend(header);
-    const rank=nav.querySelector('.rankCard'),wallet=nav.querySelector('.wallet');if(rank)header.append(rank);if(wallet)header.append(wallet);
+    const rank=nav.querySelector('.rankCard'),wallet=nav.querySelector('.wallet');if(rank)header.append(rank);
+    if(wallet&&store){
+      const trigger=document.createElement('button');trigger.type='button';trigger.className='wallet';trigger.id='nova-coin-trigger';
+      trigger.setAttribute('aria-label','Get coins, balance '+numberLabel(profile.coins));trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');
+      const amount=wallet.querySelector('#walletAmount');trigger.append(document.createTextNode('◉ '),amount);
+      addText(trigger,'span','+').className='coin-plus';trigger.querySelector('.coin-plus').setAttribute('aria-hidden','true');
+      trigger.addEventListener('click',()=>openCoinShop(trigger));header.append(trigger);wallet.remove();
+    }else if(wallet)header.append(wallet);
     const start=panel.querySelector('#startButton'),levelsButton=panel.querySelector('[data-go="levels"]');
     if(start){start.replaceChildren();emblem(start,'play');addText(start,'strong','Play Endless');addText(start,'span','Beat your best');}
     if(levelsButton){levelsButton.replaceChildren();emblem(levelsButton,'route');addText(levelsButton,'strong','Campaign');addText(levelsButton,'span',profile.clearedLevels+' / '+levels.length+' levels');}

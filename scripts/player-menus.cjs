@@ -17,8 +17,13 @@ async function check(browser,width,height){
     return route.fulfill({path:path.join(root,file)});
   });
   await tab.addInitScript(()=>{
-    const products=['coins500','coins2500','premium','noads'].map(key=>({id:'com.farhaaz.novastreak.localtest.'+key,price:'£3.99'}));
-    window.Capacitor={getPlatform:()=> 'ios',Plugins:{AdMob:{},NovaLocalStore:{refresh:async()=>({products,entitlements:[],unfinished:[]})}}};
+    const products=['coins500','coins2500','premium','noads'].map((key,i)=>({id:'com.farhaaz.novastreak.localtest.'+key,price:['£0.99','£2.99','£4.99','£3.99'][i]}));
+    const mock=window.coinShopTest={outcome:'cancelled',unfinished:[],buys:[],finishes:[]};
+    window.Capacitor={getPlatform:()=> 'ios',Plugins:{AdMob:{},NovaLocalStore:{
+      refresh:async()=>({products,entitlements:[],unfinished:mock.unfinished}),
+      buy:async({productId})=>{mock.buys.push(productId);if(mock.outcome==='verified')mock.unfinished=[{id:'123',productId}];return {status:mock.outcome};},
+      finish:async({id})=>{mock.finishes.push(id);}
+    }}};
   });
   await tab.goto('http://localhost/');
   const find=s=>tab.locator(s);
@@ -39,6 +44,38 @@ async function check(browser,width,height){
       columns:getComputedStyle(document.querySelector('.nova-home-nav')).gridTemplateColumns.split(' ').length};
   });
   assert.deepEqual(preferredLayout,{stacked:true,fullWidth:true,centered:true,nav:6,columns:3});
+  // The home coin shortcut opens an illustrated, modal, coin-only catalog.
+  const startingCoins=await tab.evaluate(()=>profile.coins);
+  await find('#nova-coin-trigger').click();
+  await find('#nova-coin-shop .coin-buy').first().waitFor({state:'visible'});
+  assert.equal(await find('#nova-coin-shop .coin-buy').count(),2);
+  assert.deepEqual(await find('#nova-coin-shop .coin-buy').allTextContents(),['£0.99','£2.99']);
+  assert.equal(await find('#nova-coin-shop canvas').count(),2);
+  assert.ok(await tab.evaluate(()=>{const d=document.querySelector('#nova-coin-shop');const r=d.getBoundingClientRect();return d.open&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth+1}));
+  await fit('coin-shop');
+  await find('#nova-coin-shop .coin-buy').first().click();
+  await find('#nova-coin-shop [role=status]').filter({hasText:'Purchase cancelled.'}).waitFor();
+  assert.equal(await tab.evaluate(()=>profile.coins),startingCoins);
+  await tab.evaluate(()=>coinShopTest.outcome='pending');
+  await find('#nova-coin-shop .coin-buy').first().click();
+  await find('#nova-coin-shop [role=status]').filter({hasText:'Purchase pending.'}).waitFor();
+  assert.equal(await tab.evaluate(()=>profile.coins),startingCoins);
+  await tab.evaluate(()=>coinShopTest.outcome='verified');
+  await find('#nova-coin-shop .coin-buy').first().click();
+  await find('#nova-coin-shop [role=status]').filter({hasText:'Test purchase complete.'}).waitFor();
+  assert.equal(await tab.evaluate(()=>profile.coins),startingCoins+500);
+  assert.equal(await find('#walletAmount').textContent(),(startingCoins+500).toLocaleString('en-GB'));
+  await find('#nova-coin-shop .coin-close').click();
+  await find('#nova-coin-shop').waitFor({state:'detached'});
+  await find('#nova-coin-trigger').click(); // mocked native unfinished transaction repeats
+  await find('#nova-coin-shop .coin-buy').first().waitFor({state:'visible'});
+  await tab.waitForFunction(()=>!document.querySelector('#nova-coin-shop').hasAttribute('aria-busy'));
+  assert.equal(await tab.evaluate(()=>profile.coins),startingCoins+500);
+  assert.deepEqual(await tab.evaluate(()=>coinShopTest.finishes),['123','123']);
+  await tab.keyboard.press('Escape');
+  await find('#nova-coin-shop').waitFor({state:'detached'});
+  assert.equal(await tab.evaluate(()=>state),'menu');
+  assert.equal(await find('#nova-coin-trigger').getAttribute('aria-expanded'),'false');
   // Confirm the installed iOS wrapper really invokes the wave-based weights.
   await find('#startButton').click();
   const pacing=await tab.evaluate(()=>{
