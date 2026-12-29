@@ -1,4 +1,5 @@
 import {DatabaseSync} from 'node:sqlite';
+import {PGlite} from '@electric-sql/pglite';
 import {readFileSync,lstatSync} from 'node:fs';
 const schema=readFileSync(new URL('./schema.sql',import.meta.url),'utf8');
 const columns={
@@ -11,6 +12,7 @@ const columns={
 // Internal dev tool only. Imports one read-consistent SQLite snapshot into a
 // fresh shadow PostgreSQL schema, never into a live database. No credentials.
 export async function rehearseMigration(path,pg){
+ if(!(pg instanceof PGlite))throw Error('Embedded PostgreSQL rehearsal only; remote database prohibited');
  if(typeof path!=='string'||!lstatSync(path).isFile())throw Error('Expected sandbox database file');
  const sqlite=new DatabaseSync(path,{readOnly:true});
  try{

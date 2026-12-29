@@ -39,12 +39,13 @@ export function openFixtureAdLedger(path,fixtureKeys){
   // A server-authenticated account and server-created run are assumed in this
   // fixture; there is no client route and no paid currency output.
   issue(account,gameRun,now=Date.now()){
-   if(!/^[a-z0-9-]{1,64}$/.test(account)||! /^[a-z0-9-]{1,64}$/.test(gameRun))throw Error('Invalid fixture identity');
+   if(typeof account!=='string'||typeof gameRun!=='string'||!Number.isSafeInteger(now)||now<0||! /^[a-z0-9-]{1,64}$/.test(account)||! /^[a-z0-9-]{1,64}$/.test(gameRun))throw Error('Invalid fixture identity');
    const nonce=randomBytes(32).toString('hex');
    run('INSERT INTO intents VALUES(?,?,?,?,?)',digest(nonce),account,gameRun,now,now+600000);
    return nonce;
   },
   accept(query,now=Date.now()){
+   if(!Number.isSafeInteger(now)||now<0)throw Error('Invalid fixture clock');
    const event=verifiedFixtureQuery(query,fixtureKeys);
    return atomic(()=>{
     const existing=q('SELECT * FROM verified WHERE tx=?',event.tx);

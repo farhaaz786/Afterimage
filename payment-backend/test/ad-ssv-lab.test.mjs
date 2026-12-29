@@ -27,6 +27,8 @@ test('valid signed fixture records once across restart, rejects a second transac
 });
 test('reject tampered signature, tampered reward, duplicate parameters, unknown key and conflicting nonce',t=>{
  const a=setup(t),query=a.signed();
+ assert.throws(()=>a.ledger.issue(undefined,'run-2',now),/Invalid fixture identity/);
+ assert.throws(()=>a.ledger.accept(query,NaN),/Invalid fixture clock/);
  for(const invalid of [query.replace('reward_amount=1','reward_amount=2'),a.signed(a.raw({reward_amount:'2'})),a.signed(a.raw()+'&reward_amount=1'),a.signed(a.raw(),undefined,'43'),a.signed(a.raw({custom_data:'b'.repeat(64)})),a.signed(a.raw({ad_unit:'1234567890'}))]){
    assert.throws(()=>a.ledger.accept(invalid,now+100));
  }

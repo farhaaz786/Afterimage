@@ -19,6 +19,7 @@ const setup=async t=>{
 };
 test('PostgreSQL rehearsal preserves exact ledger, deficit, transaction IDs, inventory and excludes credentials',async t=>{
  const {file,pg,a,b}=await setup(t);
+ await assert.rejects(rehearseMigration(file,{transaction(){throw Error('should never connect');}}),/remote database prohibited/);
  assert.deepEqual(await rehearseMigration(file,pg),{accounts:2,receipts:1,entries:3,refundEvents:1,orders:1});
  const wallets=(await pg.query('SELECT id,balance::text AS balance FROM nova_sandbox_shadow.wallet_totals ORDER BY id')).rows;
  assert.equal(wallets.find(w=>w.id===a.appAccountToken).balance,'-200');
