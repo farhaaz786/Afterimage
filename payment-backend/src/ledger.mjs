@@ -15,10 +15,20 @@ export function validateTransaction(t){
     throw new Rejected('transaction-not-eligible');
   return {...t,appAccountToken:t.appAccountToken.toLowerCase()};
 }
-function fullRefund(t){
-  return millis(t.revocationDate)&&(t.revocationPercentage==null||t.revocationPercentage===100000)&&
-    (t.revocationType==null||t.revocationType==='REFUND_FULL');
+// Apple reports the percentage of the transaction refunded, not an amount
+// to add to previous notifications. Do not infer unsupported revocation types.
+function refundPercentage(t){
+  const p=t.revocationPercentage, type=t.revocationType;
+  if(!millis(t.revocationDate))return null;
+  if(type==='REFUND_PRORATED')return Number.isInteger(p)&&p>=0&&p<=100000?p:null;
+  if(type==='REFUND_FULL')return p==null||p===100000?100000:null;
+  // Older signed receipts lacked both fields; preserve support for full refunds.
+  if(type==null)return p==null||p===100000?100000:
+    Number.isInteger(p)&&p>=0&&p<100000?p:null;
+  return null;
 }
+const hasRevocation=t=>t.revocationDate!=null||t.revocationPercentage!=null||t.revocationType!=null;
+
 export function openLedger(path){
   const db=new DatabaseSync(path);
   const tables=db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
@@ -36,6 +46,15 @@ export function openLedger(path){
     CREATE TABLE IF NOT EXISTS receipts(id TEXT PRIMARY KEY,account TEXT NOT NULL REFERENCES accounts(id),product TEXT NOT NULL,
       amount INTEGER NOT NULL CHECK(amount>0),credited INTEGER NOT NULL CHECK(credited IN (0,1)),
       blocked INTEGER NOT NULL CHECK(blocked IN (0,1)),life_time INTEGER NOT NULL,life_kind TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS receipt_accounting(receipt TEXT PRIMARY KEY REFERENCES receipts(id),
+      credited_coins INTEGER NOT NULL CHECK(credited_coins>=0),
+      refunded_coins INTEGER NOT NULL CHECK(refunded_coins>=0 AND refunded_coins<=credited_coins),
+      target_percentage INTEGER CHECK(target_percentage BETWEEN 0 AND 100000),
+      snapshot_time INTEGER NOT NULL CHECK(snapshot_time>=0));
+    CREATE TABLE IF NOT EXISTS refund_events(id INTEGER PRIMARY KEY,receipt TEXT NOT NULL REFERENCES receipts(id),
+      kind TEXT NOT NULL,event_time INTEGER NOT NULL,percentage INTEGER NOT NULL,
+      coin_delta INTEGER NOT NULL,notification_id TEXT,transaction_signed_date INTEGER NOT NULL,
+      UNIQUE(receipt,kind,event_time,percentage));
     CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY,account TEXT NOT NULL REFERENCES accounts(id),
       event_key TEXT UNIQUE NOT NULL,delta INTEGER NOT NULL CHECK(delta!=0));
     CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY,fingerprint TEXT NOT NULL,result TEXT NOT NULL);
@@ -48,6 +67,23 @@ export function openLedger(path){
   const q=(sql,...args)=>db.prepare(sql).get(...args);
   const run=(sql,...args)=>db.prepare(sql).run(...args);
   function atomic(fn){db.exec('BEGIN IMMEDIATE');try{const result=fn();db.exec('COMMIT');return result;}catch(e){db.exec('ROLLBACK');throw e;}}
+  // Preserve the v1 journal, balances and notifications. Derive actual
+  // posted amounts from entries; old review flags cannot prove a deduction.
+  // An ambiguous historical refund requires fresh verified Apple evidence.
+  try{atomic(()=>{
+    if(!q("SELECT value FROM metadata WHERE key='refund-accounting'")){
+      for(const r of db.prepare('SELECT * FROM receipts').all()){
+        const gross=q('SELECT COALESCE(SUM(delta),0) AS n FROM entries WHERE account=? AND event_key=?',r.account,'grant:'+r.id).n;
+        const refunded=-q('SELECT COALESCE(SUM(delta),0) AS n FROM entries WHERE account=? AND (event_key LIKE ? OR event_key LIKE ?)',r.account,'refund:'+r.id+':%','reversal:'+r.id+':%').n;
+        if(gross!==(r.credited?r.amount:0)||refunded<0||refunded>gross)throw Error('Legacy receipt journal requires reconciliation');
+        const ambiguous=r.blocked&&!!q("SELECT 1 FROM review WHERE receipt=? AND reason='refund-requires-reconciliation'",r.id);
+        const target=ambiguous?null:r.blocked?100000:0;
+        run('INSERT INTO receipt_accounting VALUES(?,?,?,?,?)',r.id,gross,refunded,target,r.life_time);
+        if(ambiguous)run('INSERT OR IGNORE INTO review VALUES(?,?,?,?)','migration:'+r.id,'legacy-refund-needs-verified-replay',r.id,r.account);
+      }
+      run("INSERT INTO metadata VALUES('refund-accounting','2')");
+    }else if(q("SELECT value FROM metadata WHERE key='refund-accounting'").value!=='2')throw Error('Unknown refund accounting version');
+  });}catch(e){db.close();throw e;}
   const accountExists=id=>!!q('SELECT 1 FROM accounts WHERE id=?',id);
   const balance=id=>q('SELECT COALESCE(SUM(delta),0) AS n FROM entries WHERE account=?',id).n;
   function snapshot(id){
@@ -99,49 +135,78 @@ export function openLedger(path){
     if(!accountExists(t.appAccountToken))throw new Rejected('unknown-account',409);
     const old=q('SELECT * FROM receipts WHERE id=?',t.transactionId);
     if(old&&(old.account!==t.appAccountToken||old.product!==t.productId||old.amount!==CATALOG[t.productId]))throw new Rejected('receipt-conflict',409);
-    if(!old)run('INSERT INTO receipts VALUES(?,?,?,?,0,0,0,?)',t.transactionId,t.appAccountToken,t.productId,CATALOG[t.productId],'none');
+    if(!old){
+      run('INSERT INTO receipts VALUES(?,?,?,?,0,0,0,?)',t.transactionId,t.appAccountToken,t.productId,CATALOG[t.productId],'none');
+      run('INSERT INTO receipt_accounting VALUES(?,0,0,0,0)',t.transactionId);
+    }
     return q('SELECT * FROM receipts WHERE id=?',t.transactionId);
   }
   function review(t,id,reason){run('INSERT OR IGNORE INTO review VALUES(?,?,?,?)',id,reason,t?.transactionId??null,t?.appAccountToken??null);return 'review-required';}
   function grant(t){
-    const r=ensure(t);
-    if(r.blocked)return 'revoked';
-    if(q('SELECT 1 FROM review WHERE receipt=?',t.transactionId))return 'review-required';
-    if(r.credited)return 'already-granted';
+    const r=ensure(t),a=q('SELECT * FROM receipt_accounting WHERE receipt=?',t.transactionId);
+    if(r.blocked&&(a.target_percentage===null||a.target_percentage===100000))return 'revoked';
+    const partial=r.blocked&&a.target_percentage!==null&&a.target_percentage<100000;
+    if(!partial&&q('SELECT 1 FROM review WHERE receipt=?',t.transactionId))return 'review-required';
+    if(r.credited)return partial?'review-required':'already-granted';
+    // If a trusted partial refund arrived first, a later verified purchase
+    // may receive only the unrefunded portion. Both events commit together.
     entry(t,'grant:'+t.transactionId, r.amount);
+    const deduction=partial?Math.floor(r.amount*a.target_percentage/100000):0;
+    if(deduction)entry(t,'refund-v2:'+t.transactionId+':late-grant:'+r.life_time+':'+a.target_percentage,-deduction);
     run('UPDATE receipts SET credited=1 WHERE id=?',t.transactionId);
-    return 'granted';
+    run('UPDATE receipt_accounting SET credited_coins=?,refunded_coins=? WHERE receipt=?',r.amount,deduction,t.transactionId);
+    return partial?'review-required':'granted';
   }
-  function transition(t,kind,eventTime){
-    const r=ensure(t);
-    if(!millis(eventTime)||eventTime<t.purchaseDate)throw new Rejected('invalid-event-time');
-    if(eventTime<r.life_time)return 'stale';
+  function transition(t,kind,eventTime,notificationId=null,snapshotTime=t.signedDate){
+    const r=ensure(t),a=q('SELECT * FROM receipt_accounting WHERE receipt=?',t.transactionId);
+    if(!millis(eventTime)||eventTime<t.purchaseDate||!millis(snapshotTime)||snapshotTime<eventTime||snapshotTime<t.signedDate)throw new Rejected('invalid-event-time');
+    // Apple says notification signedDate is the status snapshot watermark.
+    // Also reject old underlying refund events rewrapped in newer snapshots.
+    if(snapshotTime<a.snapshot_time||eventTime<r.life_time)return 'stale';
+    if(kind==='reversal'&&r.life_kind==='refund'&&t.signedDate<r.life_time)
+      return review(t,'stale-reversal:'+t.transactionId+':'+eventTime,'reversal-snapshot-conflict');
+    const percentage=kind==='refund'?refundPercentage(t):hasRevocation(t)?null:0;
+    if(percentage===null)return review(t,'invalid:'+t.transactionId+':'+eventTime,'refund-requires-reconciliation');
+    // Same timestamp is not proof of identical state. Reversal/refund clashes
+    // must be reviewed; same-time larger refund is conservative and auditable.
     if(eventTime===r.life_time){
-      return r.life_kind===kind?'already-applied':review(t,'conflict:'+t.transactionId+':'+eventTime,'conflicting-lifecycle-event');
-    }
-    if(kind==='refund'){
-      if(!fullRefund(t)){
-        run('UPDATE receipts SET blocked=1,life_time=?,life_kind=? WHERE id=?',eventTime,kind,t.transactionId);
-        return review(t,'partial:'+t.transactionId+':'+eventTime,'refund-requires-reconciliation');
+      if(r.life_kind!==kind)return review(t,'conflict:'+t.transactionId+':'+eventTime,'conflicting-lifecycle-event');
+      if(a.target_percentage===percentage){
+        run('UPDATE receipt_accounting SET snapshot_time=? WHERE receipt=?',snapshotTime,t.transactionId);
+        return 'already-applied';
       }
-      if(r.credited&&!r.blocked)entry(t,'refund:'+t.transactionId+':'+eventTime,-r.amount);
-      run('UPDATE receipts SET blocked=1,life_time=?,life_kind=? WHERE id=?',eventTime,kind,t.transactionId);
+      if(a.target_percentage!==null&&percentage<a.target_percentage)
+        return review(t,'conflict:'+t.transactionId+':'+eventTime,'conflicting-refund-percentage');
+    }
+    // A lower refund snapshot without an explicit reversal is ambiguous:
+    // never mint coins or add percentages together. Reconcile with Apple.
+    if(kind==='refund'&&a.target_percentage!==null&&percentage<a.target_percentage)
+      return review(t,'decrease:'+t.transactionId+':'+eventTime,'decreasing-refund-percentage');
+    // Customer-favourable floor for fractional coins. Apply the difference
+    // from the actual posted debit, not the restriction/review flags.
+    const targetCoins=Math.floor(a.credited_coins*percentage/100000);
+    const delta=a.refunded_coins-targetCoins;
+    if(kind==='refund'&&delta>0)
+      return review(t,'inconsistent:'+t.transactionId+':'+eventTime,'refund-would-credit-coins');
+    if(delta)entry(t,'refund-v2:'+t.transactionId+':'+kind+':'+eventTime+':'+percentage,delta);
+    run('UPDATE receipt_accounting SET refunded_coins=?,target_percentage=?,snapshot_time=? WHERE receipt=?',targetCoins,percentage,snapshotTime,t.transactionId);
+    run('INSERT INTO refund_events(receipt,kind,event_time,percentage,coin_delta,notification_id,transaction_signed_date) VALUES(?,?,?,?,?,?,?)',t.transactionId,kind,eventTime,percentage,delta,notificationId,t.signedDate);
+    run('UPDATE receipts SET blocked=?,life_time=?,life_kind=? WHERE id=?',kind==='refund'?1:0,eventTime,kind,t.transactionId);
+    if(kind==='refund'){
+      // The deduction is posted even when a partial refund requires review.
+      if(percentage!==100000)return review(t,'partial:'+t.transactionId+':'+eventTime,'refund-requires-reconciliation');
       return 'refunded';
     }
-    if(t.revocationDate!=null||q('SELECT 1 FROM review WHERE receipt=?',t.transactionId)){
-      return review(t,'reversal:'+t.transactionId+':'+eventTime,'reversal-requires-reconciliation');
-    }
-    // An out-of-order reversal can precede a refund event. Do not double grant;
-    // the latest verified lifecycle event wins. Re-credit only a fully reversed debit.
-    if(r.blocked&&r.credited)entry(t,'reversal:'+t.transactionId+':'+eventTime,r.amount);
-    run('UPDATE receipts SET blocked=0,life_time=?,life_kind=? WHERE id=?',eventTime,kind,t.transactionId);
+    // A verified reversal restores only coins actually deducted. When the
+    // original purchase was never credited, use the existing one-time grant.
+    // Outstanding review holds still block spending and unreviewed grants.
     return r.credited?'reversed':grant(t);
   }
   function submit(verified,authenticatedId){
     const t=validateTransaction(verified);
     if(t.appAccountToken!==authenticatedId)throw new Rejected('account-mismatch',403);
     return atomic(()=>{
-      const result=t.revocationDate==null?grant(t):transition(t,'refund',t.revocationDate);
+      const result=!hasRevocation(t)?grant(t):t.revocationDate==null?review(t,'malformed:'+t.transactionId,'missing-revocation-date'):transition(t,'refund',t.revocationDate);
       return {result,wallet:snapshot(authenticatedId)};
     });
   }
@@ -155,16 +220,25 @@ export function openLedger(path){
     const fp=hash(JSON.stringify([type,note.signedDate,t?.transactionId,t?.productId,t?.appAccountToken,t?.revocationDate,t?.revocationPercentage,t?.revocationType]));
     return atomic(()=>{
       const old=q('SELECT * FROM notifications WHERE id=?',id);
-      if(old){if(old.fingerprint!==fp)throw new Rejected('notification-conflict',409);return old.result;}
+      if(old){
+        if(old.fingerprint!==fp)throw new Rejected('notification-conflict',409);
+        // v1 may have acknowledged a full refund without debiting. Permit
+        // an authenticated replay only for unresolved migrated receipts.
+        const accounting=t&&q('SELECT target_percentage FROM receipt_accounting WHERE receipt=?',t.transactionId);
+        if(accounting?.target_percentage===null&&['REFUND','REVOKE','REFUND_REVERSED'].includes(type)){
+          return transition(t,type==='REFUND_REVERSED'?'reversal':'refund',type==='REFUND_REVERSED'?note.signedDate:t.revocationDate,id,note.signedDate);
+        }
+        return old.result;
+      }
       let result;
       if(type==='TEST')result='test-acknowledged';
       else if(['REFUND','REFUND_REVERSED','REVOKE','ONE_TIME_CHARGE'].includes(type)){
         if(!t)throw new Rejected('missing-transaction');
         if(type==='REFUND'||type==='REVOKE'){
           if(!millis(t.revocationDate))throw new Rejected('missing-revocation');
-          result=transition(t,'refund',t.revocationDate);
-        }else if(type==='REFUND_REVERSED')result=transition(t,'reversal',note.signedDate);
-        else result=t.revocationDate==null?grant(t):transition(t,'refund',t.revocationDate);
+          result=transition(t,'refund',t.revocationDate,id,note.signedDate);
+        }else if(type==='REFUND_REVERSED')result=transition(t,'reversal',note.signedDate,id,note.signedDate);
+        else result=!hasRevocation(t)?grant(t):t.revocationDate==null?review(t,'malformed:'+t.transactionId,'missing-revocation-date'):transition(t,'refund',t.revocationDate,id,note.signedDate);
       }else result=review(t,'notice:'+id,'unsupported-notification:'+type.slice(0,80));
       run('INSERT INTO notifications VALUES(?,?,?)',id,fp,result);
       return result;
