@@ -22,4 +22,4 @@ Additional isolated operations security and migration/ad verification rehearsals
 The signed-JWS chain tests use OpenSSL-created ephemeral fixture certificates and the actual Apple verification library with online checking disabled only for those synthetic fixtures. The real verifier is unchanged; genuine Apple trust and network validation remain unverified.
 
 ### Isolated PostgreSQL core
-The experimental `postgres-service/` implementation uses transactional SQL and separate test adapters. It is not wired into the existing SQLite HTTP service or game. See [scope, repeatable tests and outstanding gates](../IOS-POSTGRES-SERVICE.md).
+The experimental `postgres-service/` implementation uses transactional SQL and separate test adapters. It has a separate local fixture HTTP adapter, but is not wired into the existing SQLite HTTP service or game. See [scope, repeatable tests and outstanding gates](../IOS-POSTGRES-SERVICE.md).

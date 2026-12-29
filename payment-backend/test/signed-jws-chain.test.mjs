@@ -71,3 +71,41 @@ test('official verifier rejects wrong key, altered body, missing extension, wron
  for(const jws of attacks)await assert.rejects(fixture.verifyAndDecodeTransaction(jws));
  assert.equal((await fixture.verifyAndDecodeTransaction(good)).transactionId,r.transactionId);
 });
+
+test('PostgreSQL loopback HTTP rejects tampered signed receipts and reconciles signed refunds exactly once',async t=>{
+ const {PGlite}=await import('@electric-sql/pglite');
+ const {createPgLedgerLab}=await import('../postgres-service/ledger.mjs');
+ const {createPgFixtureHttpService}=await import('../postgres-service/http.mjs');
+ const f=certificates(t),db=new PGlite();
+ const fixture=new SignedDataVerifier([f.root],false,Environment.SANDBOX,BUNDLE);
+ const ledger=await createPgLedgerLab(db,{transaction:j=>fixture.verifyAndDecodeTransaction(j),notification:j=>fixture.verifyAndDecodeNotification(j)});
+ const a=await ledger.createAccount(),other=await ledger.createAccount(),r=fixtureReceipt(a.appAccountToken),signed=f.jws(r);
+ const server=createPgFixtureHttpService({ledger});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(async()=>{await new Promise(resolve=>server.close(resolve));await db.close();});
+ const url='http://127.0.0.1:'+server.address().port;
+ const post=(path,body,token=a.recoveryCredential,headers={})=>fetch(url+path,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json',...headers},body:JSON.stringify(body)});
+ const get=()=>fetch(url+'/v1/wallet',{headers:{authorization:'Bearer '+a.recoveryCredential}}).then(r=>r.json());
+ assert.equal((await post('/v1/purchases',{signedTransaction:signed},other.recoveryCredential)).status,403);
+ assert.equal((await post('/v1/purchases',{signedTransaction:signed,coins:99999})).status,400);
+ assert.equal((await post('/v1/purchases',{signedTransaction:signed},a.recoveryCredential,{origin:'https://invalid.example'})).status,403);
+ // Fetch normalizes Host; send a raw HTTP request to exercise the server check.
+ const {request}=await import('node:http');
+ const invalidHost=await new Promise((resolve,reject)=>{
+  const req=request({host:'127.0.0.1',port:server.address().port,path:'/health',headers:{host:'invalid.example'}},res=>{res.resume();resolve(res.statusCode);});
+  req.on('error',reject);req.end();
+ });
+ assert.equal(invalidHost,403);
+ assert.equal((await post('/v1/purchases',{signedTransaction:signed},'invalid')).status,401);
+ const parts=signed.split('.'),tampered=[parts[0],b64({...r,productId:Object.keys(CATALOG)[1]}),parts[2]].join('.');
+ assert.equal((await post('/v1/purchases',{signedTransaction:tampered})).status,503);
+ assert.equal((await get()).paidCoins,0);
+ const results=await Promise.all([post('/v1/purchases',{signedTransaction:signed}),post('/v1/purchases',{signedTransaction:signed})]);
+ assert.ok(results.every(r=>r.status===200));const grants=await Promise.all(results.map(x=>x.json()));
+ assert.equal(grants.filter(x=>x.result==='granted').length,1);assert.ok(grants.every(x=>x.ack.transactionId===r.transactionId));
+ const refund=(p,time)=>f.jws({notificationType:'REFUND',notificationUUID:randomUUID(),version:'2.0',signedDate:time+1,data:{bundleId:BUNDLE,environment:'Sandbox',signedTransactionInfo:f.jws({...r,revocationDate:time,signedDate:time,revocationPercentage:p,revocationType:p===100000?'REFUND_FULL':'REFUND_PRORATED'})}});
+ const partial=refund(50000,Date.now()+100),full=refund(100000,Date.now()+200);
+ assert.equal((await post('/v1/apple/notifications',{signedPayload:partial})).status,200);
+ assert.equal((await get()).paidCoins,250);
+ const notifications=await Promise.all([post('/v1/apple/notifications',{signedPayload:full}),post('/v1/apple/notifications',{signedPayload:full})]);
+ assert.ok(notifications.every(x=>x.status===200));assert.equal((await get()).paidCoins,0);
+});
