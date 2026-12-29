@@ -62,10 +62,16 @@ export function createHttpService({ledger,verifier,identityVerifier=null}){
       const bearer=/^Bearer ([\w-]{43})$/.exec(req.headers.authorization||'')?.[1];
       const account=ledger.authenticate(bearer);
       if(!account)throw new Rejected('authentication-required',401);
+      if(req.method==='POST'&&req.url==='/v1/auth/logout'){
+        await body(req,[]);
+        if(!ledger.revokeSession(bearer,account))throw new Rejected('identity-session-required',409);
+        return send(res,200,{result:'signed-out'});
+      }
       if(req.method==='GET'&&req.url==='/v1/wallet') return send(res,200,ledger.snapshot(account));
       if(req.method==='POST'&&req.url==='/v1/purchases'){
         const {signedTransaction}=await body(req,['signedTransaction']);
         const t=await verify('transaction',signedTransaction);
+        if(ledger.authenticate(bearer)!==account)throw new Rejected('authentication-required',401);
         const result=ledger.submit(t,account);
         // A native client can finish only a receipt that the durable ledger
         // has granted to this exact account. Review/revocation is NOT delivery.
@@ -75,6 +81,7 @@ export function createHttpService({ledger,verifier,identityVerifier=null}){
       }
       if(req.method==='POST'&&req.url==='/v1/spend'){
         const {actionId,item}=await body(req,['actionId','item']);
+        if(ledger.authenticate(bearer)!==account)throw new Rejected('authentication-required',401);
         return send(res,200,ledger.spend(account,actionId,item));
       }
       throw new Rejected('not-found',404);

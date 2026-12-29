@@ -28,6 +28,9 @@ The independent auditor identified and we reproduced a high-severity future-paym
 ## Native sandbox integration follow-up (29 December 2026)
 A simulator-only, opt-in Swift experiment and an account/transaction-bound durable backend acknowledgement are available for independent review. See [native integration and evidence](IOS-SANDBOX-INTEGRATION.md). No production or founder game wallet changes. Native compilation and genuine Sandbox transactions have not been performed; all production requirements remain open.
 
+## Operations hardening follow-up (29 December 2026)
+See [remote operations evidence](IOS-REMOTE-OPERATIONS.md) for pinned Apple roots, identity session revocation, verified local backup/restore, PostgreSQL shadow migration and separate signed-ad fixture rehearsals. Production purchase service, native identity, live SSV and trusted hosting remain unimplemented; no real money or paid service.
+
 ## Cost decision and trade-offs
 - Permanent-only: no separate paid-coin server needed for native entitlement design; Apple membership and standard business/support costs remain. It still requires a production native implementation and verification prior to enabling payments.
 - Paid coins: example Supabase Free for isolated prototype (inactivity pause makes it inappropriate as a guaranteed production payment ledger). Their Pro database-only baseline is USD 25/month before tax, additional usage, monitoring/functions, extra projects, backups or support costs. Actual sterling charge and full implementation cost to be checked before approval. Separate environments can increase costs. No account or provisioning authorized.

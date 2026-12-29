@@ -104,6 +104,15 @@ export function openLedger(path){
     return q('SELECT account AS id FROM sessions WHERE token_hash=? AND expires>?',digest,Date.now())?.id||
       q('SELECT id FROM accounts WHERE token_hash=?',digest)?.id||null;
   }
+  // Logout revokes only the short-lived identity session, never an account
+  // recovery credential or another device's session.
+  function revokeSession(secret,account){
+    if(typeof secret!=='string'||!(/^[\w-]{43}$/.test(secret)))throw new Rejected('authentication-required',401);
+    return atomic(()=>{
+      const result=run('DELETE FROM sessions WHERE token_hash=? AND account=?',hash(secret),account);
+      return result.changes===1;
+    });
+  }
   function challenge(){
     return atomic(()=>{
       const now=Date.now();run('DELETE FROM challenges WHERE expires<=?',now);
@@ -261,5 +270,5 @@ export function openLedger(path){
       return {result:'spent',wallet:snapshot(account)};
     });
   }
-  return {createAccount,authenticate,challenge,identitySession,snapshot,submit,handleNotification,spend,close:()=>db.close()};
+  return {createAccount,authenticate,revokeSession,challenge,identitySession,snapshot,submit,handleNotification,spend,close:()=>db.close()};
 }
