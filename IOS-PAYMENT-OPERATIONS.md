@@ -1,0 +1,29 @@
+# Payment operations, recovery and data lifecycle — 30 December 2026
+Sandbox engineering evidence only. No production service, hosting, real ads, purchase activation or App Store submission.
+
+## Database operations
+- Restricted runtime role: NOLOGIN, no role/database creation, no superuser or row-security bypass. Only required table operations; no journal/receipt deletion, journal edits, schema edits, or metadata edits. Actual future hosted runtime login, network permissions, ownership separation and audit access remain to be configured independently; SQL role is a disposable rehearsal.
+- Internal reconciliation uses consistent transactional state and compares recorded receipt grants/refunds to journal entries, refund event deltas, spending order debits, inventory and unexplained journal entries. Negative balances are counted as expected refund exposure, not treated as cash debt. Report counts, not credentials or account data. A failed reconciliation stops backup export and restore. This is not independent Apple financial reconciliation: balanced malicious alterations or missing notifications require external reconciliation using verified App Store records.
+- Backup rehearsal uses AES-256-GCM, a fresh IV, a caller-provided 32-byte ephemeral test key and a consistent locked snapshot. The restoration destination must be empty and must pass reconciliation. It preserves durable purchases/refunds/spending, identity mappings and recovery hashes, and excludes sessions/challenges so transient authorizations cannot reappear. Authenticated encryption rejects altered snapshots and incorrect keys. No external file or backup service used. Keys, encrypted files, audit reports, scheduled snapshots and immutable retention need production operational configuration. Restore cannot restore a revoked Apple account without actual Apple validation. Test encryption does not establish production key management or data retention.
+- Bounded concurrent workload: 12 accounts, 192 account creation, replayed purchases/spending/refund and wallet operations. Correctness test, not a production capacity, availability or latency guarantee. Current global lock serializes database changes; realistic multiworker sizing and longer soak tests remain open.
+- Daily future reconciliation: retrieve Apple verified transaction and notification history through authorized production credentials; check environment/bundle/product/account, compare receipt IDs and refund percentages to local receipt accounting and journal; queue discrepancies, never issue unverified credits, capture run counts and signed evidence references, alert on errors, and require an authorized review before corrections. No external data fetched and no Apple API credentials held here.
+
+## Account deletion and retention: outstanding production design
+Apple requires apps offering account creation to provide an in-app deletion path, including associated personal data unless continued retention is legally required. Apple's Sign in with Apple integration also requires appropriate token revocation; mere logout/deactivation is not deletion. Sources:
+- https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/
+- https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple
+- https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-erasure/
+
+Proposed production flow (not implemented or represented as compliant):
+1. Account settings: visible Delete account option, concise consequences, reauthentication using trusted identity, no dark patterns. Allow the player to request deletion without contacting support first.
+2. Durable idempotent deletion job, separate from purchase and refund journal. While processing, stop new paid purchases, coordinate in-flight delivery and allow correct handling of Apple notifications. Do not silently confiscate paid balance, delete unresolved receipts or create duplicate credit on reassignment.
+3. Revoke identity tokens using approved Apple credentials, revoke app sessions and recovery secrets, delete challenges, identity mapping, gameplay profile and unnecessary personal data. Preserve only required financial evidence with restricted access and approved retention basis. Handle account re-creation and verified refunds without linking data beyond necessity.
+4. Deletion confirmation, status, contact channel, processor request propagation, deletion across replicas, and backup expiry/restore tombstones preventing resurrected data; test replay and interruptions.
+5. Approve legal retention schedule and lawful basis for each record class, data owner/controller contact, territory, tax and consumer duties before production. Document access controls, encrypted backup expiry, incident responsibilities and privacy disclosure. Hashes can still be personal data. No arbitrary permanent preservation or arbitrary automatic deletion of accounting records.
+
+Retention inventory to complete before enabling the account service:
+- One-time challenges (5 minutes) and sessions (1 hour): expiry already enforced in sandbox; an explicit expired-row cleanup helper is tested without touching active sessions or financial data. Schedule cleanup and verify revocation in production.
+- Identity link and recovery hash: retain only while necessary for account access; delete/revoke under validated deletion process.
+- Receipts, refund events, notification deduplication, journal and orders: establish required retention and minimize associated identifiers; account deletion must not erase legally necessary records or allow replay.
+- Backup: encrypted, access restricted, approved expiry and deletion replay before restored service comes online.
+- Support and operational logs: minimized, redacted, defined retention and access policies; no raw card details, signed tokens or secrets in logs.

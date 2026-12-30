@@ -19,3 +19,6 @@ Real Apple Sandbox and production verification integration, production HTTP adap
 
 ## Abrupt database restart rehearsal
 On 29 December 2026 the isolated PostgreSQL 16.16 server was stopped immediately with an uncommitted refund after a completed purchase and spend. The restart test verified a different server start time, retained committed balance (300 coins), rolled back the uncommitted 500-coin refund and accepted purchase/spend replay without duplicate grants/debits. A legitimate full refund was then applied once, recording 500 credited and 500 refunded coins, with the internal spent-balance hold (-200). The test passed locally. The CI repeat kills and restarts only its disposable PostgreSQL service container. This is not a production backup, recovery time or recovery point objective validation.
+
+## Operational follow-up (30 December 2026)
+See [payment operations evidence and data lifecycle](IOS-PAYMENT-OPERATIONS.md): restricted SQL role, internal financial reconciliation, encrypted consistent logical snapshots and restore, bounded concurrent workload and expired authentication cleanup. Production account deletion, Apple record reconciliation, key custody and backup scheduling remain gated.

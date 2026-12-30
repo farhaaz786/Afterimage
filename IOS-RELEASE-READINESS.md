@@ -141,3 +141,8 @@ Legal scope must be checked against actual launch markets and data/age practices
 - [ ] **High:** independently verify the PostgreSQL branch and CI, complete production HTTP integration with trusted verification, authorized data migration, production database access controls, real Apple Sandbox and native testing.
 - [x] Abrupt PostgreSQL sandbox restart rehearsal passed on standalone 16.16: committed balances retained, uncommitted refund rolled back, replay reconciled once. CI repeat added; independent verification still pending.
 - [ ] **High:** PostgreSQL encrypted backup/restore and disaster recovery, load testing, reconciliation and refund review procedures. No live activation.
+
+## Operations follow-up (30 December 2026)
+- [x] Sandbox restricted database role, internal reconciliation, authenticated-encryption backup/restore rehearsal, bounded concurrent workload and expired temporary authentication cleanup; see [scope and outstanding gates](IOS-PAYMENT-OPERATIONS.md).
+- [ ] **High:** independent review, production-role provisioning, long-running load tests, encrypted backup scheduling/key custody/retention/restore drills, external Apple financial reconciliation, real deletion/revocation and consumer/retention policy.
+- [ ] **High:** do not claim account deletion compliance or actual Apple transaction verification from synthetic local fixtures. Confirm native app compile, physical device and App Store compliance before release.
