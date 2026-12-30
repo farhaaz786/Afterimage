@@ -2,6 +2,7 @@
 // live product IDs or production switch. All money-facing input must be verified.
 import {readFileSync} from 'node:fs';
 import {isLabAdapter} from './test-adapter.mjs';
+import {isSandboxRuntime,SANDBOX_MARKER} from './sandbox-runtime.mjs';
 import {randomUUID,randomBytes,createHash} from 'node:crypto';
 import {BUNDLE,CATALOG,ENVIRONMENT} from '../src/config.mjs';
 import {Rejected,validateTransaction} from '../src/ledger.mjs';
@@ -27,7 +28,9 @@ const signed=s=>typeof s==='string'&&s.length<=120000&&/^[A-Za-z0-9_-]+\.[A-Za-z
 // This function is internal to isolated tests. Adapter must run each callback
 // in a real READ COMMITTED transaction. Never expose this factory to a client.
 export async function createPgLedgerLab(db,verifier,{initialize=true}={}){
- if(!isLabAdapter(db))throw Error('Only approved disposable PostgreSQL test adapters permitted');
+ const genuine=isSandboxRuntime(db);
+ if(!genuine&&!isLabAdapter(db))throw Error('Only approved disposable PostgreSQL test adapters permitted');
+ if(genuine&&initialize)throw Error('Sandbox runtime cannot initialize schema');
  if(!verifier||typeof verifier.transaction!=='function'||typeof verifier.notification!=='function')throw Error('Trusted verifier required');
  if(initialize)await db.transaction(async tx=>{await tx.exec(schema);});
  async function atomic(fn){
@@ -40,7 +43,7 @@ export async function createPgLedgerLab(db,verifier,{initialize=true}={}){
    const q=async(sql,...params)=>(await tx.query(sql,params)).rows[0];
    const all=async(sql,...params)=>(await tx.query(sql,params)).rows;
    const run=(sql,...params)=>tx.query(sql,params);
-   if((await q("SELECT value FROM metadata WHERE key='environment'"))?.value!=='sandbox-transaction-lab-v1')throw Error('Wrong database environment');
+   if((await q("SELECT value FROM metadata WHERE key='environment'"))?.value!==(genuine?SANDBOX_MARKER:'sandbox-transaction-lab-v1'))throw Error('Wrong database environment');
    const accountExists=async id=>!!await q('SELECT 1 FROM accounts WHERE id=$1',id);
    const balance=async id=>number((await q('SELECT COALESCE(SUM(delta),0)::text AS n FROM entries WHERE account=$1',id)).n);
    const snapshot=async id=>{

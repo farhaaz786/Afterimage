@@ -25,3 +25,5 @@ The signed-JWS chain tests use OpenSSL-created ephemeral fixture certificates an
 The experimental `postgres-service/` implementation uses transactional SQL and separate test adapters. It has a separate local fixture HTTP adapter, but is not wired into the existing SQLite HTTP service or game. See [scope, repeatable tests and outstanding gates](../IOS-POSTGRES-SERVICE.md).
 
 Sandbox operations rehearsals are documented in [IOS-PAYMENT-OPERATIONS.md](../IOS-PAYMENT-OPERATIONS.md). Encrypted snapshots use an ephemeral test key and only approved disposable database adapters; no production backup or deletion facility is enabled.
+
+The [genuine local Apple Sandbox startup guide](../IOS-APPLE-SANDBOX-START.md) describes the distinct PostgreSQL owner/runtime, official trust roots and first real Apple Sandbox test gate. It is not the synthetic fixture database or a production endpoint.

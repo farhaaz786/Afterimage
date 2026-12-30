@@ -15,7 +15,7 @@ async function body(req,fields){
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==fields.length||!fields.every(k=>Object.hasOwn(value,k)))throw new Rejected('invalid-fields',400);
  return value;
 }
-export function createPgFixtureHttpService({ledger}){
+export function createPgFixtureHttpService({ledger,serviceName='sandbox-postgres-fixture'}){
  let busy=0;
  return createServer({requestTimeout:15000,headersTimeout:10000,maxHeaderSize:8192},async(req,res)=>{
   let reserved=false;
@@ -24,7 +24,7 @@ export function createPgFixtureHttpService({ledger}){
     !['127.0.0.1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress))throw new Rejected('loopback-only',403);
    if(busy>=4)throw new Rejected('service-busy',503);
    busy++;reserved=true;
-   if(req.method==='GET'&&req.url==='/health')return send(res,200,{service:'sandbox-postgres-fixture',production:false});
+   if(req.method==='GET'&&req.url==='/health')return send(res,200,{service:serviceName,production:false});
    if(req.method==='POST'&&req.url==='/v1/apple/notifications'){
     const v=await body(req,['signedPayload']);return send(res,200,{result:await ledger.notification(v.signedPayload)});
    }

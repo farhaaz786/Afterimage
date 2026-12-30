@@ -99,3 +99,8 @@ jobs:
           set -euo pipefail
           docker exec "$FIXTURE_CONTAINER" psql -U nova_fixture -d nova_payment_fixture -v ON_ERROR_STOP=1 -c 'CREATE DATABASE nova_payment_restore_fixture'
           node --test payment-backend/test/postgres-operations.test.mjs
+      - name: Dedicated Apple Sandbox provisioning and direct limited login
+        env:
+          NOVA_PG_REAL_TEST: '1'
+          NOVA_PG_FIXTURE_PASSWORD: nova_fixture_only_NOT_A_SECRET
+        run: node payment-backend/test/sandbox-runtime-rehearsal.mjs

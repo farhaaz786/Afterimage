@@ -146,3 +146,7 @@ Legal scope must be checked against actual launch markets and data/age practices
 - [x] Sandbox restricted database role, internal reconciliation, authenticated-encryption backup/restore rehearsal, bounded concurrent workload and expired temporary authentication cleanup; see [scope and outstanding gates](IOS-PAYMENT-OPERATIONS.md).
 - [ ] **High:** independent review, production-role provisioning, long-running load tests, encrypted backup scheduling/key custody/retention/restore drills, external Apple financial reconciliation, real deletion/revocation and consumer/retention policy.
 - [ ] **High:** do not claim account deletion compliance or actual Apple transaction verification from synthetic local fixtures. Confirm native app compile, physical device and App Store compliance before release.
+
+## Genuine Apple Sandbox startup follow-up (30 December 2026)
+- [x] Dedicated local sandbox PostgreSQL provisioning and restricted direct runtime login rehearsed. Official verifier startup is explicit and loopback only; missing Apple roots refused. See [operator steps and outstanding gates](IOS-APPLE-SANDBOX-START.md).
+- [ ] **High:** account-holder confirms Apple Developer / App Store Connect access, verifies app and Sandbox product metadata, then native simulator compile and genuine Apple signed receipt exercise. No real payments, TestFlight or App Store submission approved.
